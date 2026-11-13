@@ -1,0 +1,124 @@
+﻿@{
+    ViewBag.Title = "Đăng Ký Tài Khoản - Viet Travel Hub";
+}
+
+<div class="container-xxl py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-11">
+            <div class="auth-split-card reveal">
+                <div class="row g-0">
+                    <div class="col-lg-4 d-none d-lg-block">
+                        <div class="auth-visual-panel">
+                            <img src="@Url.Content("~/Content/img/Phu-Quoc.jpg")" alt="Đảo Ngọc Phú Quốc" class="auth-bg-photo" />
+                            <div class="auth-visual-scrim"></div>
+                            <div class="position-relative z-2">
+                                <span class="vth-eyebrow">Gia Nhập Thành Viên</span>
+                            </div>
+                            <div class="position-relative z-2">
+                                <img src="@Url.Content("~/Content/img/Logo.jpg")" alt="Logo" class="brand-crest-img mb-3" style="width: 58px; height: 58px;" />
+                                <h3 class="text-white fw-bold mb-2">Ưu Đãi Chào Bạn Mới</h3>
+                                <p class="small text-light opacity-75 mb-3">
+                                    Tài khoản thành viên giúp bạn rút ngắn thời gian điền thông tin CCCD và nhận mã giảm giá độc quyền cho chuyến đi đầu tiên.
+                                </p>
+                                <div class="promo-code-box small">CHAOBANMOI</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8 p-4 p-sm-5">
+                        <div class="mb-4">
+                            <h3 class="fw-bold text-white mb-1">Tạo Tài Khoản Mới</h3>
+                            <p class="text-secondary small mb-0">Điền thông tin hành khách để kích hoạt tài khoản Viet Travel Hub</p>
+                        </div>
+
+                        @if (ViewBag.Loi != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Loi
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        <form action="@Url.Action("Register_Save", "Account")" method="post" onsubmit="return kiemTraDangKy(this)">
+                            @Html.AntiForgeryToken()
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label-vth">Tên đăng nhập <span class="text-danger">*</span></label>
+                                    <input type="text" name="TenDangNhap" class="form-control form-control-vth" placeholder="Ví dụ: nguyenvana" maxlength="30" required pattern="[A-Za-z0-9_]{4,30}" title="4-30 ký tự gồm chữ, số và dấu gạch dưới" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-vth">Họ và tên đầy đủ <span class="text-danger">*</span></label>
+                                    <input type="text" name="HoTen" class="form-control form-control-vth" placeholder="Nguyễn Văn A" maxlength="100" required minlength="2" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-vth">Địa chỉ Email <span class="text-danger">*</span></label>
+                                    <input type="email" name="Email" class="form-control form-control-vth" placeholder="email@domain.com" maxlength="100" required />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-vth">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                                    <input type="tel" name="SoDienThoai" class="form-control form-control-vth" placeholder="0901234567" maxlength="15" required pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlPhonePattern" title="Số điện thoại hợp lệ tại Việt Nam (đầu số di động 10 số hoặc cố định 02x)" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-vth">Số CCCD / Hộ chiếu</label>
+                                    <input type="text" name="CCCD" class="form-control form-control-vth" placeholder="12 chữ số CCCD..." maxlength="12" pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlCccdPattern" title="CCCD 12 số đúng mã tỉnh thành (001-096) & năm sinh hoặc CMND 9 số" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-vth">Địa chỉ thường trú</label>
+                                    <input type="text" name="DiaChi" class="form-control form-control-vth" placeholder="Tỉnh / Thành phố..." maxlength="255" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-vth">Mật khẩu <span class="text-danger">*</span></label>
+                                    <input type="password" name="MatKhau" id="regPass" class="form-control form-control-vth" placeholder="Tối thiểu 6 ký tự..." maxlength="100" required minlength="6" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-vth">Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                                    <input type="password" name="NhapLaiMatKhau" id="regConfirm" class="form-control form-control-vth" placeholder="Xác nhận lại mật khẩu..." maxlength="100" required minlength="6" />
+                                </div>
+                            </div>
+
+                            <div class="form-check my-4">
+                                <input class="form-check-input" type="checkbox" id="dongYDieuKhoan" required checked />
+                                <label class="form-check-label text-secondary small" for="dongYDieuKhoan">
+                                    Tôi đồng ý với <a href="@Url.Action("Contact", "Home")" class="text-warning text-decoration-none">Điều khoản dịch vụ</a> và <a href="@Url.Action("Contact", "Home")" class="text-warning text-decoration-none">Chính sách bảo mật</a> của Viet Travel Hub.
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn btn-gradient-success w-100 py-3 fw-bold fs-6 mb-3">
+                                <i class="bi bi-person-check-fill me-1"></i> Hoàn Tất Đăng Ký
+                            </button>
+                        </form>
+
+                        <div class="text-center">
+                            <span class="text-secondary small">Đã có tài khoản?</span>
+                            <a href="@Url.Action("Login", "Account")" class="text-warning small fw-bold text-decoration-none ms-1">Đăng nhập ngay</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function kiemTraDangKy() {
+            var p1 = document.getElementById('regPass');
+            var p2 = document.getElementById('regConfirm');
+            if (p1 && p2 && p1.value !== p2.value) {
+                if (window.Vth && window.Vth.toast) {
+                    window.Vth.toast('Mật khẩu xác nhận chưa trùng khớp.', 'warn');
+                }
+                p2.focus();
+                return false;
+            }
+            return true;
+        }
+    </script>
+}

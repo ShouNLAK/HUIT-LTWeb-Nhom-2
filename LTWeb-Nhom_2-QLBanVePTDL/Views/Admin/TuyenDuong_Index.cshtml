@@ -1,0 +1,260 @@
+@model List<LTWeb_Nhom_2_QLBanVePTDL.tblTuyenDuong>
+@{
+    ViewBag.Title = "Quản Lý Tuyến Đường - Viet Travel Hub";
+    var diaDiems = ViewBag.DiaDiems as List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem>();
+    var loaiPTs = ViewBag.LoaiPTs as List<LTWeb_Nhom_2_QLBanVePTDL.tblLoaiPhuongTien> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblLoaiPhuongTien>();
+}
+
+@Html.Partial("_AdminNav")
+
+<div class="container-xxl pb-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="text-white fw-bold mb-1">Danh Mục Tuyến Đường Khai Thác</h3>
+            <p class="text-secondary small mb-0">Quản lý mã tuyến bay, đường sắt và hành trình xe khách liên tỉnh.</p>
+        </div>
+        <button type="button" class="btn btn-gradient-brass" data-bs-toggle="modal" data-bs-target="#modalThemTuyen">
+            <i class="bi bi-plus-circle-fill"></i> Thêm Tuyến Đường Mới
+        </button>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card-vth p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                <thead>
+                    <tr class="text-secondary small border-bottom border-secondary">
+                        <th class="ps-4">Mã Tuyến</th>
+                        <th>Loại Phương Tiện</th>
+                        <th>Hành Trình</th>
+                        <th>Thời Gian Chạy</th>
+                        <th class="text-end">Giá Khởi Điểm</th>
+                        <th class="text-center">Trạng Thái</th>
+                        <th class="text-center pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        string ptTen = item.tblLoaiPhuongTien != null ? item.tblLoaiPhuongTien.TenLoaiPT : "Khác";
+                        string badgeCls = item.MaLoaiPT == 1 ? "badge-flight" : (item.MaLoaiPT == 2 ? "badge-train" : "badge-bus");
+                        <tr>
+                            <td class="ps-4 fw-bold text-info">@item.MaTuyenCode</td>
+                            <td><span class="badge-type @badgeCls">@ptTen</span></td>
+                            <td class="text-white fw-semibold">@item.MaDiemDi <i class="bi bi-arrow-right text-warning mx-1"></i> @item.MaDiemDen</td>
+                            <td class="text-secondary small">@item.ThoiGianChay @(!string.IsNullOrEmpty(item.KhoangThoiGian) ? "(" + item.KhoangThoiGian + ")" : "")</td>
+                            <td class="text-end text-warning fw-bold">@item.GiaTu.ToString("N0") đ</td>
+                            <td class="text-center">
+                                @if (item.TrangThai)
+                                {
+                                    <span class="badge bg-success">Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Tạm ngưng</span>
+                                }
+                            </td>
+                            <td class="text-center pe-4">
+                                <div class="d-inline-flex gap-2">
+                                    <button type="button"
+                                            class="btn btn-glass btn-sm"
+                                            data-id="@item.MaTuyen"
+                                            data-code="@item.MaTuyenCode"
+                                            data-from="@item.MaDiemDi"
+                                            data-to="@item.MaDiemDen"
+                                            data-loai="@item.MaLoaiPT"
+                                            data-tg="@item.ThoiGianChay"
+                                            data-khoang="@item.KhoangThoiGian"
+                                            data-gia="@Convert.ToInt64(item.GiaTu)"
+                                            data-tt="@item.TrangThai.ToString().ToLower()"
+                                            onclick="moModalSuaTuyen(this)">
+                                        <i class="bi bi-pencil"></i> Sửa
+                                    </button>
+                                    <form action="@Url.Action("TuyenDuong_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa tuyến đường @item.MaTuyenCode?');" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.MaTuyen" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalThemTuyen" tabindex="-1" aria-labelledby="modalThemTuyenLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vth-modal-dark">
+            <form action="@Url.Action("TuyenDuong_Create", "Admin")" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title fw-bold text-white" id="modalThemTuyenLabel"><i class="bi bi-plus-circle text-warning me-2"></i>Thêm Tuyến Đường Mới</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label-vth">Mã Tuyến Code <span class="text-danger">*</span></label>
+                        <input type="text" name="MaTuyenCode" class="form-control form-control-vth" placeholder="Ví dụ: MB-SGN-HAN" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
+                        <select name="MaLoaiPT" class="form-select form-control-vth" required>
+                            @foreach (var lp in loaiPTs)
+                            {
+                                <option value="@lp.MaLoaiPT">@lp.TenLoaiPT</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-vth">Điểm đi <span class="text-danger">*</span></label>
+                            <select name="MaDiemDi" class="form-select form-control-vth" required>
+                                @foreach (var d in diaDiems)
+                                {
+                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-vth">Điểm đến <span class="text-danger">*</span></label>
+                            <select name="MaDiemDen" class="form-select form-control-vth" required>
+                                @foreach (var d in diaDiems)
+                                {
+                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-vth">Thời gian chạy <span class="text-danger">*</span></label>
+                            <input type="text" name="ThoiGianChay" class="form-control form-control-vth" placeholder="2h 15m" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-vth">Khoảng thời gian</label>
+                            <input type="text" name="KhoangThoiGian" class="form-control form-control-vth" placeholder="2-3 giờ" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-vth">Giá khởi điểm (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="GiaTu" class="form-control form-control-vth" placeholder="790000" required min="10000" />
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-gradient-brass px-4">Lưu Tuyến Đường</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalSuaTuyen" tabindex="-1" aria-labelledby="modalSuaTuyenLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vth-modal-dark">
+            <form action="@Url.Action("TuyenDuong_Edit", "Admin")" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaTuyen" id="editMaTuyen" />
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title fw-bold text-white" id="modalSuaTuyenLabel"><i class="bi bi-pencil-square text-info me-2"></i>Cập Nhật Tuyến Đường</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label-vth">Mã Tuyến Code <span class="text-danger">*</span></label>
+                        <input type="text" name="MaTuyenCode" id="editMaTuyenCode" class="form-control form-control-vth" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
+                        <select name="MaLoaiPT" id="editMaLoaiPT" class="form-select form-control-vth" required>
+                            @foreach (var lp in loaiPTs)
+                            {
+                                <option value="@lp.MaLoaiPT">@lp.TenLoaiPT</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-vth">Điểm đi <span class="text-danger">*</span></label>
+                            <select name="MaDiemDi" id="editMaDiemDi" class="form-select form-control-vth" required>
+                                @foreach (var d in diaDiems)
+                                {
+                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-vth">Điểm đến <span class="text-danger">*</span></label>
+                            <select name="MaDiemDen" id="editMaDiemDen" class="form-select form-control-vth" required>
+                                @foreach (var d in diaDiems)
+                                {
+                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-vth">Thời gian chạy</label>
+                            <input type="text" name="ThoiGianChay" id="editThoiGianChay" class="form-control form-control-vth" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-vth">Khoảng thời gian</label>
+                            <input type="text" name="KhoangThoiGian" id="editKhoangThoiGian" class="form-control form-control-vth" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-vth">Giá khởi điểm (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="GiaTu" id="editGiaTu" class="form-control form-control-vth" required min="10000" />
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="TrangThai" id="editTrangThai" value="true" />
+                        <label class="form-check-label text-white small" for="editTrangThai">Đang hoạt động</label>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-gradient-brass px-4">Lưu Cập Nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function moModalSuaTuyen(btn) {
+            document.getElementById('editMaTuyen').value = btn.getAttribute('data-id') || '';
+            document.getElementById('editMaTuyenCode').value = btn.getAttribute('data-code') || '';
+            document.getElementById('editMaDiemDi').value = btn.getAttribute('data-from') || '';
+            document.getElementById('editMaDiemDen').value = btn.getAttribute('data-to') || '';
+            document.getElementById('editMaLoaiPT').value = btn.getAttribute('data-loai') || '1';
+            document.getElementById('editThoiGianChay').value = btn.getAttribute('data-tg') || '';
+            document.getElementById('editKhoangThoiGian').value = btn.getAttribute('data-khoang') || '';
+            document.getElementById('editGiaTu').value = btn.getAttribute('data-gia') || '10000';
+            document.getElementById('editTrangThai').checked = btn.getAttribute('data-tt') === 'true';
+
+            var modal = new bootstrap.Modal(document.getElementById('modalSuaTuyen'));
+            modal.show();
+        }
+    </script>
+}

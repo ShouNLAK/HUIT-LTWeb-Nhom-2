@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="0b4253ce6102442f96de7d542d8425d0" Name="Diagram1">
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblChiTietHoaDon" Width="1.5" PointX="7.5" PointY="11.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblChuyenDi" Width="1.5" PointX="5.25" PointY="10.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblDiaDiem" Width="1.5" PointX="0.75" PointY="5" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblGhe" Width="1.5" PointX="7.5" PointY="15.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblHangVanChuyen" Width="1.5" PointX="3" PointY="14.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblHangVe" Width="1.5" PointX="3" PointY="17.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblHoaDon" Width="1.5" PointX="5.25" PointY="23.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblKhuyenMai" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblLienHe" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblLoaiPhuongTien" Width="1.5" PointX="0.75" PointY="9.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblNguoiDung" Width="1.5" PointX="3" PointY="21.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblPhuongThucThanhToan" Width="1.5" PointX="3" PointY="26.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblTinTuc" Width="1.5" PointX="4.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblTinhTrang" Width="1.5" PointX="3" PointY="29.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblTuyenDuong" Width="1.5" PointX="3" PointY="8.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="QLBanVePTDLModel.tblVaiTro" Width="1.5" PointX="0.75" PointY="22.75" IsExpanded="true" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblCTHD_ChuyenDi" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblCTHD_HoaDon" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblChuyenDi_DiemDen" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblChuyenDi_DiemDi" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblChuyenDi_Hang" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblChuyenDi_LoaiPT" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblGhe_ChuyenDi" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblTuyenDuong_DiemDen" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblTuyenDuong_DiemDi" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblGhe_HangVe" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblHangVanChuyen_tblLoaiPT" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblHangVe_LoaiPT" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblHoaDon_NguoiDung" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblHoaDon_PTTT" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblHoaDon_TinhTrang" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblTuyenDuong_LoaiPT" ManuallyRouted="false" />
+        <AssociationConnector Association="QLBanVePTDLModel.FK_tblNguoiDung_tblVaiTro" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

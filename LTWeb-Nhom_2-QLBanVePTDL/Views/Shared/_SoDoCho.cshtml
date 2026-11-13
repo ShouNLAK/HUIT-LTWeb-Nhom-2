@@ -1,0 +1,12 @@
+<div class="modal fade sm-modal" id="modalSoDo" tabindex="-1" aria-hidden="true" data-url-ghe="@Url.Action("LayGheDaDat", "SoDo")" data-url-them="@Url.Action("ThemVe", "Cart")">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content sm-content">
+            @Html.Partial("~/Views/Shared/SeatMap/_SeatMapHeader.cshtml")
+            @Html.Partial("~/Views/Shared/SeatMap/_SeatMapToolbar.cshtml")
+            <div class="modal-body sm-body">
+                <div class="sm-stage" id="smStage"></div>
+            </div>
+            @Html.Partial("~/Views/Shared/SeatMap/_SeatMapFooter.cshtml")
+        </div>
+    </div>
+</div>

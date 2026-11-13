@@ -1,0 +1,134 @@
+﻿@{
+    ViewBag.Title = "Đăng Nhập Hệ Thống - Viet Travel Hub";
+}
+
+<div class="container-xxl py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            <div class="auth-split-card reveal">
+                <div class="row g-0">
+                    <div class="col-lg-5 d-none d-lg-block">
+                        <div class="auth-visual-panel">
+                            <img src="@Url.Content("~/Content/img/Hoi-An.jpg")" alt="Phố cổ Hội An về đêm" class="auth-bg-photo" />
+                            <div class="auth-visual-scrim"></div>
+                            <div class="position-relative z-2">
+                                <span class="vth-eyebrow">Viet Travel Hub Member</span>
+                            </div>
+                            <div class="position-relative z-2">
+                                <img src="@Url.Content("~/Content/img/Logo.jpg")" alt="Logo" class="brand-crest-img mb-3" style="width: 58px; height: 58px;" />
+                                <h3 class="text-white fw-bold mb-2">Mở Khóa Hành Trình Trọn Vẹn</h3>
+                                <p class="small text-light opacity-75 mb-3">
+                                    Đăng nhập để quản lý lịch sử đặt vé, áp dụng ưu đãi thành viên và đồng bộ hóa đơn điện tử tức thì.
+                                </p>
+                                <div class="d-flex flex-wrap gap-2 small text-warning">
+                                    <span><i class="bi bi-check-circle-fill me-1"></i>Giữ chỗ nhanh</span>
+                                    <span><i class="bi bi-check-circle-fill me-1"></i>Lưu thông tin hành khách</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7 p-4 p-sm-5">
+                        <div class="d-flex align-items-center justify-content-between mb-4">
+                            <div>
+                                <h3 class="fw-bold text-white mb-1">Đăng Nhập Tài Khoản</h3>
+                                <p class="text-secondary small mb-0">Nhập tên đăng nhập hoặc email đã đăng ký</p>
+                            </div>
+                            <img src="@Url.Content("~/Content/img/Logo.jpg")" alt="Viet Travel Hub" class="brand-crest-img d-lg-none" />
+                        </div>
+
+                        @if (ViewBag.Loi != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Loi
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        @if (TempData["ThongBao"] != null || TempData["ThanhCong"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <i class="bi bi-check-circle-fill me-2"></i>@(TempData["ThongBao"] ?? TempData["ThanhCong"])
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        <form action="@Url.Action("Login_Check", "Account")" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                            <div class="mb-3">
+                                <label class="form-label-vth">Tên đăng nhập hoặc Email <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-person-fill"></i></span>
+                                    <input type="text" name="username" id="loginUsername" class="form-control form-control-vth" placeholder="nguyenvanan hoặc email..." maxlength="100" required autofocus />
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label-vth">Mật khẩu <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-lock-fill"></i></span>
+                                    <input type="password" name="password" id="loginPassword" class="form-control form-control-vth" placeholder="Nhập mật khẩu..." maxlength="100" required />
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassLogin()" aria-label="Hiện mật khẩu">
+                                        <i class="bi bi-eye" id="eyeIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-gradient-brass w-100 py-3 fw-bold fs-6 mb-4">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng Nhập Ngay
+                            </button>
+                        </form>
+
+                        <div class="p-3 rounded-3 mb-4" style="background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(245, 158, 11, 0.32);">
+                            <div class="small text-warning fw-bold mb-2">
+                                <i class="bi bi-key-fill me-1"></i>Tài khoản kiểm thử có sẵn trong CSDL (nhấn để điền nhanh):
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('nguyenvanan', 'user123')">
+                                    <i class="bi bi-person text-info"></i> Khách hàng: nguyenvanan / user123
+                                </button>
+                                <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('tranminhtuan', 'staff123')">
+                                    <i class="bi bi-person-badge text-success"></i> Nhân viên: tranminhtuan / staff123
+                                </button>
+                                <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('admin', 'admin123')">
+                                    <i class="bi bi-shield-lock text-warning"></i> Quản trị: admin / admin123
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <span class="text-secondary small">Chưa có tài khoản thành viên?</span>
+                            <a href="@Url.Action("Register", "Account")" class="text-warning small fw-bold text-decoration-none ms-1">Đăng ký ngay</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function togglePassLogin() {
+            var p = document.getElementById('loginPassword');
+            var ic = document.getElementById('eyeIcon');
+            if (p.type === 'password') {
+                p.type = 'text';
+                ic.className = 'bi bi-eye-slash';
+            } else {
+                p.type = 'password';
+                ic.className = 'bi bi-eye';
+            }
+        }
+
+        function dienTaiKhoanMau(u, p) {
+            document.getElementById('loginUsername').value = u;
+            document.getElementById('loginPassword').value = p;
+            if (window.Vth && window.Vth.toast) {
+                window.Vth.toast('Đã điền thông tin tài khoản <strong>' + u + '</strong>', 'info');
+            }
+        }
+    </script>
+}

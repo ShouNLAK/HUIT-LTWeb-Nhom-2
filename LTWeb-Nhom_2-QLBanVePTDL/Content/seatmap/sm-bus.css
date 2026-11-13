@@ -1,0 +1,279 @@
+.sm-bus-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.sm-bus-decks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+}
+
+.sm-bus-chassis {
+    position: relative;
+    width: 332px;
+    border-radius: 38px 38px 26px 26px;
+    background: linear-gradient(180deg, #16243d 0%, #0f172a 24%, #0d1526 100%);
+    border: 2.5px solid rgba(56, 189, 248, 0.36);
+    padding: 14px 16px 20px;
+    box-shadow: 0 24px 50px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    animation: smDeckReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sm-bus-chassis.is-wide-limo {
+    width: 360px;
+}
+
+.sm-bus-chassis.is-royal {
+    border-color: rgba(251, 191, 36, 0.45);
+    background: linear-gradient(180deg, #211c14 0%, #131724 26%, #0d1424 100%);
+}
+
+.sm-bus-mirror {
+    position: absolute;
+    top: 34px;
+    width: 10px;
+    height: 28px;
+    border-radius: 5px;
+    background: #334155;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.sm-bus-mirror.is-left {
+    left: -12px;
+    border-radius: 6px 2px 2px 6px;
+}
+
+.sm-bus-mirror.is-right {
+    right: -12px;
+    border-radius: 2px 6px 6px 2px;
+}
+
+.sm-bus-windshield {
+    height: 20px;
+    margin: -4px 12px 10px;
+    border-radius: 24px 24px 8px 8px;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 165, 233, 0.1));
+    border: 1px solid rgba(125, 211, 252, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: #bae6fd;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sm-bus-deck-badge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #e2e8f0;
+}
+
+.sm-bus-deck-badge span.is-count {
+    font-size: 0.71rem;
+    color: #38bdf8;
+}
+
+.sm-bus-cockpit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.25);
+}
+
+.sm-driver-pod {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #94a3b8;
+}
+
+.sm-bus-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #6ee7b7;
+}
+
+.sm-bus-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.sm-bus-row {
+    display: grid;
+    align-items: center;
+    gap: 8px;
+}
+
+.sm-bus-row.is-3col {
+    grid-template-columns: 1fr 14px 1fr 14px 1fr;
+}
+
+.sm-bus-row.is-2col-cabin {
+    grid-template-columns: 1fr 22px 1fr;
+}
+
+.sm-bus-row.is-1-2 {
+    grid-template-columns: 1fr 22px 1fr 1fr;
+}
+
+.sm-bus-row.is-1col-center {
+    grid-template-columns: 1fr;
+}
+
+.sm-bus-row.is-3bench {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.sm-bus-row.is-4bench {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.sm-bus-row.is-5bench {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+}
+
+.sm-bus-aisle {
+    height: 100%;
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(148, 163, 184, 0.25);
+    font-size: 0.6rem;
+}
+
+.sm-bus-table-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+}
+
+.sm-bus-mini-bar {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px dashed rgba(251, 191, 36, 0.4);
+    color: #fcd34d;
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.sm-seat.is-bus-berth {
+    width: 100%;
+    height: 54px;
+    border-radius: 10px;
+    padding-top: 8px;
+}
+
+.sm-seat.is-bus-berth::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 24%;
+    right: 24%;
+    height: 7px;
+    border-radius: 4px;
+    background: rgba(248, 250, 252, 0.26);
+}
+
+.sm-seat.is-bus-cabin {
+    width: 100%;
+    height: 64px;
+    border-radius: 12px;
+    padding-top: 10px;
+    border-width: 1.5px;
+}
+
+.sm-seat.is-bus-cabin::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 16%;
+    right: 16%;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, rgba(253, 230, 138, 0.42), rgba(251, 191, 36, 0.25), rgba(253, 230, 138, 0.42));
+}
+
+.sm-seat.is-bus-limo {
+    width: 100%;
+    height: 54px;
+    border-radius: 12px 12px 8px 8px;
+}
+
+.sm-seat.is-bus-limo::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 3px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.34);
+}
+
+.sm-seat.is-bus-bench {
+    width: 100%;
+    height: 48px;
+    border-radius: 8px;
+    font-size: 0.68rem;
+}
+
+.sm-bus-rear {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.2);
+    text-align: center;
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+@keyframes smDeckReveal {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+

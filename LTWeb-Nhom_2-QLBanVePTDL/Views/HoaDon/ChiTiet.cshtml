@@ -1,0 +1,174 @@
+﻿@model LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
+@{
+    ViewBag.Title = "Hóa Đơn Điện Tử - Viet Travel Hub";
+    bool xemDayDu = ViewBag.XemDayDu != null && (bool)ViewBag.XemDayDu;
+}
+
+<div class="container-xxl py-4">
+    @if (Model == null || ViewBag.Loi != null)
+    {
+        <div class="card-vth p-5 text-center reveal mx-auto" style="max-width: 620px;">
+            <i class="bi bi-file-earmark-excel text-danger fs-1"></i>
+            <h4 class="text-white fw-bold mt-3 mb-2">Không Tìm Thấy Hóa Đơn</h4>
+            <p class="text-secondary small mb-4">@(ViewBag.Loi ?? "Mã đơn hàng không tồn tại trong hệ thống.")</p>
+            <a href="@Url.Action("TraCuu", "HoaDon")" class="btn btn-gradient-brass">Quay lại tra cứu</a>
+        </div>
+    }
+    else
+    {
+        string ttTen = Model.tblTinhTrang != null ? Model.tblTinhTrang.TenTinhTrang : "Đã xác nhận";
+        string ptttTen = Model.tblPhuongThucThanhToan != null ? Model.tblPhuongThucThanhToan.TenPTTT : "Thanh toán trực tuyến";
+        string ttBadge = Model.MaTinhTrang == 1 ? "bg-success" : (Model.MaTinhTrang == 3 ? "bg-danger" : "bg-warning text-dark");
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 d-print-none">
+            <a href="@Url.Action("TraCuu", "HoaDon", new { maDon = Model.MaDonHang })" class="btn btn-glass">
+                <i class="bi bi-arrow-left"></i> Quay lại tra cứu
+            </a>
+            <div class="d-flex gap-2">
+                <button type="button" onclick="window.print()" class="btn btn-gradient-brass">
+                    <i class="bi bi-printer-fill"></i> In Phiếu Vé / Hóa Đơn
+                </button>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-gradient-primary">
+                    <i class="bi bi-house"></i> Về Trang Chủ
+                </a>
+            </div>
+        </div>
+
+        <div class="card-vth p-4 p-md-5 mx-auto invoice-card reveal" style="max-width: 920px;">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-4 mb-4 border-bottom border-secondary border-opacity-25">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="@Url.Content("~/Content/img/Logo.jpg")" alt="Viet Travel Hub" class="brand-crest-img" style="width: 56px; height: 56px;" />
+                    <div>
+                        <div class="text-warning small fw-bold text-uppercase">Vé Điện Tử &amp; Hóa Đơn GTGT</div>
+                        <h3 class="text-white fw-bold mb-0">VIET TRAVEL HUB</h3>
+                        <div class="text-secondary small">support@vietravelhub.vn · Hotline 1900 1080</div>
+                    </div>
+                </div>
+                <div class="text-md-end">
+                    <div class="text-secondary small">Mã đơn hàng</div>
+                    <div class="text-info fw-bold fs-3">#@Model.MaDonHang</div>
+                    <span class="badge @ttBadge px-3 py-2 mt-1">@ttTen</span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                        <div class="text-warning small fw-bold mb-2"><i class="bi bi-person-vcard me-1"></i>Thông Tin Hành Khách</div>
+                        <div class="small text-light mb-1">Họ tên: <strong>@Model.HoTenNguoiDat</strong></div>
+                        <div class="small text-secondary mb-1">Điện thoại: <span class="text-white">@(xemDayDu ? Model.SoDienThoai : VnValidation.MaskPhone(Model.SoDienThoai))</span></div>
+                        <div class="small text-secondary mb-1">Email: <span class="text-white">@(xemDayDu ? Model.Email : VnValidation.MaskEmail(Model.Email))</span></div>
+                        <div class="small text-secondary">CCCD / Hộ chiếu: <span class="text-white">@(xemDayDu ? Model.CCCD : VnValidation.MaskCccd(Model.CCCD))</span></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                        <div class="text-info small fw-bold mb-2"><i class="bi bi-credit-card-2-front me-1"></i>Thông Tin Thanh Toán</div>
+                        <div class="small text-secondary mb-1">Thời gian lập: <span class="text-white">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span></div>
+                        <div class="small text-secondary mb-1">Phương thức: <span class="text-white">@ptttTen</span></div>
+                        @if (!string.IsNullOrEmpty(Model.GhiChu))
+                        {
+                            <div class="small text-secondary">Ghi chú: <span class="text-white">@Model.GhiChu</span></div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive mb-4">
+                <table class="table table-dark align-middle mb-0" style="background: transparent;">
+                    <thead>
+                        <tr class="text-secondary small border-bottom border-secondary">
+                            <th>Chuyến Đi / Hãng</th>
+                            <th>Tuyến Đường</th>
+                            <th>Thông Tin Chỗ Ngồi</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Thành Tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ct in Model.tblChiTietHoaDons)
+                        {
+                            <tr>
+                                <td class="text-white fw-semibold">
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrEmpty(ct.Logo))
+                                        {
+                                            <span class="carrier-logo-pill" style="width: 58px; height: 26px; padding: 2px 5px; border-radius: 6px;">
+                                                <img src="@Url.Content("~/" + ct.Logo)" alt="@ct.LoaiDichVu" />
+                                            </span>
+                                        }
+                                        <span>@ct.LoaiDichVu</span>
+                                    </div>
+                                </td>
+                                <td class="text-info fw-semibold">@ct.TuyenDuong</td>
+                                <td class="text-secondary small">@ct.ThongTinChoNgoi</td>
+                                <td class="text-center text-white text-nowrap">@ct.SoLuong</td>
+                                <td class="text-end text-warning fw-bold text-nowrap">@ct.ThanhTien.ToString("N0") đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="promo-stub-divider"></div>
+
+            <div class="row align-items-center g-3 pt-2">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-3" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);">
+                        <img src="@Url.Content("~/Content/img/QR.jpg")" alt="Mã QR Xác Thực" class="rounded-3 bg-white p-1" style="width: 68px; height: 68px; object-fit: contain;" />
+                        <div class="small text-secondary">
+                            <div class="text-success fw-bold mb-1">Vé Điện Tử Hợp Lệ</div>
+                            Quét mã tại quầy làm thủ tục sân bay, nhà ga hoặc bến xe trước giờ khởi hành 30 phút.
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between small text-secondary mb-2">
+                        <span>Tạm tính vé:</span>
+                        <span class="text-white fw-semibold">@Model.TamTinh.ToString("N0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-secondary mb-2">
+                        <span>Ưu đãi / Giảm giá:</span>
+                        <span class="text-success fw-semibold">-@Model.GiamGia.ToString("N0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-baseline pt-2 border-top border-secondary border-opacity-25">
+                        <span class="text-white fw-bold fs-6">Tổng thanh toán:</span>
+                        <span class="text-brass fw-bold fs-3">@Model.TongTien.ToString("N0") đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    @@media print {
+        body {
+            background: #fff !important;
+            color: #111 !important;
+        }
+        .navbar-vth, .footer-vth, .d-print-none, .vth-top {
+            display: none !important;
+        }
+        .invoice-card {
+            background: #fff !important;
+            color: #111 !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: none !important;
+            max-width: 100% !important;
+        }
+        .invoice-card .text-white,
+        .invoice-card .text-light,
+        .invoice-card .text-brass,
+        .invoice-card .text-warning,
+        .invoice-card .text-info {
+            color: #111 !important;
+        }
+        .invoice-card table {
+            color: #111 !important;
+            --bs-table-bg: transparent;
+            --bs-table-color: #111;
+        }
+    }
+</style>

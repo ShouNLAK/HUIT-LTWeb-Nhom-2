@@ -1,0 +1,909 @@
+@{
+    ViewBag.Title = "Viet Travel Hub - Đặt Vé Máy Bay, Tàu Hỏa & Xe Khách Trực Tuyến";
+    var diaDiems = ViewBag.DiaDiems as List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem>();
+    var chuyenBay = ViewBag.ChuyenBayNoiBat as List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>();
+    var chuyenTau = ViewBag.ChuyenTauNoiBat as List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>();
+    var chuyenXe = ViewBag.ChuyenXeNoiBat as List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>();
+    var khuyenMais = ViewBag.KhuyenMais as List<LTWeb_Nhom_2_QLBanVePTDL.tblKhuyenMai> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblKhuyenMai>();
+    var tinTucs = ViewBag.TinTucs as List<LTWeb_Nhom_2_QLBanVePTDL.tblTinTuc> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblTinTuc>();
+    var hangVanChuyens = ViewBag.HangVanChuyen as List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen>();
+    string ngayMacDinh = DateTime.Now.ToString("yyyy-MM-dd");
+    var sanBayDiaDiems = diaDiems.Where(x => !string.IsNullOrEmpty(x.TenSanBay)).OrderBy(x => x.TenDiaDiem).ToList();
+    var gaTauDiaDiems = diaDiems.Where(x => !string.IsNullOrEmpty(x.TenGaTau)).OrderBy(x => x.TenDiaDiem).ToList();
+    var benXeDiaDiems = diaDiems.Where(x => !string.IsNullOrEmpty(x.TenBenXe)).OrderBy(x => x.TenDiaDiem).ToList();
+}
+
+<section class="hero-stage vth-hero-luxury">
+    <div class="hero-slides" aria-hidden="true">
+        <div class="hero-slide-item is-active" style="background-image: url('@Url.Content("~/Content/img/Background-3.jpg")');"></div>
+        <div class="hero-slide-item" style="background-image: url('@Url.Content("~/Content/img/Background-1.jpg")');"></div>
+        <div class="hero-slide-item" style="background-image: url('@Url.Content("~/Content/img/Train-HaiVan.jpg")');"></div>
+        <div class="hero-slide-item" style="background-image: url('@Url.Content("~/Content/img/Hoi-An.jpg")');"></div>
+    </div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-ambient-mesh" aria-hidden="true">
+        <span class="hero-orb hero-orb-cyan"></span>
+        <span class="hero-orb hero-orb-gold"></span>
+        <span class="hero-orb hero-orb-emerald"></span>
+        <svg class="hero-route-svg" viewBox="0 0 1440 620" fill="none" preserveAspectRatio="none">
+            <path class="hero-arc-line" d="M-80 480 C 310 140, 820 120, 1520 390" stroke="url(#heroArcGrad1)" stroke-width="1.6" stroke-dasharray="7 7" />
+            <path class="hero-arc-line is-delayed" d="M-40 560 C 440 280, 960 220, 1500 130" stroke="url(#heroArcGrad2)" stroke-width="1.2" stroke-dasharray="5 8" />
+            <defs>
+                <linearGradient id="heroArcGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+                    <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.32" />
+                    <stop offset="80%" stop-color="#fbbf24" stop-opacity="0.36" />
+                    <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="heroArcGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#10b981" stop-opacity="0" />
+                    <stop offset="50%" stop-color="#10b981" stop-opacity="0.24" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+
+    <div class="container-xxl hero-content-wrap">
+        <div class="row align-items-center g-4 g-xl-5">
+            <div class="col-lg-6">
+                <div class="vth-hero-kicker mb-3">
+                    <span class="vth-status-dot"></span>
+                    <span>Đặt Vé Trực Tuyến · Toàn Quốc 63 Tỉnh Thành</span>
+                </div>
+
+                <h1 class="hero-title vth-hero-display mb-3">
+                    Đặt Vé Khắp <span class="font-editorial text-gradient text-nowrap">Việt Nam</span><br class="d-none d-sm-inline" />
+                    Bay, Tàu Hỏa &amp; Xe Khách
+                </h1>
+                <p class="hero-subtitle vth-hero-lead mb-4">
+                    Tra cứu giờ khởi hành từ Vietnam Airlines, Vietjet Air, Bamboo Airways, Đường sắt Việt Nam cùng các hãng xe uy tín. Chọn trước vị trí ghế ngồi và nhận vé điện tử ngay khi thanh toán.
+                </p>
+
+                <div class="vth-hero-highlights mb-4">
+                    <div class="vth-hero-hl-item">
+                        <span class="vth-hero-hl-icon is-info"><i class="bi bi-grid-3x3-gap-fill"></i></span>
+                        <div class="min-w-0">
+                            <div class="vth-hero-hl-title">Chọn trước chỗ ngồi</div>
+                            <div class="vth-hero-hl-sub">Sơ đồ bay, toa tàu &amp; giường nằm</div>
+                        </div>
+                    </div>
+                    <div class="vth-hero-hl-item">
+                        <span class="vth-hero-hl-icon is-gold"><i class="bi bi-qr-code-scan"></i></span>
+                        <div class="min-w-0">
+                            <div class="vth-hero-hl-title">Thanh toán đa kênh</div>
+                            <div class="vth-hero-hl-sub">VNPAY QR, MoMo, ZaloPay, Visa</div>
+                        </div>
+                    </div>
+                    <div class="vth-hero-hl-item">
+                        <span class="vth-hero-hl-icon is-emerald"><i class="bi bi-ticket-perforated-fill"></i></span>
+                        <div class="min-w-0">
+                            <div class="vth-hero-hl-title">Quản lý trực tuyến</div>
+                            <div class="vth-hero-hl-sub">Tra cứu &amp; hủy vé nhanh 24/7</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top border-light border-opacity-10">
+                    <div class="hero-slide-dots mt-0" role="tablist" aria-label="Cảnh đẹp hành trình">
+                        <button type="button" class="hero-slide-pill is-active">
+                            <i class="bi bi-geo-alt"></i><span>Vịnh Hạ Long</span><span class="hero-pill-bar"></span>
+                        </button>
+                        <button type="button" class="hero-slide-pill">
+                            <i class="bi bi-airplane"></i><span>Đường bay nội địa</span><span class="hero-pill-bar"></span>
+                        </button>
+                        <button type="button" class="hero-slide-pill">
+                            <i class="bi bi-train-front"></i><span>Đèo Hải Vân</span><span class="hero-pill-bar"></span>
+                        </button>
+                        <button type="button" class="hero-slide-pill">
+                            <i class="bi bi-sun"></i><span>Phố cổ Hội An</span><span class="hero-pill-bar"></span>
+                        </button>
+                    </div>
+                    <div class="small text-light opacity-75">
+                        <i class="bi bi-telephone-fill text-warning me-1"></i>Tổng đài: <strong class="text-white">1900 1080</strong> (24/7)
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="search-box vth-command-deck" id="vthSearchDeck" data-active-mode="flight">
+                    <div class="vth-deck-glow" aria-hidden="true"></div>
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <ul class="nav nav-pills-vth" id="searchModeTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="tab-flight" data-bs-toggle="pill" data-bs-target="#pane-flight" data-tab-mode="flight" type="button" role="tab">
+                                    <i class="bi bi-airplane-fill me-1"></i> Vé Máy Bay
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="tab-train" data-bs-toggle="pill" data-bs-target="#pane-train" data-tab-mode="train" type="button" role="tab">
+                                    <i class="bi bi-train-front-fill me-1"></i> Vé Tàu Hỏa
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="tab-bus" data-bs-toggle="pill" data-bs-target="#pane-bus" data-tab-mode="bus" type="button" role="tab">
+                                    <i class="bi bi-bus-front-fill me-1"></i> Vé Xe Khách
+                                </button>
+                            </li>
+                        </ul>
+                        <span class="vth-deck-live-badge">
+                            <span class="vth-status-dot"></span> Giữ chỗ tức thì
+                        </span>
+                    </div>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="pane-flight" role="tabpanel">
+                            <form action="@Url.Action("Index", "MayBay")" method="get">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-sm-5">
+                                        <label class="form-label-vth"><i class="bi bi-geo-alt-fill text-info me-1"></i>Điểm cất cánh</label>
+                                        <select name="from" class="form-select form-select-vth">
+                                            <option value="">Tất cả sân bay</option>
+                                            @foreach (var d in sanBayDiaDiems)
+                                            {
+                                                <option value="@d.MaDiaDiem" @(d.MaDiaDiem == "SGN" ? "selected" : "")>@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-2 text-center">
+                                        <button type="button" class="btn vth-swap-btn" onclick="swapSearchLocations(this)" title="Đảo chiều đi và đến">
+                                            <i class="bi bi-arrow-left-right"></i>
+                                        </button>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label class="form-label-vth"><i class="bi bi-pin-map-fill text-warning me-1"></i>Điểm hạ cánh</label>
+                                        <select name="to" class="form-select form-select-vth">
+                                            <option value="">Tất cả sân bay</option>
+                                            @foreach (var d in sanBayDiaDiems)
+                                            {
+                                                <option value="@d.MaDiaDiem" @(d.MaDiaDiem == "HAN" ? "selected" : "")>@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-7">
+                                        <label class="form-label-vth"><i class="bi bi-calendar3 text-warning me-1"></i>Ngày khởi hành</label>
+                                        <input type="date" name="date" value="@ngayMacDinh" min="@ngayMacDinh" class="form-control form-control-vth" />
+                                        <div class="vth-date-quick">
+                                            <button type="button" class="vth-date-chip active" onclick="setQuickDate(this, 0)">Hôm nay</button>
+                                            <button type="button" class="vth-date-chip" onclick="setQuickDate(this, 1)">Ngày mai</button>
+                                            <button type="button" class="vth-date-chip" onclick="setQuickDate(this, 3)">Cuối tuần</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <button type="submit" class="btn btn-gradient-primary w-100 py-3 vth-cta-pulse">
+                                            <i class="bi bi-search"></i> Tìm Chuyến Bay
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="tab-pane fade" id="pane-train" role="tabpanel">
+                            <form action="@Url.Action("Index", "TauHoa")" method="get">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-sm-5">
+                                        <label class="form-label-vth"><i class="bi bi-train-front text-success me-1"></i>Ga khởi hành</label>
+                                        <select name="from" class="form-select form-select-vth">
+                                            <option value="">Tất cả nhà ga</option>
+                                            @foreach (var d in gaTauDiaDiems)
+                                            {
+                                                <option value="@d.MaDiaDiem" @(d.MaDiaDiem == "SGN" ? "selected" : "")>@d.TenDiaDiem - @d.TenGaTau</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-2 text-center">
+                                        <button type="button" class="btn vth-swap-btn" onclick="swapSearchLocations(this)" title="Đảo chiều ga tàu">
+                                            <i class="bi bi-arrow-left-right"></i>
+                                        </button>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label class="form-label-vth"><i class="bi bi-geo-alt-fill text-warning me-1"></i>Ga đến</label>
+                                        <select name="to" class="form-select form-select-vth">
+                                            <option value="">Tất cả nhà ga</option>
+                                            @foreach (var d in gaTauDiaDiems)
+                                            {
+                                                <option value="@d.MaDiaDiem" @(d.MaDiaDiem == "DAD" ? "selected" : "")>@d.TenDiaDiem - @d.TenGaTau</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-7">
+                                        <label class="form-label-vth"><i class="bi bi-calendar3 text-success me-1"></i>Ngày đi tàu</label>
+                                        <input type="date" name="date" value="@ngayMacDinh" min="@ngayMacDinh" class="form-control form-control-vth" />
+                                        <div class="vth-date-quick">
+                                            <button type="button" class="vth-date-chip active" onclick="setQuickDate(this, 0)">Hôm nay</button>
+                                            <button type="button" class="vth-date-chip" onclick="setQuickDate(this, 1)">Ngày mai</button>
+                                            <button type="button" class="vth-date-chip" onclick="setQuickDate(this, 3)">Cuối tuần</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <button type="submit" class="btn btn-gradient-success w-100 py-3">
+                                            <i class="bi bi-search"></i> Tìm Vé Tàu
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="tab-pane fade" id="pane-bus" role="tabpanel">
+                            <form action="@Url.Action("Index", "XeKhach")" method="get">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-sm-5">
+                                        <label class="form-label-vth"><i class="bi bi-bus-front text-warning me-1"></i>Điểm đón khách</label>
+                                        <select name="from" class="form-select form-select-vth">
+                                            <option value="">Tất cả bến xe</option>
+                                            @foreach (var d in benXeDiaDiems)
+                                            {
+                                                <option value="@d.MaDiaDiem" @(d.MaDiaDiem == "SGN" ? "selected" : "")>@d.TenDiaDiem</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-2 text-center">
+                                        <button type="button" class="btn vth-swap-btn" onclick="swapSearchLocations(this)" title="Đảo chiều tuyến xe">
+                                            <i class="bi bi-arrow-left-right"></i>
+                                        </button>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label class="form-label-vth"><i class="bi bi-pin-map-fill text-warning me-1"></i>Điểm trả khách</label>
+                                        <select name="to" class="form-select form-select-vth">
+                                            <option value="">Tất cả điểm đến</option>
+                                            @foreach (var d in benXeDiaDiems)
+                                            {
+                                                <option value="@d.MaDiaDiem" @(d.MaDiaDiem == "DLI" ? "selected" : "")>@d.TenDiaDiem</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-7">
+                                        <label class="form-label-vth"><i class="bi bi-calendar3 text-warning me-1"></i>Ngày khởi hành</label>
+                                        <input type="date" name="date" value="@ngayMacDinh" min="@ngayMacDinh" class="form-control form-control-vth" />
+                                        <div class="vth-date-quick">
+                                            <button type="button" class="vth-date-chip active" onclick="setQuickDate(this, 0)">Hôm nay</button>
+                                            <button type="button" class="vth-date-chip" onclick="setQuickDate(this, 1)">Ngày mai</button>
+                                            <button type="button" class="vth-date-chip" onclick="setQuickDate(this, 3)">Cuối tuần</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <button type="submit" class="btn btn-gradient-brass w-100 py-3">
+                                            <i class="bi bi-search"></i> Tìm Vé Xe VIP
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="vth-deck-quickroutes mt-3 pt-3 border-top border-secondary border-opacity-25">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="small text-secondary fw-semibold"><i class="bi bi-fire text-warning me-1"></i>Hành trình đang được săn đón:</span>
+                            <a href="@Url.Action("TraCuu", "HoaDon")" class="small text-info text-decoration-none fw-semibold">
+                                <i class="bi bi-qr-code-scan me-1"></i>Tra cứu mã vé
+                            </a>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <a href="@Url.Action("Index", "MayBay", new { from = "SGN", to = "HAN" })" class="vth-hot-route-pill">
+                                <i class="bi bi-airplane-fill text-info"></i>
+                                <span>TP.HCM → Hà Nội</span>
+                                <span class="vth-hot-route-price">1.290k</span>
+                            </a>
+                            <a href="@Url.Action("Index", "MayBay", new { from = "SGN", to = "PQC" })" class="vth-hot-route-pill">
+                                <i class="bi bi-airplane-fill text-info"></i>
+                                <span>TP.HCM → Phú Quốc</span>
+                                <span class="vth-hot-route-price">890k</span>
+                            </a>
+                            <a href="@Url.Action("Index", "TauHoa", new { from = "DAD", to = "HUI" })" class="vth-hot-route-pill">
+                                <i class="bi bi-train-front-fill text-success"></i>
+                                <span>Đà Nẵng → Huế</span>
+                                <span class="vth-hot-route-price">180k</span>
+                            </a>
+                            <a href="@Url.Action("Index", "XeKhach", new { from = "SGN", to = "DLI" })" class="vth-hot-route-pill">
+                                <i class="bi bi-bus-front-fill text-warning"></i>
+                                <span>Limousine Đà Lạt</span>
+                                <span class="vth-hot-route-price">320k</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="vth-trust-ribbon reveal">
+    <div class="container-xxl">
+        @if (hangVanChuyens.Any())
+        {
+            <div class="vth-conveyor-section">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <span class="vth-marquee-label">
+                        <i class="bi bi-building-check text-warning me-1"></i>Đối tác hãng hàng không, đường sắt &amp; nhà xe
+                    </span>
+                </div>
+                <div class="vth-conveyor-viewport" id="vthPartnerConveyor">
+                    <div class="vth-conveyor-belt">
+                        @for (int loop = 0; loop < 3; loop++)
+                        {
+                            foreach (var h in hangVanChuyens)
+                            {
+                                string targetCtrl = h.MaLoaiPT == 1 ? "MayBay" : (h.MaLoaiPT == 2 ? "TauHoa" : "XeKhach");
+                                string loaiNhan = h.MaLoaiPT == 1 ? "Hàng không nội địa" : (h.MaLoaiPT == 2 ? "Đường sắt Việt Nam" : "Xe khách & Limousine");
+                                string logoPath = !string.IsNullOrEmpty(h.Logo) ? h.Logo : "Content/img/Logo.jpg";
+                                <a href="@Url.Action("Index", targetCtrl, new { hang = h.MaHang })"
+                                   class="vth-conveyor-item"
+                                   data-partner-name="@h.TenHang"
+                                   aria-label="@h.TenHang">
+                                    <span class="vth-conveyor-logo">
+                                        <img src="@Url.Content("~/" + logoPath)" alt="@h.TenHang" />
+                                    </span>
+                                    <span class="vth-conveyor-info">
+                                        <span class="vth-conveyor-title">@h.TenHang</span>
+                                        <span class="vth-conveyor-sub">@loaiNhan <i class="bi bi-arrow-up-right"></i></span>
+                                    </span>
+                                </a>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="container-xxl py-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 reveal">
+        <div class="section-heading mb-0">
+            <span class="sub"><i class="bi bi-geo-alt-fill"></i> Điểm Đến Phổ Biến</span>
+            <h2 class="mb-0">Khám Phá Các Thành Phố Du Lịch Hàng Đầu</h2>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="segmented-pills" id="bentoRegionFilter" role="tablist" aria-label="Lọc vùng miền">
+                <button type="button" class="segmented-pill-item active" data-region-filter="all">Tất cả 3 Miền</button>
+                <button type="button" class="segmented-pill-item" data-region-filter="nam">Miền Nam &amp; Đảo Ngọc</button>
+                <button type="button" class="segmented-pill-item" data-region-filter="trung">Miền Trung &amp; Tây Nguyên</button>
+                <button type="button" class="segmented-pill-item" data-region-filter="bac">Miền Bắc</button>
+            </div>
+            <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass">
+                Tất cả tuyến <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="bento-dest-grid reveal" id="bentoDestGrid">
+        @{
+            var noiBatIds = new[] { "SGN", "HAN", "DAD", "PQC", "DLI", "CXR", "HOI" };
+            var bentoDiaDiems = diaDiems
+                .Where(x => noiBatIds.Contains(x.MaDiaDiem))
+                .OrderBy(x => Array.IndexOf(noiBatIds, x.MaDiaDiem))
+                .ToList();
+            if (bentoDiaDiems.Count < 7)
+            {
+                bentoDiaDiems = diaDiems.Where(x => x.MaDiaDiem != "NHA").Take(7).ToList();
+            }
+        }
+        @for (int i = 0; i < bentoDiaDiems.Count; i++)
+        {
+            var d = bentoDiaDiems[i];
+            string tileClass = "bento-tile vth-spotlight-card";
+            if (i == 0)
+            {
+                tileClass += " bento-tile-lead";
+            }
+            else if (bentoDiaDiems.Count >= 7 && (i == 5 || i == 6))
+            {
+                tileClass += " bento-tile-wide";
+            }
+            string regionCode = (d.MaDiaDiem == "HAN" || d.MaDiaDiem == "HPH" || d.MaDiaDiem == "VDO")
+                ? "bac"
+                : ((d.MaDiaDiem == "SGN" || d.MaDiaDiem == "PQC" || d.MaDiaDiem == "VCA") ? "nam" : "trung");
+            string regionName = regionCode == "bac" ? "Miền Bắc" : (regionCode == "nam" ? "Miền Nam" : "Miền Trung & Cao Nguyên");
+            string destUrl = !string.IsNullOrEmpty(d.TenSanBay)
+                ? Url.Action("Index", "MayBay", new { to = d.MaDiaDiem })
+                : (!string.IsNullOrEmpty(d.TenGaTau)
+                    ? Url.Action("Index", "TauHoa", new { to = d.MaDiaDiem })
+                    : Url.Action("Index", "XeKhach", new { to = d.MaDiaDiem }));
+            string destSub = d.TenSanBay ?? d.TenBenXe ?? d.TenGaTau;
+            <a href="@destUrl" class="@tileClass" data-region="@regionCode">
+                <img src="@Url.Content("~/" + d.HinhAnh)" alt="@d.TenDiaDiem" />
+                <div class="bento-tile-overlay">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div class="d-flex align-items-center gap-1 flex-wrap">
+                            <span class="badge bg-dark bg-opacity-75 border border-warning border-opacity-50 text-warning fw-bold px-2 py-1">@d.MaDiaDiem</span>
+                            <span class="bento-region-tag">@regionName</span>
+                        </div>
+                        <div class="bento-mode-icons">
+                            @if (!string.IsNullOrEmpty(d.TenSanBay))
+                            {
+                                <span class="bento-mode-dot is-flight" title="Có đường bay"><i class="bi bi-airplane-fill"></i></span>
+                            }
+                            @if (!string.IsNullOrEmpty(d.TenGaTau))
+                            {
+                                <span class="bento-mode-dot is-train" title="Có ga tàu hỏa"><i class="bi bi-train-front-fill"></i></span>
+                            }
+                            @if (!string.IsNullOrEmpty(d.TenBenXe))
+                            {
+                                <span class="bento-mode-dot is-bus" title="Có tuyến xe khách VIP"><i class="bi bi-bus-front-fill"></i></span>
+                            }
+                        </div>
+                    </div>
+                    <div class="bento-tile-footer">
+                        <h4 class="text-white fw-bold mb-1 @(i == 0 ? "fs-3" : "fs-5")">@d.TenDiaDiem</h4>
+                        <div class="small text-secondary text-truncate">@destSub</div>
+                        @if (i == 0 && !string.IsNullOrEmpty(d.MoTa))
+                        {
+                            <p class="small text-light opacity-75 mt-2 mb-0 d-none d-md-block">@d.MoTa</p>
+                        }
+                        <div class="bento-hover-cta">
+                            <span>Khám phá chuyến đi đến @d.TenDiaDiem</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+</section>
+
+@if (khuyenMais.Any())
+{
+    <section class="container-xxl pb-5 reveal">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+            <div class="section-heading mb-0">
+                <span class="sub"><i class="bi bi-ticket-perforated-fill"></i> Cuống Vé Ưu Đãi Độc Quyền</span>
+                <h2 class="mb-0">Mã Giảm Giá Đặt Vé Hôm Nay</h2>
+            </div>
+            <span class="small text-secondary"><i class="bi bi-info-circle text-warning me-1"></i>Chạm <strong class="text-white">Lưu mã</strong> và dán trực tiếp tại bước Giỏ vé</span>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var km in khuyenMais.Take(4))
+            {
+                <div class="col-md-6 col-xl-3">
+                    <div class="promo-stub vth-spotlight-card">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-warning text-dark fw-bold px-2 py-1">
+                                    <i class="bi bi-stars me-1"></i>@(km.TyLeGiam > 0 ? "GIẢM " + (km.TyLeGiam * 100).ToString("0") + "%" : "GIẢM " + km.SoTienGiamToiDa.ToString("N0") + " đ")
+                                </span>
+                                <span class="small text-secondary"><i class="bi bi-clock-history me-1"></i>@km.NgayKetThuc.ToString("dd/MM/yyyy")</span>
+                            </div>
+                            <h5 class="text-white fw-bold mb-1 fs-6">@km.TenKM</h5>
+                            <p class="small text-secondary mb-0">@(km.DonHangToiThieu > 0 ? "Đơn tối thiểu " + km.DonHangToiThieu.ToString("N0") + " đ" : "Áp dụng mọi đơn vé") · Tối đa @km.SoTienGiamToiDa.ToString("N0") đ</p>
+                        </div>
+
+                        <div>
+                            <div class="promo-stub-divider"></div>
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <span class="promo-code-box">@km.CodeKM</span>
+                                <button type="button" class="btn btn-gradient-brass py-1 px-3 small vth-copy-btn" onclick="Vth.copyCode('@km.CodeKM', null, this)">
+                                    <i class="bi bi-copy"></i> <span>Lưu mã</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="container-xxl py-4 reveal">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+        <div class="section-heading mb-0">
+            <span class="sub" style="color: #38bdf8;"><i class="bi bi-airplane-fill"></i> Hàng Không Nội Địa</span>
+            <h2 class="mb-0">Chuyến Bay Khởi Hành Đề Xuất</h2>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="segmented-pills" id="homeFlightFilter" role="tablist" aria-label="Sắp xếp chuyến bay">
+                <button type="button" class="segmented-pill-item active" data-flight-sort="all">Nổi bật nhất</button>
+                <button type="button" class="segmented-pill-item" data-flight-sort="price-asc">Giá tốt nhất</button>
+                <button type="button" class="segmented-pill-item" data-flight-sort="seats-desc">Nhiều chỗ trống</button>
+            </div>
+            <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass">
+                Tất cả vé máy bay <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3" id="homeFlightGrid">
+        @foreach (var f in chuyenBay.Take(6))
+        {
+            int seatPercent = Math.Min(100, Math.Max(18, (int)Math.Round((f.SoChoTrong / 60.0) * 100)));
+            <div class="col-md-6 col-xl-4 vth-flight-col" data-price="@f.GiaCoBan" data-seats="@f.SoChoTrong" data-id="@f.MaChuyenDi">
+                <div class="ticket-item vth-spotlight-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="carrier-logo-pill">
+                                    <img src="@Url.Content("~/" + f.HinhAnh)" alt="@f.tblHangVanChuyen.TenHang" />
+                                </div>
+                                <div>
+                                    <div class="text-white fw-bold small lh-sm">@f.tblHangVanChuyen.TenHang</div>
+                                    <div class="text-secondary" style="font-size: 0.72rem;">@(string.IsNullOrEmpty(f.PhuongTien) ? "Airbus A321neo" : f.PhuongTien)</div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge-type badge-flight">@f.SoHieuChuyen</span>
+                            </div>
+                        </div>
+
+                        <h5 class="text-white fw-bold mb-3 fs-6">@f.TenChuyenDi</h5>
+
+                        <div class="vth-flight-route-box mb-3">
+                            <div>
+                                <div class="fs-4 fw-bold text-white lh-1">@f.GioKhoiHanh</div>
+                                <div class="small text-info fw-bold mt-1">@f.MaDiemDi</div>
+                            </div>
+                            <div class="vth-timeline px-2">
+                                <div class="vth-timeline-track"></div>
+                                <span class="vth-timeline-plane"><i class="bi bi-airplane-fill"></i> @f.ThoiGianDiChuyen</span>
+                                <div class="vth-timeline-track"></div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fs-4 fw-bold text-white lh-1">@f.GioDen</div>
+                                <div class="small text-warning fw-bold mt-1">@f.MaDiemDen</div>
+                            </div>
+                        </div>
+
+                        <div class="vth-seat-meter mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="text-secondary text-truncate me-2"><i class="bi bi-luggage me-1 text-info"></i>@(string.IsNullOrEmpty(f.TienNghi) ? "Hành lý 23kg · Suất ăn nóng" : f.TienNghi)</span>
+                                <span class="fw-semibold flex-shrink-0 @(f.SoChoTrong <= 15 ? "text-warning" : "text-success")">Còn @f.SoChoTrong ghế</span>
+                            </div>
+                            <div class="vth-seat-meter-bar">
+                                <span style="width: @(seatPercent)%;"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between pt-3 border-top border-secondary border-opacity-25">
+                        <div>
+                            <div class="small text-secondary">Giá vé 1 chiều</div>
+                            <div class="fs-5 fw-bold text-brass">@f.GiaCoBan.ToString("N0") đ</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="@Url.Action("Details", "MayBay", new { id = f.MaChuyenDi })" class="btn btn-glass btn-sm">Chi tiết</a>
+                            <button type="button"
+                                    class="btn btn-gradient-primary btn-sm"
+                                    data-seatmap="true"
+                                    data-loai="flight"
+                                    data-id="@f.MaChuyenDi"
+                                    data-sohieu="@f.SoHieuChuyen"
+                                    data-ten="@f.tblHangVanChuyen.TenHang"
+                                    data-tuyen="@f.MaDiemDi → @f.MaDiemDen"
+                                    data-gia="@f.GiaCoBan"
+                                    data-ngay="@ngayMacDinh">
+                                <i class="bi bi-grid-3x3-gap-fill"></i> Chọn ghế
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="container-xxl py-5 reveal">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="mode-feature-banner mb-3">
+                <img src="@Url.Content("~/Content/img/Train-HaiVan.jpg")" alt="Tàu hỏa Đường sắt Việt Nam qua Đèo Hải Vân" />
+                <div class="mode-feature-scrim">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <span class="badge-type badge-train"><i class="bi bi-train-front-fill"></i> Đường Sắt Thống Nhất</span>
+                        <span class="carrier-logo-pill" style="width: 82px; height: 34px;">
+                            <img src="@Url.Content("~/Content/img/vnr.png")" alt="Đường Sắt Việt Nam" />
+                        </span>
+                    </div>
+                    <h3 class="text-white fw-bold mb-1">Hành Trình Qua Đèo Hải Vân</h3>
+                    <p class="small text-light opacity-75 mb-3">Toa ngồi mềm điều hòa, khoang 6 và khoang 4 giường nằm êm ái dọc dải đất miền Trung.</p>
+                    <div>
+                        <a href="@Url.Action("Index", "TauHoa")" class="btn btn-gradient-success btn-sm">
+                            Xem toàn bộ đoàn tàu <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column gap-3">
+                @foreach (var t in chuyenTau.Take(3))
+                {
+                    <div class="ticket-item vth-spotlight-card d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <span class="carrier-logo-pill" style="width: 72px; height: 38px;">
+                                <img src="@Url.Content("~/Content/img/vnr.png")" alt="VNR" />
+                            </span>
+                            <div class="min-w-0">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="badge-type badge-train">@t.SoHieuChuyen</span>
+                                    <span class="fw-bold text-white text-truncate">@t.TenChuyenDi</span>
+                                </div>
+                                <div class="small text-secondary mt-1">
+                                    <strong class="text-white">@t.GioKhoiHanh</strong> (@t.MaDiemDi) <i class="bi bi-arrow-right text-success mx-1"></i> <strong class="text-white">@t.GioDen</strong> (@t.MaDiemDen) · @t.ThoiGianDiChuyen
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                            <div class="text-end me-1">
+                                <div class="fw-bold text-brass">@t.GiaCoBan.ToString("N0") đ</div>
+                                <div class="small text-secondary">@t.SoChoTrong chỗ</div>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-gradient-success btn-sm"
+                                    data-seatmap="true"
+                                    data-loai="train"
+                                    data-id="@t.MaChuyenDi"
+                                    data-sohieu="@t.SoHieuChuyen"
+                                    data-ten="@t.TenChuyenDi"
+                                    data-tuyen="@t.MaDiemDi → @t.MaDiemDen"
+                                    data-gia="@t.GiaCoBan"
+                                    data-ngay="@ngayMacDinh">
+                                Chọn toa
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="mode-feature-banner mb-3">
+                <img src="@Url.Content("~/Content/img/Bus-Limousine.jpg")" alt="Xe khách Limousine VIP qua đèo thông Đà Lạt" />
+                <div class="mode-feature-scrim">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <span class="badge-type badge-bus"><i class="bi bi-bus-front-fill"></i> Xe Khách &amp; Limousine VIP</span>
+                        <span class="badge bg-dark bg-opacity-75 text-warning border border-warning border-opacity-25">Cabin Đôi 2 Tầng</span>
+                    </div>
+                    <h3 class="text-white fw-bold mb-1">Chuyên Tuyến Đà Lạt — Nha Trang</h3>
+                    <p class="small text-light opacity-75 mb-3">Giường phòng riêng rèm che, cổng sạc USB, Wi-Fi tốc độ cao và trung chuyển tận nơi.</p>
+                    <div>
+                        <a href="@Url.Action("Index", "XeKhach")" class="btn btn-gradient-brass btn-sm">
+                            Xem toàn bộ nhà xe <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column gap-3">
+                @foreach (var x in chuyenXe.Take(3))
+                {
+                    string hangTen = x.tblHangVanChuyen != null ? x.tblHangVanChuyen.TenHang : x.TenChuyenDi;
+                    string logoXe = x.tblHangVanChuyen != null && !string.IsNullOrEmpty(x.tblHangVanChuyen.Logo)
+                        ? x.tblHangVanChuyen.Logo
+                        : (!string.IsNullOrEmpty(x.HinhAnh) ? x.HinhAnh : "Content/img/Phuong-Trang.png");
+
+                    <div class="ticket-item vth-spotlight-card d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <div class="carrier-logo-pill" style="width: 82px; height: 38px; padding: 4px 7px;">
+                                <img src="@Url.Content("~/" + logoXe)" alt="@hangTen" />
+                            </div>
+                            <div class="min-w-0">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="badge-type badge-bus">@x.SoHieuChuyen</span>
+                                    <span class="fw-bold text-white text-truncate">@hangTen</span>
+                                </div>
+                                <div class="small text-secondary mt-1">
+                                    <strong class="text-white">@x.GioKhoiHanh</strong> (@x.MaDiemDi) <i class="bi bi-arrow-right text-warning mx-1"></i> <strong class="text-white">@x.GioDen</strong> (@x.MaDiemDen) · @x.PhuongTien
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                            <div class="text-end me-1">
+                                <div class="fw-bold text-brass">@x.GiaCoBan.ToString("N0") đ</div>
+                                <div class="small text-secondary">@x.SoChoTrong giường</div>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-gradient-brass btn-sm"
+                                    data-seatmap="true"
+                                    data-loai="bus"
+                                    data-id="@x.MaChuyenDi"
+                                    data-sohieu="@x.SoHieuChuyen"
+                                    data-ten="@hangTen"
+                                    data-tuyen="@x.MaDiemDi → @x.MaDiemDen"
+                                    data-gia="@x.GiaCoBan"
+                                    data-ngay="@ngayMacDinh">
+                                Chọn giường
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container-xxl py-4 reveal">
+    <div class="card-vth p-4 p-lg-5" style="background: linear-gradient(145deg, #131823, #0f141e);">
+        <div class="row align-items-end g-3 mb-4">
+            <div class="col-lg-8">
+                <div class="section-heading mb-0">
+                    <span class="sub"><i class="bi bi-signpost-split"></i> So Sánh Đa Phương Thức</span>
+                    <h2 class="mb-0">Bảng Giá Tham Khảo Tuyến Vàng</h2>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="@Url.Action("TraCuu", "HoaDon")" class="btn btn-glass btn-sm">
+                    <i class="bi bi-receipt"></i> Tra cứu mã đặt vé nhanh
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="vth-table-routes">
+                <thead>
+                    <tr>
+                        <th>Hành Trình</th>
+                        <th><i class="bi bi-airplane-fill text-info me-1"></i>Máy Bay</th>
+                        <th><i class="bi bi-train-front-fill text-success me-1"></i>Tàu Hỏa</th>
+                        <th><i class="bi bi-bus-front-fill text-warning me-1"></i>Xe Limousine</th>
+                        <th class="text-end">Đặt Ngay</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-white">TP. Hồ Chí Minh ↔ Hà Nội</div>
+                            <div class="small text-secondary">Trục Bắc Nam huyết mạch</div>
+                        </td>
+                        <td>
+                            <span class="text-info fw-semibold">2g10p · từ 1.290.000 đ</span>
+                            <div><span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mt-1" style="font-size: 0.66rem;">Nhanh nhất</span></div>
+                        </td>
+                        <td class="text-success fw-semibold">32g · từ 920.000 đ</td>
+                        <td class="text-secondary">—</td>
+                        <td class="text-end">
+                            <a href="@Url.Action("Index", "MayBay", new { from = "SGN", to = "HAN" })" class="btn btn-gradient-primary btn-sm">Xem vé bay</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-white">TP. Hồ Chí Minh ↔ Đà Nẵng</div>
+                            <div class="small text-secondary">Kết nối miền di sản</div>
+                        </td>
+                        <td class="text-info fw-semibold">1g20p · từ 890.000 đ</td>
+                        <td>
+                            <span class="text-success fw-semibold">16g30p · từ 690.000 đ</span>
+                            <div><span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 mt-1" style="font-size: 0.66rem;">Cảnh biển đẹp</span></div>
+                        </td>
+                        <td class="text-warning fw-semibold">17g · từ 580.000 đ</td>
+                        <td class="text-end">
+                            <a href="@Url.Action("Index", "TauHoa", new { from = "SGN", to = "DAD" })" class="btn btn-gradient-success btn-sm">Xem vé tàu</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-white">TP. Hồ Chí Minh ↔ Đà Lạt</div>
+                            <div class="small text-secondary">Cao nguyên ngàn thông</div>
+                        </td>
+                        <td class="text-info fw-semibold">55p · từ 840.000 đ</td>
+                        <td class="text-secondary">—</td>
+                        <td>
+                            <span class="text-warning fw-semibold">6g30p · từ 320.000 đ</span>
+                            <div><span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 mt-1" style="font-size: 0.66rem;">Cabin Đôi VIP</span></div>
+                        </td>
+                        <td class="text-end">
+                            <a href="@Url.Action("Index", "XeKhach", new { from = "SGN", to = "DLI" })" class="btn btn-gradient-brass btn-sm">Xem xe VIP</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-white">Đà Nẵng ↔ Huế (Đèo Hải Vân)</div>
+                            <div class="small text-secondary">Cung đường tàu đẹp nhất VN</div>
+                        </td>
+                        <td class="text-secondary">—</td>
+                        <td>
+                            <span class="text-success fw-semibold">2g45p · từ 180.000 đ</span>
+                            <div><span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 mt-1" style="font-size: 0.66rem;">Trải nghiệm đỉnh cao</span></div>
+                        </td>
+                        <td class="text-warning fw-semibold">2g15p · từ 210.000 đ</td>
+                        <td class="text-end">
+                            <a href="@Url.Action("Index", "TauHoa", new { from = "DAD", to = "HUI" })" class="btn btn-gradient-success btn-sm">Trải nghiệm</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+@if (tinTucs.Any())
+{
+    <section class="container-xxl py-5 reveal">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+            <div class="section-heading mb-0">
+                <span class="sub"><i class="bi bi-journal-bookmark-fill"></i> Cẩm Nang Lữ Hành</span>
+                <h2 class="mb-0">Gợi Ý Lịch Trình &amp; Mẹo Săn Vé</h2>
+            </div>
+            <a href="@Url.Action("Index", "TinTuc")" class="btn btn-glass">
+                Đọc tất cả bài viết <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var tin in tinTucs.Take(3))
+            {
+                <div class="col-md-6 col-lg-4">
+                    <article class="card-vth vth-spotlight-card h-100 d-flex flex-column">
+                        <div class="position-relative" style="height: 215px; overflow: hidden;">
+                            <img src="@Url.Content("~/" + tin.HinhAnh)" alt="@tin.TieuDe" class="w-100 h-100 vth-news-thumb" style="object-fit: cover;" />
+                            <span class="badge bg-dark bg-opacity-75 text-warning border border-warning border-opacity-25 position-absolute top-0 start-0 m-3">
+                                <i class="bi bi-bookmark-star-fill me-1"></i>Cẩm nang
+                            </span>
+                        </div>
+                        <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center small text-secondary mb-2">
+                                    <span><i class="bi bi-calendar3 text-warning me-1"></i>@tin.NgayDang.ToString("dd/MM/yyyy")</span>
+                                    <span><i class="bi bi-eye text-info me-1"></i>@tin.LuotXem lượt xem</span>
+                                </div>
+                                <h5 class="text-white fw-bold mb-2">@tin.TieuDe</h5>
+                                <p class="small text-secondary mb-3">@tin.TomTat</p>
+                            </div>
+                            <a href="@Url.Action("Details", "TinTuc", new { id = tin.MaTinTuc })" class="text-warning fw-bold small text-decoration-none d-inline-flex align-items-center gap-1">
+                                Đọc chi tiết <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="container-xxl pb-5 reveal">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+            <div class="section-heading mb-3">
+                <span class="sub"><i class="bi bi-patch-question-fill"></i> Giải Đáp Nhanh</span>
+                <h2 class="mb-2">Câu Hỏi Thường Gặp Khi Đặt Vé</h2>
+            </div>
+            <p class="text-secondary small mb-4">
+                Mọi quy trình chọn ghế, áp dụng mã giảm giá và thanh toán tại Viet Travel Hub đều được chuẩn hóa tự động, minh bạch 100%.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="@Url.Action("Contact", "Home")" class="btn btn-gradient-brass btn-sm">
+                    <i class="bi bi-headset me-1"></i> Gửi yêu cầu hỗ trợ
+                </a>
+                <a href="@Url.Action("About", "Home")" class="btn btn-glass btn-sm">
+                    Tìm hiểu về chúng tôi
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="d-flex flex-column gap-3">
+                <div class="vth-faq-item is-open">
+                    <button type="button" class="vth-faq-btn">
+                        <span>1. Làm sao để chọn đúng ghế cạnh cửa sổ máy bay hoặc tầng dưới xe Limousine?</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="vth-faq-body" style="max-height: 180px;">
+                        <div class="vth-faq-body-inner">
+                            Bạn chỉ cần nhấn nút <strong>Chọn ghế / Chọn toa / Chọn giường</strong> ngay trên chuyến đi. Hệ thống sẽ mở sơ đồ 1:1 theo đúng mẫu phương tiện (Airbus A321neo, Boeing 787, Toa tàu SE hoặc Xe Limousine 2 tầng) kèm bộ lọc nhanh <em>Cửa sổ</em>, <em>Lối đi</em> và <em>Hạng Thương gia</em>.
+                        </div>
+                    </div>
+                </div>
+                <div class="vth-faq-item">
+                    <button type="button" class="vth-faq-btn">
+                        <span>2. Tôi có thể thanh toán bằng những phương thức nào?</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="vth-faq-body">
+                        <div class="vth-faq-body-inner">
+                            Viet Travel Hub hỗ trợ đầy đủ 4 phương thức: <strong>Chuyển khoản ngân hàng qua VNPAY QR</strong>, <strong>Ví MoMo</strong> (ưu đãi giảm trực tiếp 5%), <strong>Thẻ tín dụng / Ghi nợ quốc tế (Visa &amp; Mastercard)</strong> và <strong>Ví ZaloPay</strong>.
+                        </div>
+                    </div>
+                </div>
+                <div class="vth-faq-item">
+                    <button type="button" class="vth-faq-btn">
+                        <span>3. Khi hủy vé trên hệ thống thì chỗ ngồi có được hoàn lại ngay không?</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="vth-faq-body">
+                        <div class="vth-faq-body-inner">
+                            Có. Ngay khi bạn xác nhận hủy vé trong mục <strong>Lịch sử đặt vé</strong>, hệ thống sẽ chuyển trạng thái đơn sang <em>Đã hủy</em>, mở lại ghế trống trên sơ đồ và hỗ trợ hoàn tiền theo quy định của hãng vận chuyển.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

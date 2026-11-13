@@ -1,0 +1,188 @@
+﻿@{
+    ViewBag.Title = "Hỗ Trợ & Liên Hệ - Viet Travel Hub";
+}
+
+<div class="container-xxl py-4">
+    <div class="vth-hero-mini mb-4 reveal">
+        <img src="@Url.Content("~/Content/img/Da-Lat.jpg")" alt="Hỗ trợ khách hàng Viet Travel Hub" class="vth-hero-mini-bg" />
+        <div class="vth-hero-mini-scrim"></div>
+        <div class="position-relative z-2 w-100 d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);">
+                    <span class="vth-status-dot"></span>
+                    <span class="small fw-semibold text-success">Trung tâm CSKH trực tuyến 24/7</span>
+                </div>
+                <h2 class="text-white fw-bold mb-1">Liên Hệ &amp; Giải Đáp Hành Trình</h2>
+                <p class="text-light opacity-75 small mb-0">Đội ngũ tư vấn viên luôn sẵn sàng hỗ trợ đặt vé, đổi lịch trình và hoàn vé trong ngày.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="tel:19001080" class="btn btn-gradient-brass">
+                    <i class="bi bi-telephone-fill"></i> Hotline: 1900 1080
+                </a>
+                <a href="@Url.Action("TraCuu", "HoaDon")" class="btn btn-glass">
+                    <i class="bi bi-qr-code-scan"></i> Tra cứu vé
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["ThongBaoLienHe"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBaoLienHe"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["LoiLienHe"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["LoiLienHe"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card-vth p-4 mb-4 reveal">
+                <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <i class="bi bi-headset text-warning me-2"></i>Kênh Hỗ Trợ Chính Thức
+                </h5>
+                <div class="d-flex flex-column gap-3">
+                    <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                        <div class="small text-secondary mb-1">Tổng đài đặt vé 24/7</div>
+                        <div class="text-white fw-bold fs-5">1900 1080 · (028) 3816 1018</div>
+                    </div>
+                    <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                        <div class="small text-secondary mb-1">Email tiếp nhận phản hồi</div>
+                        <div class="text-info fw-bold">support@vietravelhub.vn</div>
+                    </div>
+                    <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                        <div class="small text-secondary mb-1">Văn phòng điều hành</div>
+                        <div class="text-white small fw-semibold">140 Lê Trọng Tấn, P. Tây Thạnh, Q. Tân Phú, TP. Hồ Chí Minh</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-vth p-4 reveal">
+                <h5 class="text-white fw-bold mb-3">
+                    <i class="bi bi-question-circle text-info me-2"></i>Câu Hỏi Thường Gặp
+                </h5>
+                <div class="d-flex flex-column gap-2">
+                    <div class="vth-faq-item is-open">
+                        <button type="button" class="vth-faq-btn">
+                            <span>Làm sao để nhận vé điện tử sau khi thanh toán?</span>
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                        <div class="vth-faq-body" style="max-height: 160px;">
+                            <div class="vth-faq-body-inner">
+                                Ngay sau khi xác nhận thanh toán, mã đơn và phiếu vé điện tử sẽ hiển thị trực tiếp và gửi về email bạn đã đăng ký. Bạn cũng có thể tra cứu mọi lúc qua mục Tra Cứu Vé.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="vth-faq-item">
+                        <button type="button" class="vth-faq-btn">
+                            <span>Tôi muốn hủy hoặc đổi giờ khởi hành thì làm thế nào?</span>
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                        <div class="vth-faq-body">
+                            <div class="vth-faq-body-inner">
+                                Nếu đã đăng nhập tài khoản thành viên, bạn có thể vào mục Lịch Sử Đặt Vé để chủ động hủy đơn chưa khởi hành hoặc liên hệ hotline 1900 1080 trước giờ chạy ít nhất 4 tiếng.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="vth-faq-item">
+                        <button type="button" class="vth-faq-btn">
+                            <span>Mã ưu đãi và giảm giá ví điện tử có dùng chung không?</span>
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                        <div class="vth-faq-body">
+                            <div class="vth-faq-body-inner">
+                                Hệ thống hỗ trợ áp dụng đồng thời 1 mã khuyến mãi hợp lệ và ưu đãi chiết khấu trực tiếp theo phương thức thanh toán tương ứng trong giỏ vé.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="vth-faq-item">
+                        <button type="button" class="vth-faq-btn">
+                            <span>Trẻ em khi đi tàu hỏa hoặc máy bay có cần giấy tờ không?</span>
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                        <div class="vth-faq-body">
+                            <div class="vth-faq-body-inner">
+                                Hành khách cần mang theo CCCD bản chính hoặc giấy khai sinh bản sao trích lục đối với trẻ em dưới 14 tuổi khi làm thủ tục tại sân bay hoặc nhà ga.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card-vth p-4 p-sm-5 reveal">
+                <h4 class="text-white fw-bold mb-1">Gửi Yêu Cầu Hỗ Trợ Trực Tuyến</h4>
+                <p class="text-secondary small mb-4">Chọn chủ đề bên dưới để điền nhanh hoặc nhập trực tiếp nội dung cần tư vấn.</p>
+
+                <div class="mb-4">
+                    <div class="form-label-vth mb-2">Chủ đề hỗ trợ nhanh</div>
+                    <div class="segmented-pills">
+                        <button type="button" class="segmented-pill-item active" onclick="chonChuDeLienHe(this, 'Hỗ trợ đặt vé & giữ chỗ')">
+                            <i class="bi bi-ticket-perforated"></i> Đặt vé
+                        </button>
+                        <button type="button" class="segmented-pill-item" onclick="chonChuDeLienHe(this, 'Yêu cầu đổi / hủy vé điện tử')">
+                            <i class="bi bi-arrow-repeat"></i> Đổi / Hủy vé
+                        </button>
+                        <button type="button" class="segmented-pill-item" onclick="chonChuDeLienHe(this, 'Hỗ trợ thanh toán & hóa đơn')">
+                            <i class="bi bi-credit-card"></i> Thanh toán
+                        </button>
+                        <button type="button" class="segmented-pill-item" onclick="chonChuDeLienHe(this, 'Hợp tác vận chuyển & góp ý')">
+                            <i class="bi bi-building"></i> Hợp tác
+                        </button>
+                    </div>
+                </div>
+
+                <form action="@Url.Action("GuiLienHe", "Home")" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" name="HoTen" class="form-control form-control-vth" placeholder="Nguyễn Văn A" maxlength="100" required minlength="2" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Số điện thoại</label>
+                            <input type="tel" name="SoDienThoai" class="form-control form-control-vth" placeholder="0901234567" maxlength="15" pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlPhonePattern" title="Số điện thoại hợp lệ tại Việt Nam (đầu số di động 10 số hoặc cố định 02x)" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Email nhận phản hồi <span class="text-danger">*</span></label>
+                            <input type="email" name="Email" class="form-control form-control-vth" placeholder="email@domain.com" maxlength="100" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Tiêu đề <span class="text-danger">*</span></label>
+                            <input type="text" name="TieuDe" id="contactSubject" class="form-control form-control-vth" value="Hỗ trợ đặt vé & giữ chỗ" maxlength="200" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-vth">Nội dung chi tiết <span class="text-danger">*</span></label>
+                            <textarea name="NoiDung" rows="5" class="form-control form-control-vth" placeholder="Mô tả mã đơn hàng hoặc thông tin chuyến đi cần được hỗ trợ..." maxlength="4000" required minlength="5"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-gradient-brass px-5 py-3 fw-bold">
+                            <i class="bi bi-send-fill me-1"></i> Gửi Yêu Cầu Hỗ Trợ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function chonChuDeLienHe(btn, chuDe) {
+            document.querySelectorAll('.segmented-pill-item').forEach(function (el) {
+                el.classList.remove('active');
+            });
+            if (btn) btn.classList.add('active');
+            var subj = document.getElementById('contactSubject');
+            if (subj) subj.value = chuDe;
+        }
+    </script>
+}

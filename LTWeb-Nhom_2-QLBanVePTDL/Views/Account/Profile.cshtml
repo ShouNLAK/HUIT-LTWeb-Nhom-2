@@ -1,0 +1,147 @@
+﻿@model LTWeb_Nhom_2_QLBanVePTDL.tblNguoiDung
+@{
+    ViewBag.Title = "Hồ Sơ Thành Viên - Viet Travel Hub";
+}
+
+<div class="container-xxl py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge-type badge-flight mb-2"><i class="bi bi-person-badge-fill"></i> Tài Khoản Thành Viên</span>
+            <h2 class="text-white fw-bold mb-0">Hồ Sơ Cá Nhân</h2>
+        </div>
+        <div class="segmented-pills">
+            <a href="@Url.Action("Profile", "Account")" class="segmented-pill-item active">
+                <i class="bi bi-person-lines-fill"></i> Thông tin cá nhân
+            </a>
+            <a href="@Url.Action("LichSuDatVe", "Account")" class="segmented-pill-item">
+                <i class="bi bi-ticket-detailed"></i> Lịch sử đặt vé
+            </a>
+            <a href="@Url.Action("Index", "Cart")" class="segmented-pill-item">
+                <i class="bi bi-bag-check"></i> Giỏ vé hiện tại
+            </a>
+        </div>
+    </div>
+
+    @if (ViewBag.Loi != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Loi
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (ViewBag.ThanhCong != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@ViewBag.ThanhCong
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card-vth p-4 text-center reveal">
+                <img src="@Url.Content("~/" + (string.IsNullOrEmpty(Model.AnhDaiDien) ? "Content/img/Logo.jpg" : Model.AnhDaiDien))" alt="@Model.HoTen" class="brand-crest-img mx-auto mb-3" style="width: 92px; height: 92px;" />
+                <h4 class="text-white fw-bold mb-1">@Model.HoTen</h4>
+                <div class="text-secondary small mb-3">@Model.Email</div>
+                <span class="badge-type badge-bus mb-4">
+                    <i class="bi bi-award-fill"></i> @(Model.tblVaiTro != null ? Model.tblVaiTro.TenVaiTro : "Thành viên")
+                </span>
+
+                <div class="text-start p-3 rounded-3 small d-flex flex-column gap-2" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-secondary">Tên đăng nhập:</span>
+                        <span class="text-white fw-semibold">@Model.TenDangNhap</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-secondary">Số CCCD:</span>
+                        <span class="text-warning fw-semibold">@Model.CCCD</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-secondary">Ngày gia nhập:</span>
+                        <span class="text-white">@Model.NgayTao.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card-vth p-4 p-sm-5 reveal">
+                <h5 class="text-white fw-bold mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                    <i class="bi bi-pencil-square text-warning me-2"></i>Cập Nhật Thông Tin Hành Khách
+                </h5>
+
+                <form action="@Url.Action("CapNhatProfile", "Account")" method="post" onsubmit="return kiemTraCapNhatHoSo()">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" name="HoTen" value="@Model.HoTen" class="form-control form-control-vth" maxlength="100" required minlength="2" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="tel" name="SoDienThoai" value="@Model.SoDienThoai" class="form-control form-control-vth" maxlength="15" required pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlPhonePattern" title="Số điện thoại hợp lệ tại Việt Nam (đầu số di động 10 số hoặc cố định 02x)" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Số CCCD / Hộ chiếu <span class="text-danger">*</span></label>
+                            <input type="text" name="CCCD" value="@Model.CCCD" class="form-control form-control-vth" maxlength="12" required pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlCccdPattern" title="CCCD 12 số đúng mã tỉnh thành (001-096) & năm sinh hoặc CMND 9 số" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Địa chỉ thường trú</label>
+                            <input type="text" name="DiaChi" value="@Model.DiaChi" class="form-control form-control-vth" maxlength="255" />
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-4 mb-4" style="background: rgba(255,255,255,0.025); border: 1px dashed rgba(255,255,255,0.12);">
+                        <h6 class="text-warning fw-bold small mb-3"><i class="bi bi-shield-lock me-1"></i>Đổi Mật Khẩu (để trống nếu không thay đổi)</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label-vth">Mật khẩu hiện tại</label>
+                                <input type="password" name="MatKhauCu" id="profOldPass" class="form-control form-control-vth" placeholder="••••••" maxlength="100" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label-vth">Mật khẩu mới</label>
+                                <input type="password" name="MatKhauMoi" id="profNewPass" class="form-control form-control-vth" placeholder="Tối thiểu 6 ký tự" maxlength="100" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label-vth">Xác nhận mật khẩu mới</label>
+                                <input type="password" name="XacNhanMatKhauMoi" id="profConfirmPass" class="form-control form-control-vth" placeholder="Nhập lại mật khẩu mới" maxlength="100" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient-brass px-4 py-2 fw-bold">
+                        <i class="bi bi-check2-circle me-1"></i> Lưu Thay Đổi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function kiemTraCapNhatHoSo() {
+            var oldP = document.getElementById('profOldPass');
+            var newP = document.getElementById('profNewPass');
+            var cfmP = document.getElementById('profConfirmPass');
+            if (newP && newP.value.length > 0) {
+                if (newP.value.length < 6) {
+                    if (window.Vth) window.Vth.toast('Mật khẩu mới phải có tối thiểu 6 ký tự.', 'warn');
+                    newP.focus();
+                    return false;
+                }
+                if (!oldP || !oldP.value) {
+                    if (window.Vth) window.Vth.toast('Vui lòng nhập mật khẩu hiện tại để xác thực.', 'warn');
+                    if (oldP) oldP.focus();
+                    return false;
+                }
+                if (cfmP && newP.value !== cfmP.value) {
+                    if (window.Vth) window.Vth.toast('Xác nhận mật khẩu mới chưa khớp.', 'warn');
+                    cfmP.focus();
+                    return false;
+                }
+            }
+            return true;
+        }
+    </script>
+}

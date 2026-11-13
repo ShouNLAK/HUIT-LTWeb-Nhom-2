@@ -1,0 +1,113 @@
+@model List<LTWeb_Nhom_2_QLBanVePTDL.tblNguoiDung>
+@{
+    ViewBag.Title = "Quản Lý Người Dùng - Viet Travel Hub";
+    int? vaiTro = ViewBag.VaiTro as int?;
+    var vaiTroes = ViewBag.VaiTroes as List<LTWeb_Nhom_2_QLBanVePTDL.tblVaiTro> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblVaiTro>();
+}
+
+@Html.Partial("_AdminNav")
+
+<div class="container-xxl pb-5">
+    <div data-vth-partial-zone="admin-nguoidung">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="text-white fw-bold mb-1">Quản Lý Tài Khoản <span data-vth-swap="count">(@Model.Count tài khoản)</span></h3>
+            <p class="text-secondary small mb-0">Phân quyền hệ thống, theo dõi thông tin liên hệ và kiểm soát trạng thái kích hoạt.</p>
+        </div>
+        <div class="segmented-pills" data-vth-swap="tabs">
+            <a href="@Url.Action("NguoiDung_Index", "Admin")" data-vth-partial="true" class="segmented-pill-item @(!vaiTro.HasValue || vaiTro == 0 ? "active" : "")">Tất cả</a>
+            @foreach (var vt in vaiTroes)
+            {
+                <a href="@Url.Action("NguoiDung_Index", "Admin", new { vaiTro = vt.MaVaiTro })" data-vth-partial="true" class="segmented-pill-item @(vaiTro == vt.MaVaiTro ? "active" : "")">@vt.TenVaiTro</a>
+            }
+        </div>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div id="vthResultsPane" data-vth-swap="results" class="vth-partial-pane">
+    <div class="card-vth p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                <thead>
+                    <tr class="text-secondary small border-bottom border-secondary">
+                        <th class="ps-4">Tài Khoản &amp; Họ Tên</th>
+                        <th>Liên Hệ &amp; CCCD</th>
+                        <th>Vai Trò</th>
+                        <th>Ngày Tạo</th>
+                        <th class="text-center">Trạng Thái</th>
+                        <th class="text-center pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        string roleName = u.tblVaiTro != null ? u.tblVaiTro.TenVaiTro : "Thành viên";
+                        string roleBadge = u.MaVaiTro == 1 ? "badge-bus" : (u.MaVaiTro == 2 ? "badge-train" : "badge-flight");
+                        <tr>
+                            <td class="ps-4">
+                                <div class="text-white fw-bold">@u.HoTen</div>
+                                <div class="text-info small">@("@" + u.TenDangNhap)</div>
+                            </td>
+                            <td>
+                                <div class="text-light small">@u.Email</div>
+                                <div class="text-secondary" style="font-size: 0.75rem;">SĐT: @u.SoDienThoai · CCCD: @u.CCCD</div>
+                            </td>
+                            <td>
+                                <span class="badge-type @roleBadge">@roleName</span>
+                            </td>
+                            <td class="text-secondary small">@u.NgayTao.ToString("dd/MM/yyyy")</td>
+                            <td class="text-center">
+                                @if (u.TrangThai)
+                                {
+                                    <span class="badge bg-success">Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Đã khóa</span>
+                                }
+                            </td>
+                            <td class="text-center pe-4">
+                                @{
+                                    int currentVaiTro = Session["VaiTro"] != null ? Convert.ToInt32(Session["VaiTro"]) : 0;
+                                    var currentUserObj = Session["TaiKhoan"] as LTWeb_Nhom_2_QLBanVePTDL.tblNguoiDung;
+                                    bool isSelf = currentUserObj != null && currentUserObj.MaND == u.MaND;
+                                    bool canToggle = u.MaVaiTro != 1 && !isSelf && (currentVaiTro == 1 || u.MaVaiTro == 3);
+                                }
+                                @if (!canToggle)
+                                {
+                                    <span class="text-secondary small"><i class="bi bi-shield-lock"></i> Được bảo vệ</span>
+                                }
+                                else
+                                {
+                                    <form action="@Url.Action("NguoiDung_ToggleTrangThai", "Admin")" method="post" onsubmit="return confirm('Thay đổi trạng thái tài khoản @u.TenDangNhap?');" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@u.MaND" />
+                                        <button type="submit" class="btn @(u.TrangThai ? "btn-outline-danger" : "btn-outline-success") btn-sm">
+                                            <i class="bi @(u.TrangThai ? "bi-lock" : "bi-unlock")"></i> @(u.TrangThai ? "Khóa" : "Mở khóa")
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div>
+    </div>
+</div>

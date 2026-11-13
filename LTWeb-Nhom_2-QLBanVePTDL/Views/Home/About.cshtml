@@ -1,0 +1,92 @@
+@{
+    ViewBag.Title = "Về Chúng Tôi - Viet Travel Hub";
+    var hangs = ViewBag.HangVanChuyen as List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen>();
+}
+
+<div class="container-xxl py-4">
+    <div class="subpage-banner reveal">
+        <img src="@Url.Content("~/Content/img/Background-3.jpg")" alt="Vịnh Hạ Long - Hệ sinh thái lữ hành Viet Travel Hub" class="subpage-banner-bg" />
+        <div class="subpage-banner-scrim">
+            <span class="vth-eyebrow align-self-start mb-3">Về Hệ Sinh Thái Viet Travel Hub</span>
+            <h1 class="text-white fw-bold mb-2 fs-2">Kết Nối Hành Trình 3 Miền Việt Nam</h1>
+            <p class="text-light opacity-75 small mb-0" style="max-width: 640px;">
+                Tích hợp vé máy bay nội địa, tàu hỏa Thống Nhất và xe khách Limousine Cabin trên một nền tảng thống nhất, minh bạch giá vé và sơ đồ chỗ ngồi theo thời gian thực.
+            </p>
+        </div>
+    </div>
+
+    <div class="row align-items-center g-4 mb-5 reveal">
+        <div class="col-lg-5">
+            <div class="card-vth p-4 text-center" style="background: linear-gradient(145deg, #151c2b, #101622);">
+                <img src="@Url.Content("~/Content/img/Logo.jpg")" alt="Viet Travel Hub Emblem" class="brand-crest-img mx-auto mb-3" style="width: 110px; height: 110px;" />
+                <h4 class="text-white fw-bold mb-1">VIET TRAVEL HUB</h4>
+                <p class="text-brass small fw-semibold mb-3">Đồ Án Lập Trình Web · Nhóm 2 HUIT</p>
+                <p class="small text-secondary mb-0">
+                    Xây dựng trên nền tảng ASP.NET MVC 5 &amp; Entity Framework 6 với quy trình đặt vé khép kín từ tìm kiếm, chọn chỗ trực quan đến phát hành hóa đơn điện tử.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card-vth p-4 h-100">
+                        <div class="brand-icon mb-3"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+                        <h5 class="text-white fw-bold">Sơ Đồ Chỗ Ngồi Trực Quan</h5>
+                        <p class="small text-secondary mb-0">Hỗ trợ chọn chính xác số ghế máy bay (Thương Gia / Phổ Thông), số toa &amp; khoang tàu hỏa và giường nằm 2 tầng xe khách.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card-vth p-4 h-100">
+                        <div class="brand-icon mb-3" style="background: linear-gradient(135deg, #d97706, #f59e0b); color: #0b0e14;"><i class="bi bi-shield-check"></i></div>
+                        <h5 class="text-white fw-bold">Thanh Toán &amp; Ưu Đãi Rõ Ràng</h5>
+                        <p class="small text-secondary mb-0">Kết nối MoMo, VNPAY, ZaloPay, thẻ Visa / Mastercard và áp dụng mã khuyến mãi trực tiếp trên tổng giá vé.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card-vth p-4 h-100">
+                        <div class="brand-icon mb-3" style="background: linear-gradient(135deg, #059669, #10b981);"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <h5 class="text-white fw-bold">Giữ Chỗ &amp; Tra Cứu Tức Thì</h5>
+                        <p class="small text-secondary mb-0">Cập nhật tức thì trạng thái vé trống trên hệ thống và tra cứu nhanh hóa đơn bằng mã VTH hoặc số điện thoại.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card-vth p-4 h-100">
+                        <div class="brand-icon mb-3" style="background: linear-gradient(135deg, #ea580c, #f97316);"><i class="bi bi-headset"></i></div>
+                        <h5 class="text-white fw-bold">Hỗ Trợ 24/7 Khắp Tuyến</h5>
+                        <p class="small text-secondary mb-0">Đội ngũ điều hành sẵn sàng hỗ trợ đổi lịch trình, hoàn vé và xử lý yêu cầu hành khách qua tổng đài 1900 1080.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reveal">
+        <div class="section-heading text-center">
+            <span class="sub"><i class="bi bi-award-fill"></i> Đối Tác Vận Tải Chiến Lược</span>
+            <h2>Mạng Lưới Hãng Bay, Đường Sắt &amp; Nhà Xe</h2>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var h in hangs)
+            {
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <div class="card-vth p-4 text-center h-100 d-flex flex-column justify-content-between align-items-center">
+                        <div class="mb-3 d-flex align-items-center justify-content-center" style="min-height: 54px;">
+                            <div class="carrier-logo-pill" style="width: 120px; height: 48px;">
+                                <img src="@Url.Content("~/" + (h.MaLoaiPT == 2 ? "Content/img/vnr.png" : h.Logo))" alt="@h.TenHang" />
+                            </div>
+                        </div>
+                        <div>
+                            <h6 class="text-white fw-bold mb-1">@h.TenHang</h6>
+                            <p class="small text-secondary mb-2"><i class="bi bi-telephone me-1 text-info"></i>@h.DienThoai · @h.Website</p>
+                        </div>
+                        <span class="badge-type @(h.MaLoaiPT == 1 ? "badge-flight" : (h.MaLoaiPT == 2 ? "badge-train" : "badge-bus"))">
+                            @(h.MaLoaiPT == 1 ? "Hàng không" : (h.MaLoaiPT == 2 ? "Đường sắt" : "Xe Limousine"))
+                        </span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

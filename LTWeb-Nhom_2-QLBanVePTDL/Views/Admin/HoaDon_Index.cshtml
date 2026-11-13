@@ -1,0 +1,115 @@
+@model List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon>
+@{
+    ViewBag.Title = "Quản Lý Hóa Đơn & Vé - Viet Travel Hub";
+    int? tinhTrang = ViewBag.TinhTrang as int?;
+    string tuKhoa = ViewBag.TuKhoa as string ?? "";
+    var tinhTrangs = ViewBag.TinhTrangs as List<LTWeb_Nhom_2_QLBanVePTDL.tblTinhTrang> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblTinhTrang>();
+}
+
+@Html.Partial("_AdminNav")
+
+<div class="container-xxl pb-5">
+    <div data-vth-partial-zone="admin-hoadon">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="text-white fw-bold mb-1">Quản Lý Đơn Đặt Vé <span data-vth-swap="count">(@Model.Count đơn)</span></h3>
+            <p class="text-secondary small mb-0">Tra cứu nhanh hóa đơn, cập nhật trạng thái thanh toán và xuất phiếu in.</p>
+        </div>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card-vth p-4 mb-4">
+        <form action="@Url.Action("HoaDon_Index", "Admin")" method="get" data-vth-partial-form="true" data-vth-sync-form="true" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label-vth">Từ khóa tìm kiếm</label>
+                <input type="text" name="tuKhoa" value="@tuKhoa" class="form-control form-control-vth" placeholder="Mã đơn, họ tên hoặc SĐT..." />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label-vth">Trạng thái đơn</label>
+                <select name="tinhTrang" class="form-select form-control-vth">
+                    <option value="">Tất cả trạng thái</option>
+                    @foreach (var tt in tinhTrangs)
+                    {
+                        <option value="@tt.MaTinhTrang" @(tinhTrang == tt.MaTinhTrang ? "selected" : "")>@tt.TenTinhTrang</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-gradient-brass flex-grow-1">
+                    <i class="bi bi-funnel"></i> Lọc Đơn
+                </button>
+                <a href="@Url.Action("HoaDon_Index", "Admin")" class="btn btn-glass" data-vth-partial="true">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+
+    <div id="vthResultsPane" data-vth-swap="results" class="vth-partial-pane">
+    <div class="card-vth p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                <thead>
+                    <tr class="text-secondary small border-bottom border-secondary">
+                        <th class="ps-4">Mã Đơn</th>
+                        <th>Hành Khách</th>
+                        <th>Liên Hệ</th>
+                        <th>Ngày Đặt</th>
+                        <th>Phương Thức</th>
+                        <th class="text-end">Tổng Tiền</th>
+                        <th class="text-center">Trạng Thái</th>
+                        <th class="text-center pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hd in Model)
+                    {
+                        string tt = hd.tblTinhTrang != null ? hd.tblTinhTrang.TenTinhTrang : "Đang xử lý";
+                        string pt = hd.tblPhuongThucThanhToan != null ? hd.tblPhuongThucThanhToan.TenPTTT : "-";
+                        string bg = hd.MaTinhTrang == 1 ? "bg-success" : (hd.MaTinhTrang == 3 ? "bg-danger" : "bg-warning text-dark");
+                        <tr>
+                            <td class="ps-4 fw-bold text-info">#@hd.MaDonHang</td>
+                            <td class="text-white fw-semibold">@hd.HoTenNguoiDat</td>
+                            <td>
+                                <div class="text-white small">@hd.SoDienThoai</div>
+                                <div class="text-secondary" style="font-size: 0.74rem;">@hd.Email</div>
+                            </td>
+                            <td class="text-secondary small">@hd.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-light small">@pt</td>
+                            <td class="text-end text-warning fw-bold">@hd.TongTien.ToString("N0") đ</td>
+                            <td class="text-center"><span class="badge @bg">@tt</span></td>
+                            <td class="text-center pe-4">
+                                <div class="d-inline-flex gap-2">
+                                    <a href="@Url.Action("HoaDon_Details", "Admin", new { id = hd.MaHD })" class="btn btn-glass btn-sm">
+                                        <i class="bi bi-eye"></i> Chi tiết
+                                    </a>
+                                    <form action="@Url.Action("HoaDon_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa đơn hàng @hd.MaDonHang? Chỗ ngồi sẽ được tự động mở lại nếu đơn chưa hủy.');" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@hd.MaHD" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div>
+    </div>
+</div>

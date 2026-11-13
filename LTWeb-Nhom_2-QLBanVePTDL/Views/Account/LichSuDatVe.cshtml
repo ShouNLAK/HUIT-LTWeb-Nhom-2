@@ -1,0 +1,122 @@
+﻿@model List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon>
+@{
+    ViewBag.Title = "Lịch Sử Đặt Vé - Viet Travel Hub";
+}
+
+<div class="container-xxl py-4">
+    <div class="vth-hero-mini mb-4 reveal">
+        <img src="@Url.Content("~/Content/img/Nha-Trang.jpg")" alt="Lịch sử đặt vé" class="vth-hero-mini-bg" />
+        <div class="vth-hero-mini-scrim"></div>
+        <div class="position-relative z-2 w-100 d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="vth-eyebrow mb-2"><i class="bi bi-clock-history"></i> Quản Lý Giao Dịch</span>
+                <h2 class="text-white fw-bold mb-1">Lịch Sử Đặt Vé &amp; Chuyến Đi</h2>
+                <p class="text-light opacity-75 small mb-0">Theo dõi trạng thái đơn hàng, tải phiếu hóa đơn điện tử hoặc hủy đơn trước giờ khởi hành.</p>
+            </div>
+            <div class="segmented-pills">
+                <button type="button" class="segmented-pill-item active" onclick="locDonHang(this, 'all')">Tất cả (@(Model != null ? Model.Count : 0))</button>
+                <button type="button" class="segmented-pill-item" onclick="locDonHang(this, '1')">Đã thanh toán</button>
+                <button type="button" class="segmented-pill-item" onclick="locDonHang(this, '2')">Chờ xác nhận</button>
+                <button type="button" class="segmented-pill-item" onclick="locDonHang(this, '3')">Đã hủy</button>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="card-vth p-5 text-center reveal">
+            <i class="bi bi-ticket-perforated text-secondary fs-1"></i>
+            <h4 class="text-white fw-bold mt-3 mb-2">Bạn chưa có đơn đặt vé nào</h4>
+            <p class="text-secondary small mb-4">Khám phá các tuyến máy bay, tàu hỏa và xe Limousine chất lượng cao ngay hôm nay.</p>
+            <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-brass">Tìm chuyến đi ngay</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-4" id="orderHistoryList">
+            @foreach (var hd in Model)
+            {
+                string statusText = hd.tblTinhTrang != null ? hd.tblTinhTrang.TenTinhTrang : "Đang xử lý";
+                string badgeClass = hd.MaTinhTrang == 1 ? "bg-success" : (hd.MaTinhTrang == 3 ? "bg-danger" : "bg-warning text-dark");
+                <div class="card-vth p-4 order-history-card reveal" data-status="@hd.MaTinhTrang">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="text-info fw-bold fs-5">#@hd.MaDonHang</span>
+                                <span class="badge @badgeClass">@statusText</span>
+                            </div>
+                            <div class="small text-secondary mt-1">
+                                <i class="bi bi-calendar3 me-1"></i>Đặt lúc: @hd.NgayDat.ToString("dd/MM/yyyy HH:mm")
+                                · <i class="bi bi-wallet2 ms-2 me-1"></i>@(hd.tblPhuongThucThanhToan != null ? hd.tblPhuongThucThanhToan.TenPTTT : "Thanh toán trực tuyến")
+                            </div>
+                        </div>
+                        <div class="text-md-end">
+                            <div class="small text-secondary">Tổng thanh toán</div>
+                            <div class="text-brass fw-bold fs-4">@hd.TongTien.ToString("N0") đ</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        @foreach (var ct in hd.tblChiTietHoaDons)
+                        {
+                            <div class="p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                                <div>
+                                    <div class="text-white fw-semibold">@ct.LoaiDichVu <span class="text-info">(@ct.TuyenDuong)</span></div>
+                                    <div class="small text-secondary">@ct.ThongTinChoNgoi</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="small text-secondary me-2">SL: @ct.SoLuong</span>
+                                    <span class="text-warning fw-bold">@ct.ThanhTien.ToString("N0") đ</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
+                        <div class="small text-secondary">
+                            Hành khách: <strong class="text-white">@hd.HoTenNguoiDat</strong> · SĐT: @hd.SoDienThoai
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="@Url.Action("ChiTiet", "HoaDon", new { maDon = hd.MaDonHang })" class="btn btn-glass btn-sm">
+                                <i class="bi bi-receipt"></i> Xem Hóa Đơn
+                            </a>
+                            @if (hd.MaTinhTrang == 1 || hd.MaTinhTrang == 2)
+                            {
+                                <form action="@Url.Action("HuyVe", "Account")" method="post" onsubmit="return confirm('Xác nhận hủy đơn hàng @hd.MaDonHang và giải phóng chỗ đã đặt?');" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maDon" value="@hd.MaDonHang" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-x-circle"></i> Hủy Đơn
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script>
+        function locDonHang(btn, statusVal) {
+            document.querySelectorAll('.segmented-pill-item').forEach(function (el) {
+                el.classList.remove('active');
+            });
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.order-history-card').forEach(function (card) {
+                var s = card.getAttribute('data-status');
+                card.style.display = (statusVal === 'all' || s === statusVal) ? '' : 'none';
+            });
+        }
+    </script>
+}

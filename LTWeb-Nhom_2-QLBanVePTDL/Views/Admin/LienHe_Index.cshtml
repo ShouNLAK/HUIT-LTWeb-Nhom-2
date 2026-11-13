@@ -1,0 +1,87 @@
+@model List<LTWeb_Nhom_2_QLBanVePTDL.tblLienHe>
+@{
+    ViewBag.Title = "Hộp Thư Liên Hệ Khách Hàng - Viet Travel Hub";
+    int chuaXuLy = Model != null ? Model.Count(l => !l.DaXuLy) : 0;
+}
+
+@Html.Partial("_AdminNav")
+
+<div class="container-xxl pb-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="text-white fw-bold mb-1">Hộp Thư Liên Hệ Khách Hàng (@Model.Count thư)</h3>
+            <p class="text-secondary small mb-0">Hiện có <strong class="text-warning">@chuaXuLy yêu cầu</strong> đang chờ bộ phận CSKH phản hồi.</p>
+        </div>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="card-vth p-5 text-center">
+            <i class="bi bi-envelope-check text-secondary fs-1"></i>
+            <h5 class="text-white fw-bold mt-3">Hộp thư đang trống</h5>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var lh in Model)
+            {
+                <div class="card-vth p-4" style="border-left: 3px solid @(lh.DaXuLy ? "#10b981" : "#f59e0b");">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-2">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="text-white fw-bold fs-5">@lh.TieuDe</span>
+                                @if (lh.DaXuLy)
+                                {
+                                    <span class="badge bg-success">Đã xử lý</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                }
+                            </div>
+                            <div class="small text-secondary mt-1">
+                                Gửi bởi <strong class="text-info">@lh.HoTen</strong> · @lh.Email @(!string.IsNullOrEmpty(lh.SoDienThoai) ? "· " + lh.SoDienThoai : "") · @lh.NgayGui.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form action="@Url.Action("LienHe_XuLy", "Admin")" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@lh.MaLienHe" />
+                                <button type="submit" class="btn @(lh.DaXuLy ? "btn-glass" : "btn-gradient-success") btn-sm">
+                                    <i class="bi @(lh.DaXuLy ? "bi-arrow-counterclockwise" : "bi-check2-circle")"></i>
+                                    @(lh.DaXuLy ? "Đánh dấu chưa xử lý" : "Đánh dấu đã xử lý")
+                                </button>
+                            </form>
+                            <form action="@Url.Action("LienHe_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa tin nhắn này?');" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@lh.MaLienHe" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-3 text-light small" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);">
+                        @lh.NoiDung
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,151 @@
+﻿@model LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi
+@{
+    ViewBag.Title = "Chi Tiết Xe Khách " + Model.SoHieuChuyen + " - Viet Travel Hub";
+    var chuyenLienQuan = ViewBag.ChuyenLienQuan as List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>();
+    string ngayMacDinh = DateTime.Now.ToString("yyyy-MM-dd");
+    string tenHang = Model.tblHangVanChuyen != null ? Model.tblHangVanChuyen.TenHang : "Nhà xe đối tác";
+    string logoHang = Model.tblHangVanChuyen != null && !string.IsNullOrEmpty(Model.tblHangVanChuyen.Logo)
+        ? Model.tblHangVanChuyen.Logo
+        : (string.IsNullOrEmpty(Model.HinhAnh) ? "Content/img/Phuong-Trang.png" : Model.HinhAnh);
+}
+
+<div class="container-xxl py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-secondary text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "XeKhach")" class="text-secondary text-decoration-none">Vé xe khách</a></li>
+            <li class="breadcrumb-item active text-warning" aria-current="page">Chuyến @Model.SoHieuChuyen</li>
+        </ol>
+    </nav>
+
+    <div class="vth-hero-mini mb-4 reveal">
+        <img src="@Url.Content("~/Content/img/Bus-Limousine.jpg")" alt="@Model.TenChuyenDi" class="vth-hero-mini-bg" />
+        <div class="vth-hero-mini-scrim"></div>
+        <div class="position-relative z-2 w-100 d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="carrier-logo-pill" style="width: 112px; height: 48px;">
+                    <img src="@Url.Content("~/" + logoHang)" alt="@tenHang" />
+                </div>
+                <div>
+                    <span class="badge-type badge-bus mb-1"><i class="bi bi-bus-front-fill"></i> @tenHang · @Model.SoHieuChuyen</span>
+                    <h2 class="text-white fw-bold mb-0">@Model.TenChuyenDi</h2>
+                </div>
+            </div>
+            <div class="text-md-end">
+                <div class="small text-secondary">Giường / Phòng trống</div>
+                <div class="text-success fw-bold fs-5">@Model.SoChoTrong/@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.TongSoChoTheoSoDo(Model) chỗ</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-vth p-4 mb-4 reveal">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <div class="text-secondary small">Dòng xe vận hành</div>
+                        <div class="text-white fw-bold fs-5">@Model.PhuongTien</div>
+                    </div>
+                    <span class="badge bg-warning text-dark fw-bold px-3 py-2">@Model.LoaiChuyen</span>
+                </div>
+
+                <div class="row align-items-center text-center g-3 mb-4">
+                    <div class="col-4">
+                        <div class="fs-2 fw-bold text-white">@Model.GioKhoiHanh</div>
+                        <div class="badge bg-dark border border-secondary text-warning px-3 py-1 mt-1">Bến @Model.MaDiemDi</div>
+                        <div class="small text-secondary mt-1">Khởi hành</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="small text-warning fw-bold mb-2">@Model.ThoiGianDiChuyen</div>
+                        <div class="route-timeline">
+                            <span class="route-line"></span>
+                            <i class="bi bi-bus-front-fill text-warning mx-2"></i>
+                            <span class="route-line"></span>
+                        </div>
+                        <div class="small text-secondary mt-2">Xe giường nằm / Cabin VIP</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="fs-2 fw-bold text-white">@Model.GioDen</div>
+                        <div class="badge bg-dark border border-secondary text-warning px-3 py-1 mt-1">Bến @Model.MaDiemDen</div>
+                        <div class="small text-secondary mt-1">Đến bến dự kiến</div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                    <div class="small text-warning fw-bold mb-1"><i class="bi bi-stars me-1"></i>Tiện nghi trên xe</div>
+                    <div class="text-light small">@Model.TienNghi</div>
+                </div>
+            </div>
+
+            <div class="card-vth p-4 reveal">
+                <h5 class="text-white fw-bold mb-3"><i class="bi bi-layers text-warning me-2"></i>Cấu Trúc Tầng &amp; Chính Sách Hành Khách</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.22);">
+                            <div class="text-warning fw-bold small mb-1"><i class="bi bi-grid-3x2-gap me-1"></i>Sơ đồ Tầng 1 &amp; Tầng 2</div>
+                            <div class="small text-secondary">Chọn đúng giường tầng dưới (A) hoặc tầng trên (B) theo nhu cầu di chuyển ban ngày hoặc qua đêm.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.22);">
+                            <div class="text-success fw-bold small mb-1"><i class="bi bi-telephone-outbound me-1"></i>Trung chuyển miễn phí</div>
+                            <div class="small text-secondary">Ghi chú điểm đón mong muốn khi thanh toán để nhà xe chủ động liên hệ trước giờ chạy 30 phút.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-vth p-4 mb-4 position-sticky" style="top: 90px;">
+                <div class="text-secondary small mb-1">Giá vé từ</div>
+                <div class="price-tag mb-2">@Model.GiaCoBan.ToString("N0") đ</div>
+                <div class="small text-success mb-3"><i class="bi bi-check2-circle me-1"></i>Cam kết không tăng giá lễ bất thường</div>
+
+                <div class="mb-3">
+                    <label class="form-label-vth">Chọn ngày đi</label>
+                    <input type="date" id="detailDepartureDate" class="form-control form-control-vth" value="@ngayMacDinh" min="@ngayMacDinh" onchange="capNhatNgaySeatMap(this.value)" />
+                </div>
+
+                <button type="button" id="btnDetailSeatMap" class="btn btn-gradient-brass w-100 py-3 mb-2" data-seatmap="true" data-loai="bus" data-id="@Model.MaChuyenDi" data-sohieu="@Model.SoHieuChuyen" data-ten="@tenHang" data-tuyen="@Model.MaDiemDi → @Model.MaDiemDen" data-gia="@Model.GiaCoBan" data-ngay="@ngayMacDinh">
+                    <i class="bi bi-grid-3x3-gap-fill"></i> Chọn Giường / Cabin
+                </button>
+
+                <a href="@Url.Action("Index", "XeKhach")" class="btn btn-glass w-100">
+                    <i class="bi bi-arrow-left"></i> Tìm chuyến xe khác
+                </a>
+            </div>
+
+            @if (chuyenLienQuan.Any())
+            {
+                <div class="card-vth p-4">
+                    <h6 class="fw-bold text-white mb-3">Nhà Xe Cùng Tuyến</h6>
+                    @foreach (var clq in chuyenLienQuan)
+                    {
+                        <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-secondary border-opacity-25">
+                            <div>
+                                <div class="fw-bold text-white small">@clq.SoHieuChuyen · @clq.GioKhoiHanh</div>
+                                <div class="text-secondary" style="font-size: 0.76rem;">@(clq.tblHangVanChuyen != null ? clq.tblHangVanChuyen.TenHang : "")</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-warning fw-bold small">@clq.GiaCoBan.ToString("N0") đ</div>
+                                <a href="@Url.Action("Details", "XeKhach", new { id = clq.MaChuyenDi })" class="small text-warning text-decoration-none">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function capNhatNgaySeatMap(ngay) {
+            var btn = document.getElementById('btnDetailSeatMap');
+            if (btn && ngay) {
+                btn.setAttribute('data-ngay', ngay);
+            }
+        }
+    </script>
+}

@@ -1,0 +1,163 @@
+@model LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon
+@{
+    ViewBag.Title = "Chi Tiết Hóa Đơn #" + Model.MaDonHang + " - Viet Travel Hub";
+    var tinhTrangs = ViewBag.TinhTrangs as List<LTWeb_Nhom_2_QLBanVePTDL.tblTinhTrang> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblTinhTrang>();
+    string ttTen = Model.tblTinhTrang != null ? Model.tblTinhTrang.TenTinhTrang : "Đang xử lý";
+    string ptTen = Model.tblPhuongThucThanhToan != null ? Model.tblPhuongThucThanhToan.TenPTTT : "Thanh toán trực tuyến";
+    string ttBadge = Model.MaTinhTrang == 1 ? "bg-success" : (Model.MaTinhTrang == 3 ? "bg-danger" : "bg-warning text-dark");
+}
+
+@Html.Partial("_AdminNav")
+
+<div class="container-xxl pb-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <a href="@Url.Action("HoaDon_Index", "Admin")" class="btn btn-glass btn-sm mb-2">
+                <i class="bi bi-arrow-left"></i> Quay lại danh sách
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <h3 class="text-white fw-bold mb-0">Đơn Hàng <span class="text-info">#@Model.MaDonHang</span></h3>
+                <span class="badge @ttBadge px-3 py-2">@ttTen</span>
+            </div>
+        </div>
+        <a href="@Url.Action("ChiTiet", "HoaDon", new { maDon = Model.MaDonHang })" target="_blank" class="btn btn-gradient-brass">
+            <i class="bi bi-printer"></i> Xem Phiếu In Hóa Đơn
+        </a>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-vth p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <i class="bi bi-ticket-detailed text-warning me-2"></i>Danh Sách Vé Đã Đặt
+                </h5>
+                <div class="table-responsive">
+                    <table class="table table-dark align-middle mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="text-secondary small border-bottom border-secondary">
+                                <th>Dịch Vụ</th>
+                                <th>Tuyến</th>
+                                <th>Chỗ Ngồi</th>
+                                <th class="text-center">SL</th>
+                                <th class="text-end">Thành Tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ct in Model.tblChiTietHoaDons)
+                            {
+                                <tr>
+                                    <td class="text-white fw-semibold">@ct.LoaiDichVu</td>
+                                    <td class="text-info fw-semibold">@ct.TuyenDuong</td>
+                                    <td class="text-secondary small">@ct.ThongTinChoNgoi</td>
+                                    <td class="text-center text-white text-nowrap">@ct.SoLuong</td>
+                                    <td class="text-end text-warning fw-bold text-nowrap">@ct.ThanhTien.ToString("N0") đ</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-vth p-4">
+                <h5 class="text-white fw-bold mb-3"><i class="bi bi-person-vcard text-info me-2"></i>Thông Tin Người Đặt Vé</h5>
+                <div class="row g-3 small">
+                    <div class="col-md-6">
+                        <div class="text-secondary">Họ tên hành khách</div>
+                        <div class="text-white fw-bold fs-6">@Model.HoTenNguoiDat</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-secondary">Số điện thoại</div>
+                        <div class="text-white fw-bold fs-6">@Model.SoDienThoai</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-secondary">Email</div>
+                        <div class="text-white">@Model.Email</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-secondary">CCCD / Hộ chiếu</div>
+                        <div class="text-white">@Model.CCCD</div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.GhiChu))
+                    {
+                        <div class="col-12">
+                            <div class="text-secondary">Ghi chú từ khách hàng</div>
+                            <div class="text-warning">@Model.GhiChu</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-vth p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    Cập Nhật Trạng Thái
+                </h5>
+                <form action="@Url.Action("HoaDon_CapNhatTrangThai", "Admin")" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.MaHD" />
+                    <div class="mb-3">
+                        <label class="form-label-vth">Trạng thái xử lý đơn hàng</label>
+                        <select name="maTinhTrangMoi" class="form-select form-control-vth">
+                            @foreach (var tt in tinhTrangs)
+                            {
+                                <option value="@tt.MaTinhTrang" @(Model.MaTinhTrang == tt.MaTinhTrang ? "selected" : "")>@tt.TenTinhTrang</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-gradient-brass w-100">
+                        <i class="bi bi-check2-circle"></i> Lưu Trạng Thái Mới
+                    </button>
+                </form>
+                <div class="small text-secondary mt-3">
+                    <i class="bi bi-info-circle text-info me-1"></i>Chuyển sang "Đã hủy" sẽ tự động hoàn lại chỗ ngồi về kho vé trống.
+                </div>
+            </div>
+
+            <div class="card-vth p-4">
+                <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    Tổng Kết Tài Chính
+                </h5>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-secondary">Ngày đặt hàng:</span>
+                    <span class="text-white">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-secondary">Tạm tính:</span>
+                    <span class="text-white fw-semibold">@Model.TamTinh.ToString("N0") đ</span>
+                </div>
+                @if (Model.GiamGia > 0)
+                {
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-success">Giảm giá / Ưu đãi:</span>
+                        <span class="text-success fw-bold">-@Model.GiamGia.ToString("N0") đ</span>
+                    </div>
+                }
+                <div class="d-flex justify-content-between mb-3 small">
+                    <span class="text-secondary">Phương thức:</span>
+                    <span class="text-info fw-bold">@ptTen</span>
+                </div>
+                <div class="promo-stub-divider"></div>
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <span class="text-white fw-bold">Tổng tiền:</span>
+                    <span class="text-brass fs-3 fw-bold">@Model.TongTien.ToString("N0") đ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

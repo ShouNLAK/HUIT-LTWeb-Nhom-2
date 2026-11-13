@@ -1,0 +1,153 @@
+@{
+    ViewBag.Title = "Tổng Quan Quản Trị - Viet Travel Hub";
+    decimal tongDoanhThu = ViewBag.TongDoanhThu != null ? (decimal)ViewBag.TongDoanhThu : 0m;
+    int tongDonHang = ViewBag.TongDonHang != null ? (int)ViewBag.TongDonHang : 0;
+    int tongVeMayBay = ViewBag.TongVeMayBay != null ? (int)ViewBag.TongVeMayBay : 0;
+    int tongVeTau = ViewBag.TongVeTau != null ? (int)ViewBag.TongVeTau : 0;
+    int tongVeXe = ViewBag.TongVeXe != null ? (int)ViewBag.TongVeXe : 0;
+    int tongNguoiDung = ViewBag.TongNguoiDung != null ? (int)ViewBag.TongNguoiDung : 0;
+    int lienHeChuaXuLy = ViewBag.LienHeChuaXuLy != null ? (int)ViewBag.LienHeChuaXuLy : 0;
+    var donHangMoi = ViewBag.DonHangMoi as List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon>();
+    var lienHeMoi = ViewBag.LienHeMoi as List<LTWeb_Nhom_2_QLBanVePTDL.tblLienHe> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblLienHe>();
+    int tongVe = tongVeMayBay + tongVeTau + tongVeXe;
+}
+
+@Html.Partial("_AdminNav")
+
+<div class="container-xxl pb-5">
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3 reveal">
+            <div class="kpi-box" style="border-left: 3px solid #f59e0b;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <span class="small text-secondary text-uppercase fw-bold">Doanh Thu Thành Công</span>
+                    <span class="badge-type badge-bus"><i class="bi bi-cash-stack"></i> VNĐ</span>
+                </div>
+                <div class="fs-3 fw-bold text-brass">@tongDoanhThu.ToString("N0") đ</div>
+                <div class="small text-secondary mt-2">Tổng giá trị đơn đã thanh toán</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3 reveal">
+            <div class="kpi-box" style="border-left: 3px solid #0ea5e9;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <span class="small text-secondary text-uppercase fw-bold">Tổng Đơn &amp; Vé</span>
+                    <span class="badge-type badge-flight"><i class="bi bi-receipt"></i> Đơn</span>
+                </div>
+                <div class="fs-3 fw-bold text-white">@tongDonHang đơn <span class="fs-6 text-info fw-semibold">/ @tongVe vé</span></div>
+                <div class="small text-secondary mt-2">Bay: @tongVeMayBay · Tàu: @tongVeTau · Xe: @tongVeXe</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3 reveal">
+            <div class="kpi-box" style="border-left: 3px solid #10b981;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <span class="small text-secondary text-uppercase fw-bold">Thành Viên</span>
+                    <span class="badge-type badge-train"><i class="bi bi-people-fill"></i> Hội viên</span>
+                </div>
+                <div class="fs-3 fw-bold text-white">@tongNguoiDung</div>
+                <div class="small text-secondary mt-2">Tài khoản khách hàng đã đăng ký</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3 reveal">
+            <div class="kpi-box" style="border-left: 3px solid #fb7185;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <span class="small text-secondary text-uppercase fw-bold">Thư Chờ Xử Lý</span>
+                    <span class="badge-type badge-bus"><i class="bi bi-envelope-exclamation"></i> Hộp thư</span>
+                </div>
+                <div class="fs-3 fw-bold text-warning">@lienHeChuaXuLy</div>
+                <div class="small text-secondary mt-2">Yêu cầu khách hàng chưa xử lý</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-12">
+            <div class="card-vth p-4 reveal">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="text-white fw-bold mb-0"><i class="bi bi-receipt-cutoff text-warning me-2"></i>Đơn Đặt Vé Mới Nhất</h5>
+                    <a href="@Url.Action("HoaDon_Index", "Admin")" class="btn btn-glass btn-sm">Quản lý tất cả đơn</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="text-secondary small border-bottom border-secondary">
+                                <th>Mã Đơn</th>
+                                <th>Hành Khách</th>
+                                <th>SĐT</th>
+                                <th>Ngày Đặt</th>
+                                <th class="text-end">Tổng Tiền</th>
+                                <th class="text-center">Trạng Thái</th>
+                                <th class="text-center">Chi Tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var hd in donHangMoi)
+                            {
+                                string tt = hd.tblTinhTrang != null ? hd.tblTinhTrang.TenTinhTrang : "Đang xử lý";
+                                string bg = hd.MaTinhTrang == 1 ? "bg-success" : (hd.MaTinhTrang == 3 ? "bg-danger" : "bg-warning text-dark");
+                                <tr>
+                                    <td class="text-info fw-bold">#@hd.MaDonHang</td>
+                                    <td class="text-white fw-semibold">@hd.HoTenNguoiDat</td>
+                                    <td class="text-secondary small">@hd.SoDienThoai</td>
+                                    <td class="text-secondary small">@hd.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-end text-warning fw-bold">@hd.TongTien.ToString("N0") đ</td>
+                                    <td class="text-center"><span class="badge @bg">@tt</span></td>
+                                    <td class="text-center">
+                                        <a href="@Url.Action("HoaDon_Details", "Admin", new { id = hd.MaHD })" class="btn btn-glass btn-sm">Xem</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-vth p-4 reveal">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="text-white fw-bold mb-0"><i class="bi bi-envelope text-info me-2"></i>Thư Liên Hệ Khách Hàng Gần Đây</h5>
+            <a href="@Url.Action("LienHe_Index", "Admin")" class="btn btn-glass btn-sm">Mở hộp thư liên hệ</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover table-sm align-middle mb-0" style="background: transparent;">
+                <thead>
+                    <tr class="text-secondary small border-bottom border-secondary">
+                        <th>Người Gửi</th>
+                        <th>Số Điện Thoại</th>
+                        <th>Chủ Đề</th>
+                        <th>Thời Gian Gửi</th>
+                        <th class="text-center">Trạng Thái</th>
+                        <th class="text-center">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lh in lienHeMoi)
+                    {
+                        <tr>
+                            <td class="text-white fw-bold">@lh.HoTen</td>
+                            <td class="text-secondary small">@lh.SoDienThoai</td>
+                            <td class="text-light">@lh.TieuDe</td>
+                            <td class="text-secondary small">@lh.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-center">
+                                @if (lh.DaXuLy)
+                                {
+                                    <span class="badge bg-success">Đã xử lý</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Chưa xử lý</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a href="@Url.Action("LienHe_Index", "Admin")" class="btn btn-glass btn-sm">Xử lý</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
