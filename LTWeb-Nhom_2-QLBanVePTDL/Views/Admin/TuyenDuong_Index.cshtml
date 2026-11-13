@@ -14,21 +14,21 @@
             <p class="text-secondary small mb-0">Quản lý mã tuyến bay, đường sắt và hành trình xe khách liên tỉnh.</p>
         </div>
         <button type="button" class="btn btn-gradient-brass" data-bs-toggle="modal" data-bs-target="#modalThemTuyen">
-            <i class="bi bi-plus-circle-fill"></i> Thêm Tuyến Đường Mới
+            Thêm Tuyến Đường Mới
         </button>
     </div>
 
     @if (TempData["ThongBao"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            @TempData["ThongBao"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
     @if (TempData["Loi"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            @TempData["Loi"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -55,7 +55,7 @@
                         <tr>
                             <td class="ps-4 fw-bold text-info">@item.MaTuyenCode</td>
                             <td><span class="badge-type @badgeCls">@ptTen</span></td>
-                            <td class="text-white fw-semibold">@item.MaDiemDi <i class="bi bi-arrow-right text-warning mx-1"></i> @item.MaDiemDen</td>
+                            <td class="text-white fw-semibold">@item.MaDiemDi - @item.MaDiemDen</td>
                             <td class="text-secondary small">@item.ThoiGianChay @(!string.IsNullOrEmpty(item.KhoangThoiGian) ? "(" + item.KhoangThoiGian + ")" : "")</td>
                             <td class="text-end text-warning fw-bold">@item.GiaTu.ToString("N0") đ</td>
                             <td class="text-center">
@@ -82,7 +82,7 @@
                                             data-gia="@Convert.ToInt64(item.GiaTu)"
                                             data-tt="@item.TrangThai.ToString().ToLower()"
                                             onclick="moModalSuaTuyen(this)">
-                                        <i class="bi bi-pencil"></i> Sửa
+                                        Sửa
                                     </button>
                                     <form action="@Url.Action("TuyenDuong_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa tuyến đường @item.MaTuyenCode?');" class="d-inline">
                                         @Html.AntiForgeryToken()
@@ -107,7 +107,7 @@
             <form action="@Url.Action("TuyenDuong_Create", "Admin")" method="post">
                 @Html.AntiForgeryToken()
                 <div class="modal-header border-secondary border-opacity-25">
-                    <h5 class="modal-title fw-bold text-white" id="modalThemTuyenLabel"><i class="bi bi-plus-circle text-warning me-2"></i>Thêm Tuyến Đường Mới</h5>
+                    <h5 class="modal-title fw-bold text-white" id="modalThemTuyenLabel">Thêm Tuyến Đường Mới</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
@@ -175,7 +175,7 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="MaTuyen" id="editMaTuyen" />
                 <div class="modal-header border-secondary border-opacity-25">
-                    <h5 class="modal-title fw-bold text-white" id="modalSuaTuyenLabel"><i class="bi bi-pencil-square text-info me-2"></i>Cập Nhật Tuyến Đường</h5>
+                    <h5 class="modal-title fw-bold text-white" id="modalSuaTuyenLabel">Cập Nhật Tuyến Đường</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">

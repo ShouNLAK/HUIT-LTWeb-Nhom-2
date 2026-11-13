@@ -26,14 +26,14 @@
     @if (TempData["ThongBao"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            @TempData["ThongBao"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
     @if (TempData["Loi"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            @TempData["Loi"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -64,7 +64,7 @@
                             </td>
                             <td>
                                 <div class="text-light small">@u.Email</div>
-                                <div class="text-secondary" style="font-size: 0.75rem;">SĐT: @u.SoDienThoai · CCCD: @u.CCCD</div>
+                                <div class="text-secondary" style="font-size: 0.75rem;">SĐT: @u.SoDienThoai | CCCD: @u.CCCD</div>
                             </td>
                             <td>
                                 <span class="badge-type @roleBadge">@roleName</span>
@@ -89,7 +89,7 @@
                                 }
                                 @if (!canToggle)
                                 {
-                                    <span class="text-secondary small"><i class="bi bi-shield-lock"></i> Được bảo vệ</span>
+                                    <span class="text-secondary small">Được bảo vệ</span>
                                 }
                                 else
                                 {
@@ -97,7 +97,7 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@u.MaND" />
                                         <button type="submit" class="btn @(u.TrangThai ? "btn-outline-danger" : "btn-outline-success") btn-sm">
-                                            <i class="bi @(u.TrangThai ? "bi-lock" : "bi-unlock")"></i> @(u.TrangThai ? "Khóa" : "Mở khóa")
+                                            @(u.TrangThai ? "Khóa" : "Mở khóa")
                                         </button>
                                     </form>
                                 }

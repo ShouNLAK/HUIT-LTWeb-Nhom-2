@@ -13,21 +13,21 @@
             <p class="text-secondary small mb-0">Thiết lập mã giảm giá theo phần trăm hoặc mức giảm trực tiếp trên hóa đơn.</p>
         </div>
         <button type="button" class="btn btn-gradient-brass" data-bs-toggle="modal" data-bs-target="#modalThemKM">
-            <i class="bi bi-plus-circle-fill"></i> Tạo Mã Khuyến Mãi
+            Tạo Mã Khuyến Mãi
         </button>
     </div>
 
     @if (TempData["ThongBao"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            @TempData["ThongBao"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
     @if (TempData["Loi"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            @TempData["Loi"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -80,13 +80,29 @@
                                 }
                             </td>
                             <td class="text-center pe-4">
-                                <form action="@Url.Action("KhuyenMai_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa mã khuyến mãi @km.CodeKM?');" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@km.MaKM" />
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">
-                                        <i class="bi bi-trash"></i>
+                                <div class="d-inline-flex gap-2">
+                                    <button type="button"
+                                            class="btn btn-glass btn-sm"
+                                            data-id="@km.MaKM"
+                                            data-code="@km.CodeKM"
+                                            data-ten="@km.TenKM"
+                                            data-tyle="@((km.TyLeGiam * 100m).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))"
+                                            data-toida="@Convert.ToInt64(km.SoTienGiamToiDa)"
+                                            data-toithieu="@Convert.ToInt64(km.DonHangToiThieu)"
+                                            data-tu="@km.NgayBatDau.ToString("yyyy-MM-dd")"
+                                            data-den="@km.NgayKetThuc.ToString("yyyy-MM-dd")"
+                                            data-tt="@km.TrangThai.ToString().ToLower()"
+                                            onclick="moModalSuaKM(this)">
+                                        Sửa
                                     </button>
-                                </form>
+                                    <form action="@Url.Action("KhuyenMai_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa mã khuyến mãi @km.CodeKM?');" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@km.MaKM" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     }
@@ -102,7 +118,7 @@
             <form action="@Url.Action("KhuyenMai_Create", "Admin")" method="post">
                 @Html.AntiForgeryToken()
                 <div class="modal-header border-secondary border-opacity-25">
-                    <h5 class="modal-title fw-bold text-white" id="modalThemKMLabel"><i class="bi bi-ticket-perforated text-warning me-2"></i>Tạo Mã Khuyến Mãi Mới</h5>
+                    <h5 class="modal-title fw-bold text-white" id="modalThemKMLabel">Tạo Mã Khuyến Mãi Mới</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
@@ -148,3 +164,88 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="modalSuaKM" tabindex="-1" aria-labelledby="modalSuaKMLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vth-modal-dark">
+            <form action="@Url.Action("KhuyenMai_Edit", "Admin")" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaKM" id="editKmMa" />
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title fw-bold text-white" id="modalSuaKMLabel">Cập Nhật Mã Khuyến Mãi</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label-vth">Mã Code Ưu Đãi <span class="text-danger">*</span></label>
+                        <input type="text" name="CodeKM" id="editKmCode" class="form-control form-control-vth text-uppercase" maxlength="50" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-vth">Tên Chương Trình <span class="text-danger">*</span></label>
+                        <input type="text" name="TenKM" id="editKmTen" class="form-control form-control-vth" maxlength="100" required />
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-vth">Tỷ lệ giảm (%) <span class="text-danger">*</span></label>
+                            <input type="number" name="TyLeGiam" id="editKmTyLe" class="form-control form-control-vth" min="0" max="100" step="0.5" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-vth">Giảm tối đa / Cố định (đ) <span class="text-danger">*</span></label>
+                            <input type="number" name="SoTienGiamToiDa" id="editKmToiDa" class="form-control form-control-vth" min="0" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-vth">Đơn hàng tối thiểu (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="DonHangToiThieu" id="editKmToiThieu" class="form-control form-control-vth" min="0" required />
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-vth">Ngày bắt đầu <span class="text-danger">*</span></label>
+                            <input type="date" name="NgayBatDau" id="editKmTu" class="form-control form-control-vth" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-vth">Ngày kết thúc <span class="text-danger">*</span></label>
+                            <input type="date" name="NgayKetThuc" id="editKmDen" class="form-control form-control-vth" required />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label-vth d-block">Trạng thái áp dụng</label>
+                        <div class="d-flex gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="TrangThai" id="editKmTtActive" value="true" />
+                                <label class="form-check-label text-white small" for="editKmTtActive">Đang kích hoạt</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="TrangThai" id="editKmTtPause" value="false" />
+                                <label class="form-check-label text-secondary small" for="editKmTtPause">Tạm dừng</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-gradient-brass px-4">Lưu Cập Nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function moModalSuaKM(btn) {
+            document.getElementById('editKmMa').value = btn.getAttribute('data-id') || '';
+            document.getElementById('editKmCode').value = btn.getAttribute('data-code') || '';
+            document.getElementById('editKmTen').value = btn.getAttribute('data-ten') || '';
+            document.getElementById('editKmTyLe').value = btn.getAttribute('data-tyle') || '0';
+            document.getElementById('editKmToiDa').value = btn.getAttribute('data-toida') || '0';
+            document.getElementById('editKmToiThieu').value = btn.getAttribute('data-toithieu') || '0';
+            document.getElementById('editKmTu').value = btn.getAttribute('data-tu') || '';
+            document.getElementById('editKmDen').value = btn.getAttribute('data-den') || '';
+            var active = btn.getAttribute('data-tt') === 'true';
+            document.getElementById('editKmTtActive').checked = active;
+            document.getElementById('editKmTtPause').checked = !active;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSuaKM')).show();
+        }
+    </script>
+}

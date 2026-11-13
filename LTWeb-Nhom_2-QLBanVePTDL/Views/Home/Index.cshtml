@@ -48,8 +48,7 @@
         <div class="row align-items-center g-4 g-xl-5">
             <div class="col-lg-6">
                 <div class="vth-hero-kicker mb-3">
-                    <span class="vth-status-dot"></span>
-                    <span>Đặt Vé Trực Tuyến · Toàn Quốc 63 Tỉnh Thành</span>
+                    <span>Đặt vé trực tuyến trên 63 tỉnh thành</span>
                 </div>
 
                 <h1 class="hero-title vth-hero-display mb-3">
@@ -61,22 +60,19 @@
                 </p>
 
                 <div class="vth-hero-highlights mb-4">
-                    <div class="vth-hero-hl-item">
-                        <span class="vth-hero-hl-icon is-info"><i class="bi bi-grid-3x3-gap-fill"></i></span>
+                    <div class="vth-hero-hl-item" style="border-left: 2px solid #38bdf8;">
                         <div class="min-w-0">
                             <div class="vth-hero-hl-title">Chọn trước chỗ ngồi</div>
                             <div class="vth-hero-hl-sub">Sơ đồ bay, toa tàu &amp; giường nằm</div>
                         </div>
                     </div>
-                    <div class="vth-hero-hl-item">
-                        <span class="vth-hero-hl-icon is-gold"><i class="bi bi-qr-code-scan"></i></span>
+                    <div class="vth-hero-hl-item" style="border-left: 2px solid #fbbf24;">
                         <div class="min-w-0">
                             <div class="vth-hero-hl-title">Thanh toán đa kênh</div>
                             <div class="vth-hero-hl-sub">VNPAY QR, MoMo, ZaloPay, Visa</div>
                         </div>
                     </div>
-                    <div class="vth-hero-hl-item">
-                        <span class="vth-hero-hl-icon is-emerald"><i class="bi bi-ticket-perforated-fill"></i></span>
+                    <div class="vth-hero-hl-item" style="border-left: 2px solid #34d399;">
                         <div class="min-w-0">
                             <div class="vth-hero-hl-title">Quản lý trực tuyến</div>
                             <div class="vth-hero-hl-sub">Tra cứu &amp; hủy vé nhanh 24/7</div>
@@ -87,20 +83,20 @@
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top border-light border-opacity-10">
                     <div class="hero-slide-dots mt-0" role="tablist" aria-label="Cảnh đẹp hành trình">
                         <button type="button" class="hero-slide-pill is-active">
-                            <i class="bi bi-geo-alt"></i><span>Vịnh Hạ Long</span><span class="hero-pill-bar"></span>
+                            <span>Vịnh Hạ Long</span><span class="hero-pill-bar"></span>
                         </button>
                         <button type="button" class="hero-slide-pill">
-                            <i class="bi bi-airplane"></i><span>Đường bay nội địa</span><span class="hero-pill-bar"></span>
+                            <span>Đường bay nội địa</span><span class="hero-pill-bar"></span>
                         </button>
                         <button type="button" class="hero-slide-pill">
-                            <i class="bi bi-train-front"></i><span>Đèo Hải Vân</span><span class="hero-pill-bar"></span>
+                            <span>Đèo Hải Vân</span><span class="hero-pill-bar"></span>
                         </button>
                         <button type="button" class="hero-slide-pill">
-                            <i class="bi bi-sun"></i><span>Phố cổ Hội An</span><span class="hero-pill-bar"></span>
+                            <span>Phố cổ Hội An</span><span class="hero-pill-bar"></span>
                         </button>
                     </div>
                     <div class="small text-light opacity-75">
-                        <i class="bi bi-telephone-fill text-warning me-1"></i>Tổng đài: <strong class="text-white">1900 1080</strong> (24/7)
+                        Tổng đài: <strong class="text-white">1900 1080</strong> (24/7)
                     </div>
                 </div>
             </div>
@@ -112,22 +108,22 @@
                         <ul class="nav nav-pills-vth" id="searchModeTab" role="tablist">
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link active" id="tab-flight" data-bs-toggle="pill" data-bs-target="#pane-flight" data-tab-mode="flight" type="button" role="tab">
-                                    <i class="bi bi-airplane-fill me-1"></i> Vé Máy Bay
+                                    Vé Máy Bay
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link" id="tab-train" data-bs-toggle="pill" data-bs-target="#pane-train" data-tab-mode="train" type="button" role="tab">
-                                    <i class="bi bi-train-front-fill me-1"></i> Vé Tàu Hỏa
+                                    Vé Tàu Hỏa
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link" id="tab-bus" data-bs-toggle="pill" data-bs-target="#pane-bus" data-tab-mode="bus" type="button" role="tab">
-                                    <i class="bi bi-bus-front-fill me-1"></i> Vé Xe Khách
+                                    Vé Xe Khách
                                 </button>
                             </li>
                         </ul>
                         <span class="vth-deck-live-badge">
-                            <span class="vth-status-dot"></span> Giữ chỗ tức thì
+                            Giữ chỗ tức thì
                         </span>
                     </div>
 
@@ -136,7 +132,7 @@
                             <form action="@Url.Action("Index", "MayBay")" method="get">
                                 <div class="row g-3 align-items-end">
                                     <div class="col-sm-5">
-                                        <label class="form-label-vth"><i class="bi bi-geo-alt-fill text-info me-1"></i>Điểm cất cánh</label>
+                                        <label class="form-label-vth">Điểm cất cánh</label>
                                         <select name="from" class="form-select form-select-vth">
                                             <option value="">Tất cả sân bay</option>
                                             @foreach (var d in sanBayDiaDiems)
@@ -151,7 +147,7 @@
                                         </button>
                                     </div>
                                     <div class="col-sm-5">
-                                        <label class="form-label-vth"><i class="bi bi-pin-map-fill text-warning me-1"></i>Điểm hạ cánh</label>
+                                        <label class="form-label-vth">Điểm hạ cánh</label>
                                         <select name="to" class="form-select form-select-vth">
                                             <option value="">Tất cả sân bay</option>
                                             @foreach (var d in sanBayDiaDiems)
@@ -161,7 +157,7 @@
                                         </select>
                                     </div>
                                     <div class="col-sm-7">
-                                        <label class="form-label-vth"><i class="bi bi-calendar3 text-warning me-1"></i>Ngày khởi hành</label>
+                                        <label class="form-label-vth">Ngày khởi hành</label>
                                         <input type="date" name="date" value="@ngayMacDinh" min="@ngayMacDinh" class="form-control form-control-vth" />
                                         <div class="vth-date-quick">
                                             <button type="button" class="vth-date-chip active" onclick="setQuickDate(this, 0)">Hôm nay</button>
@@ -171,7 +167,7 @@
                                     </div>
                                     <div class="col-sm-5">
                                         <button type="submit" class="btn btn-gradient-primary w-100 py-3 vth-cta-pulse">
-                                            <i class="bi bi-search"></i> Tìm Chuyến Bay
+                                            Tìm Chuyến Bay
                                         </button>
                                     </div>
                                 </div>
@@ -182,7 +178,7 @@
                             <form action="@Url.Action("Index", "TauHoa")" method="get">
                                 <div class="row g-3 align-items-end">
                                     <div class="col-sm-5">
-                                        <label class="form-label-vth"><i class="bi bi-train-front text-success me-1"></i>Ga khởi hành</label>
+                                        <label class="form-label-vth">Ga khởi hành</label>
                                         <select name="from" class="form-select form-select-vth">
                                             <option value="">Tất cả nhà ga</option>
                                             @foreach (var d in gaTauDiaDiems)
@@ -197,7 +193,7 @@
                                         </button>
                                     </div>
                                     <div class="col-sm-5">
-                                        <label class="form-label-vth"><i class="bi bi-geo-alt-fill text-warning me-1"></i>Ga đến</label>
+                                        <label class="form-label-vth">Ga đến</label>
                                         <select name="to" class="form-select form-select-vth">
                                             <option value="">Tất cả nhà ga</option>
                                             @foreach (var d in gaTauDiaDiems)
@@ -207,7 +203,7 @@
                                         </select>
                                     </div>
                                     <div class="col-sm-7">
-                                        <label class="form-label-vth"><i class="bi bi-calendar3 text-success me-1"></i>Ngày đi tàu</label>
+                                        <label class="form-label-vth">Ngày đi tàu</label>
                                         <input type="date" name="date" value="@ngayMacDinh" min="@ngayMacDinh" class="form-control form-control-vth" />
                                         <div class="vth-date-quick">
                                             <button type="button" class="vth-date-chip active" onclick="setQuickDate(this, 0)">Hôm nay</button>
@@ -217,7 +213,7 @@
                                     </div>
                                     <div class="col-sm-5">
                                         <button type="submit" class="btn btn-gradient-success w-100 py-3">
-                                            <i class="bi bi-search"></i> Tìm Vé Tàu
+                                            Tìm Vé Tàu
                                         </button>
                                     </div>
                                 </div>
@@ -228,7 +224,7 @@
                             <form action="@Url.Action("Index", "XeKhach")" method="get">
                                 <div class="row g-3 align-items-end">
                                     <div class="col-sm-5">
-                                        <label class="form-label-vth"><i class="bi bi-bus-front text-warning me-1"></i>Điểm đón khách</label>
+                                        <label class="form-label-vth">Điểm đón khách</label>
                                         <select name="from" class="form-select form-select-vth">
                                             <option value="">Tất cả bến xe</option>
                                             @foreach (var d in benXeDiaDiems)
@@ -243,7 +239,7 @@
                                         </button>
                                     </div>
                                     <div class="col-sm-5">
-                                        <label class="form-label-vth"><i class="bi bi-pin-map-fill text-warning me-1"></i>Điểm trả khách</label>
+                                        <label class="form-label-vth">Điểm trả khách</label>
                                         <select name="to" class="form-select form-select-vth">
                                             <option value="">Tất cả điểm đến</option>
                                             @foreach (var d in benXeDiaDiems)
@@ -253,7 +249,7 @@
                                         </select>
                                     </div>
                                     <div class="col-sm-7">
-                                        <label class="form-label-vth"><i class="bi bi-calendar3 text-warning me-1"></i>Ngày khởi hành</label>
+                                        <label class="form-label-vth">Ngày khởi hành</label>
                                         <input type="date" name="date" value="@ngayMacDinh" min="@ngayMacDinh" class="form-control form-control-vth" />
                                         <div class="vth-date-quick">
                                             <button type="button" class="vth-date-chip active" onclick="setQuickDate(this, 0)">Hôm nay</button>
@@ -263,7 +259,7 @@
                                     </div>
                                     <div class="col-sm-5">
                                         <button type="submit" class="btn btn-gradient-brass w-100 py-3">
-                                            <i class="bi bi-search"></i> Tìm Vé Xe VIP
+                                            Tìm Vé Xe VIP
                                         </button>
                                     </div>
                                 </div>
@@ -273,29 +269,25 @@
 
                     <div class="vth-deck-quickroutes mt-3 pt-3 border-top border-secondary border-opacity-25">
                         <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="small text-secondary fw-semibold"><i class="bi bi-fire text-warning me-1"></i>Hành trình đang được săn đón:</span>
+                            <span class="small text-secondary fw-semibold">Hành trình phổ biến:</span>
                             <a href="@Url.Action("TraCuu", "HoaDon")" class="small text-info text-decoration-none fw-semibold">
-                                <i class="bi bi-qr-code-scan me-1"></i>Tra cứu mã vé
+                                Tra cứu mã vé
                             </a>
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <a href="@Url.Action("Index", "MayBay", new { from = "SGN", to = "HAN" })" class="vth-hot-route-pill">
-                                <i class="bi bi-airplane-fill text-info"></i>
-                                <span>TP.HCM → Hà Nội</span>
+                                <span>TP.HCM - Hà Nội</span>
                                 <span class="vth-hot-route-price">1.290k</span>
                             </a>
                             <a href="@Url.Action("Index", "MayBay", new { from = "SGN", to = "PQC" })" class="vth-hot-route-pill">
-                                <i class="bi bi-airplane-fill text-info"></i>
-                                <span>TP.HCM → Phú Quốc</span>
+                                <span>TP.HCM - Phú Quốc</span>
                                 <span class="vth-hot-route-price">890k</span>
                             </a>
                             <a href="@Url.Action("Index", "TauHoa", new { from = "DAD", to = "HUI" })" class="vth-hot-route-pill">
-                                <i class="bi bi-train-front-fill text-success"></i>
-                                <span>Đà Nẵng → Huế</span>
+                                <span>Đà Nẵng - Huế</span>
                                 <span class="vth-hot-route-price">180k</span>
                             </a>
                             <a href="@Url.Action("Index", "XeKhach", new { from = "SGN", to = "DLI" })" class="vth-hot-route-pill">
-                                <i class="bi bi-bus-front-fill text-warning"></i>
                                 <span>Limousine Đà Lạt</span>
                                 <span class="vth-hot-route-price">320k</span>
                             </a>
@@ -314,7 +306,7 @@
             <div class="vth-conveyor-section">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                     <span class="vth-marquee-label">
-                        <i class="bi bi-building-check text-warning me-1"></i>Đối tác hãng hàng không, đường sắt &amp; nhà xe
+                        Đối tác hãng hàng không, đường sắt &amp; nhà xe
                     </span>
                 </div>
                 <div class="vth-conveyor-viewport" id="vthPartnerConveyor">
@@ -335,7 +327,7 @@
                                     </span>
                                     <span class="vth-conveyor-info">
                                         <span class="vth-conveyor-title">@h.TenHang</span>
-                                        <span class="vth-conveyor-sub">@loaiNhan <i class="bi bi-arrow-up-right"></i></span>
+                                        <span class="vth-conveyor-sub">@loaiNhan</span>
                                     </span>
                                 </a>
                             }
@@ -350,7 +342,7 @@
 <section class="container-xxl py-5">
     <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 reveal">
         <div class="section-heading mb-0">
-            <span class="sub"><i class="bi bi-geo-alt-fill"></i> Điểm Đến Phổ Biến</span>
+            <span class="sub">Điểm Đến Phổ Biến</span>
             <h2 class="mb-0">Khám Phá Các Thành Phố Du Lịch Hàng Đầu</h2>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -361,7 +353,7 @@
                 <button type="button" class="segmented-pill-item" data-region-filter="bac">Miền Bắc</button>
             </div>
             <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass">
-                Tất cả tuyến <i class="bi bi-arrow-right"></i>
+                Tất cả tuyến
             </a>
         </div>
     </div>
@@ -411,15 +403,15 @@
                         <div class="bento-mode-icons">
                             @if (!string.IsNullOrEmpty(d.TenSanBay))
                             {
-                                <span class="bento-mode-dot is-flight" title="Có đường bay"><i class="bi bi-airplane-fill"></i></span>
+                                <span class="bento-mode-dot is-flight" title="Có đường bay">Bay</span>
                             }
                             @if (!string.IsNullOrEmpty(d.TenGaTau))
                             {
-                                <span class="bento-mode-dot is-train" title="Có ga tàu hỏa"><i class="bi bi-train-front-fill"></i></span>
+                                <span class="bento-mode-dot is-train" title="Có ga tàu hỏa">Tàu</span>
                             }
                             @if (!string.IsNullOrEmpty(d.TenBenXe))
                             {
-                                <span class="bento-mode-dot is-bus" title="Có tuyến xe khách VIP"><i class="bi bi-bus-front-fill"></i></span>
+                                <span class="bento-mode-dot is-bus" title="Có tuyến xe khách VIP">Xe</span>
                             }
                         </div>
                     </div>
@@ -431,8 +423,7 @@
                             <p class="small text-light opacity-75 mt-2 mb-0 d-none d-md-block">@d.MoTa</p>
                         }
                         <div class="bento-hover-cta">
-                            <span>Khám phá chuyến đi đến @d.TenDiaDiem</span>
-                            <i class="bi bi-arrow-right"></i>
+                            <span>Xem chuyến đến @d.TenDiaDiem</span>
                         </div>
                     </div>
                 </div>
@@ -446,10 +437,10 @@
     <section class="container-xxl pb-5 reveal">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
             <div class="section-heading mb-0">
-                <span class="sub"><i class="bi bi-ticket-perforated-fill"></i> Cuống Vé Ưu Đãi Độc Quyền</span>
-                <h2 class="mb-0">Mã Giảm Giá Đặt Vé Hôm Nay</h2>
+                <span class="sub">Ưu Đãi Đặt Vé</span>
+                <h2 class="mb-0">Mã Giảm Giá Hôm Nay</h2>
             </div>
-            <span class="small text-secondary"><i class="bi bi-info-circle text-warning me-1"></i>Chạm <strong class="text-white">Lưu mã</strong> và dán trực tiếp tại bước Giỏ vé</span>
+            <span class="small text-secondary">Nhấn <strong class="text-white">Lưu mã</strong> để sao chép và dùng tại bước Giỏ vé</span>
         </div>
 
         <div class="row g-3">
@@ -460,12 +451,12 @@
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="badge bg-warning text-dark fw-bold px-2 py-1">
-                                    <i class="bi bi-stars me-1"></i>@(km.TyLeGiam > 0 ? "GIẢM " + (km.TyLeGiam * 100).ToString("0") + "%" : "GIẢM " + km.SoTienGiamToiDa.ToString("N0") + " đ")
+                                    @(km.TyLeGiam > 0 ? "GIẢM " + (km.TyLeGiam * 100).ToString("0") + "%" : "GIẢM " + km.SoTienGiamToiDa.ToString("N0") + " đ")
                                 </span>
-                                <span class="small text-secondary"><i class="bi bi-clock-history me-1"></i>@km.NgayKetThuc.ToString("dd/MM/yyyy")</span>
+                                <span class="small text-secondary">HSD: @km.NgayKetThuc.ToString("dd/MM/yyyy")</span>
                             </div>
                             <h5 class="text-white fw-bold mb-1 fs-6">@km.TenKM</h5>
-                            <p class="small text-secondary mb-0">@(km.DonHangToiThieu > 0 ? "Đơn tối thiểu " + km.DonHangToiThieu.ToString("N0") + " đ" : "Áp dụng mọi đơn vé") · Tối đa @km.SoTienGiamToiDa.ToString("N0") đ</p>
+                            <p class="small text-secondary mb-0">@(km.DonHangToiThieu > 0 ? "Đơn tối thiểu " + km.DonHangToiThieu.ToString("N0") + " đ" : "Áp dụng mọi đơn vé"), tối đa @km.SoTienGiamToiDa.ToString("N0") đ</p>
                         </div>
 
                         <div>
@@ -473,7 +464,7 @@
                             <div class="d-flex align-items-center justify-content-between gap-2">
                                 <span class="promo-code-box">@km.CodeKM</span>
                                 <button type="button" class="btn btn-gradient-brass py-1 px-3 small vth-copy-btn" onclick="Vth.copyCode('@km.CodeKM', null, this)">
-                                    <i class="bi bi-copy"></i> <span>Lưu mã</span>
+                                    Lưu mã
                                 </button>
                             </div>
                         </div>
@@ -487,7 +478,7 @@
 <section class="container-xxl py-4 reveal">
     <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
         <div class="section-heading mb-0">
-            <span class="sub" style="color: #38bdf8;"><i class="bi bi-airplane-fill"></i> Hàng Không Nội Địa</span>
+            <span class="sub" style="color: #38bdf8;">Hàng Không Nội Địa</span>
             <h2 class="mb-0">Chuyến Bay Khởi Hành Đề Xuất</h2>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -497,7 +488,7 @@
                 <button type="button" class="segmented-pill-item" data-flight-sort="seats-desc">Nhiều chỗ trống</button>
             </div>
             <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass">
-                Tất cả vé máy bay <i class="bi bi-arrow-right"></i>
+                Tất cả vé máy bay
             </a>
         </div>
     </div>
@@ -533,7 +524,7 @@
                             </div>
                             <div class="vth-timeline px-2">
                                 <div class="vth-timeline-track"></div>
-                                <span class="vth-timeline-plane"><i class="bi bi-airplane-fill"></i> @f.ThoiGianDiChuyen</span>
+                                <span class="vth-timeline-plane">@f.ThoiGianDiChuyen</span>
                                 <div class="vth-timeline-track"></div>
                             </div>
                             <div class="text-end">
@@ -544,7 +535,7 @@
 
                         <div class="vth-seat-meter mb-3">
                             <div class="d-flex justify-content-between small mb-1">
-                                <span class="text-secondary text-truncate me-2"><i class="bi bi-luggage me-1 text-info"></i>@(string.IsNullOrEmpty(f.TienNghi) ? "Hành lý 23kg · Suất ăn nóng" : f.TienNghi)</span>
+                                <span class="text-secondary text-truncate me-2">@(string.IsNullOrEmpty(f.TienNghi) ? "Hành lý 23kg, Suất ăn nóng" : f.TienNghi)</span>
                                 <span class="fw-semibold flex-shrink-0 @(f.SoChoTrong <= 15 ? "text-warning" : "text-success")">Còn @f.SoChoTrong ghế</span>
                             </div>
                             <div class="vth-seat-meter-bar">
@@ -567,10 +558,10 @@
                                     data-id="@f.MaChuyenDi"
                                     data-sohieu="@f.SoHieuChuyen"
                                     data-ten="@f.tblHangVanChuyen.TenHang"
-                                    data-tuyen="@f.MaDiemDi → @f.MaDiemDen"
+                                    data-tuyen="@f.MaDiemDi - @f.MaDiemDen"
                                     data-gia="@f.GiaCoBan"
                                     data-ngay="@ngayMacDinh">
-                                <i class="bi bi-grid-3x3-gap-fill"></i> Chọn ghế
+                                Chọn ghế
                             </button>
                         </div>
                     </div>
@@ -587,7 +578,7 @@
                 <img src="@Url.Content("~/Content/img/Train-HaiVan.jpg")" alt="Tàu hỏa Đường sắt Việt Nam qua Đèo Hải Vân" />
                 <div class="mode-feature-scrim">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <span class="badge-type badge-train"><i class="bi bi-train-front-fill"></i> Đường Sắt Thống Nhất</span>
+                        <span class="badge-type badge-train">Đường Sắt Thống Nhất</span>
                         <span class="carrier-logo-pill" style="width: 82px; height: 34px;">
                             <img src="@Url.Content("~/Content/img/vnr.png")" alt="Đường Sắt Việt Nam" />
                         </span>
@@ -596,7 +587,7 @@
                     <p class="small text-light opacity-75 mb-3">Toa ngồi mềm điều hòa, khoang 6 và khoang 4 giường nằm êm ái dọc dải đất miền Trung.</p>
                     <div>
                         <a href="@Url.Action("Index", "TauHoa")" class="btn btn-gradient-success btn-sm">
-                            Xem toàn bộ đoàn tàu <i class="bi bi-arrow-right"></i>
+                            Xem toàn bộ đoàn tàu
                         </a>
                     </div>
                 </div>
@@ -616,7 +607,7 @@
                                     <span class="fw-bold text-white text-truncate">@t.TenChuyenDi</span>
                                 </div>
                                 <div class="small text-secondary mt-1">
-                                    <strong class="text-white">@t.GioKhoiHanh</strong> (@t.MaDiemDi) <i class="bi bi-arrow-right text-success mx-1"></i> <strong class="text-white">@t.GioDen</strong> (@t.MaDiemDen) · @t.ThoiGianDiChuyen
+                                    <strong class="text-white">@t.GioKhoiHanh</strong> (@t.MaDiemDi) - <strong class="text-white">@t.GioDen</strong> (@t.MaDiemDen), @t.ThoiGianDiChuyen
                                 </div>
                             </div>
                         </div>
@@ -633,7 +624,7 @@
                                     data-id="@t.MaChuyenDi"
                                     data-sohieu="@t.SoHieuChuyen"
                                     data-ten="@t.TenChuyenDi"
-                                    data-tuyen="@t.MaDiemDi → @t.MaDiemDen"
+                                    data-tuyen="@t.MaDiemDi - @t.MaDiemDen"
                                     data-gia="@t.GiaCoBan"
                                     data-ngay="@ngayMacDinh">
                                 Chọn toa
@@ -649,14 +640,14 @@
                 <img src="@Url.Content("~/Content/img/Bus-Limousine.jpg")" alt="Xe khách Limousine VIP qua đèo thông Đà Lạt" />
                 <div class="mode-feature-scrim">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <span class="badge-type badge-bus"><i class="bi bi-bus-front-fill"></i> Xe Khách &amp; Limousine VIP</span>
+                        <span class="badge-type badge-bus">Xe Khách &amp; Limousine VIP</span>
                         <span class="badge bg-dark bg-opacity-75 text-warning border border-warning border-opacity-25">Cabin Đôi 2 Tầng</span>
                     </div>
-                    <h3 class="text-white fw-bold mb-1">Chuyên Tuyến Đà Lạt — Nha Trang</h3>
+                    <h3 class="text-white fw-bold mb-1">Chuyên Tuyến Đà Lạt - Nha Trang</h3>
                     <p class="small text-light opacity-75 mb-3">Giường phòng riêng rèm che, cổng sạc USB, Wi-Fi tốc độ cao và trung chuyển tận nơi.</p>
                     <div>
                         <a href="@Url.Action("Index", "XeKhach")" class="btn btn-gradient-brass btn-sm">
-                            Xem toàn bộ nhà xe <i class="bi bi-arrow-right"></i>
+                            Xem toàn bộ nhà xe
                         </a>
                     </div>
                 </div>
@@ -681,7 +672,7 @@
                                     <span class="fw-bold text-white text-truncate">@hangTen</span>
                                 </div>
                                 <div class="small text-secondary mt-1">
-                                    <strong class="text-white">@x.GioKhoiHanh</strong> (@x.MaDiemDi) <i class="bi bi-arrow-right text-warning mx-1"></i> <strong class="text-white">@x.GioDen</strong> (@x.MaDiemDen) · @x.PhuongTien
+                                    <strong class="text-white">@x.GioKhoiHanh</strong> (@x.MaDiemDi) - <strong class="text-white">@x.GioDen</strong> (@x.MaDiemDen), @x.PhuongTien
                                 </div>
                             </div>
                         </div>
@@ -698,7 +689,7 @@
                                     data-id="@x.MaChuyenDi"
                                     data-sohieu="@x.SoHieuChuyen"
                                     data-ten="@hangTen"
-                                    data-tuyen="@x.MaDiemDi → @x.MaDiemDen"
+                                    data-tuyen="@x.MaDiemDi - @x.MaDiemDen"
                                     data-gia="@x.GiaCoBan"
                                     data-ngay="@ngayMacDinh">
                                 Chọn giường
@@ -716,13 +707,13 @@
         <div class="row align-items-end g-3 mb-4">
             <div class="col-lg-8">
                 <div class="section-heading mb-0">
-                    <span class="sub"><i class="bi bi-signpost-split"></i> So Sánh Đa Phương Thức</span>
+                    <span class="sub">So Sánh Đa Phương Thức</span>
                     <h2 class="mb-0">Bảng Giá Tham Khảo Tuyến Vàng</h2>
                 </div>
             </div>
             <div class="col-lg-4 text-lg-end">
                 <a href="@Url.Action("TraCuu", "HoaDon")" class="btn btn-glass btn-sm">
-                    <i class="bi bi-receipt"></i> Tra cứu mã đặt vé nhanh
+                    Tra cứu mã đặt vé nhanh
                 </a>
             </div>
         </div>
@@ -732,52 +723,52 @@
                 <thead>
                     <tr>
                         <th>Hành Trình</th>
-                        <th><i class="bi bi-airplane-fill text-info me-1"></i>Máy Bay</th>
-                        <th><i class="bi bi-train-front-fill text-success me-1"></i>Tàu Hỏa</th>
-                        <th><i class="bi bi-bus-front-fill text-warning me-1"></i>Xe Limousine</th>
+                        <th>Máy Bay</th>
+                        <th>Tàu Hỏa</th>
+                        <th>Xe Limousine</th>
                         <th class="text-end">Đặt Ngay</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td>
-                            <div class="fw-bold text-white">TP. Hồ Chí Minh ↔ Hà Nội</div>
+                            <div class="fw-bold text-white">TP. Hồ Chí Minh - Hà Nội</div>
                             <div class="small text-secondary">Trục Bắc Nam huyết mạch</div>
                         </td>
                         <td>
-                            <span class="text-info fw-semibold">2g10p · từ 1.290.000 đ</span>
+                            <span class="text-info fw-semibold">2g10p, từ 1.290.000 đ</span>
                             <div><span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mt-1" style="font-size: 0.66rem;">Nhanh nhất</span></div>
                         </td>
-                        <td class="text-success fw-semibold">32g · từ 920.000 đ</td>
-                        <td class="text-secondary">—</td>
+                        <td class="text-success fw-semibold">32g, từ 920.000 đ</td>
+                        <td class="text-secondary">-</td>
                         <td class="text-end">
                             <a href="@Url.Action("Index", "MayBay", new { from = "SGN", to = "HAN" })" class="btn btn-gradient-primary btn-sm">Xem vé bay</a>
                         </td>
                     </tr>
                     <tr>
                         <td>
-                            <div class="fw-bold text-white">TP. Hồ Chí Minh ↔ Đà Nẵng</div>
+                            <div class="fw-bold text-white">TP. Hồ Chí Minh - Đà Nẵng</div>
                             <div class="small text-secondary">Kết nối miền di sản</div>
                         </td>
-                        <td class="text-info fw-semibold">1g20p · từ 890.000 đ</td>
+                        <td class="text-info fw-semibold">1g20p, từ 890.000 đ</td>
                         <td>
-                            <span class="text-success fw-semibold">16g30p · từ 690.000 đ</span>
+                            <span class="text-success fw-semibold">16g30p, từ 690.000 đ</span>
                             <div><span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 mt-1" style="font-size: 0.66rem;">Cảnh biển đẹp</span></div>
                         </td>
-                        <td class="text-warning fw-semibold">17g · từ 580.000 đ</td>
+                        <td class="text-warning fw-semibold">17g, từ 580.000 đ</td>
                         <td class="text-end">
                             <a href="@Url.Action("Index", "TauHoa", new { from = "SGN", to = "DAD" })" class="btn btn-gradient-success btn-sm">Xem vé tàu</a>
                         </td>
                     </tr>
                     <tr>
                         <td>
-                            <div class="fw-bold text-white">TP. Hồ Chí Minh ↔ Đà Lạt</div>
+                            <div class="fw-bold text-white">TP. Hồ Chí Minh - Đà Lạt</div>
                             <div class="small text-secondary">Cao nguyên ngàn thông</div>
                         </td>
-                        <td class="text-info fw-semibold">55p · từ 840.000 đ</td>
-                        <td class="text-secondary">—</td>
+                        <td class="text-info fw-semibold">55p, từ 840.000 đ</td>
+                        <td class="text-secondary">-</td>
                         <td>
-                            <span class="text-warning fw-semibold">6g30p · từ 320.000 đ</span>
+                            <span class="text-warning fw-semibold">6g30p, từ 320.000 đ</span>
                             <div><span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 mt-1" style="font-size: 0.66rem;">Cabin Đôi VIP</span></div>
                         </td>
                         <td class="text-end">
@@ -786,15 +777,15 @@
                     </tr>
                     <tr>
                         <td>
-                            <div class="fw-bold text-white">Đà Nẵng ↔ Huế (Đèo Hải Vân)</div>
+                            <div class="fw-bold text-white">Đà Nẵng - Huế (Đèo Hải Vân)</div>
                             <div class="small text-secondary">Cung đường tàu đẹp nhất VN</div>
                         </td>
-                        <td class="text-secondary">—</td>
+                        <td class="text-secondary">-</td>
                         <td>
-                            <span class="text-success fw-semibold">2g45p · từ 180.000 đ</span>
+                            <span class="text-success fw-semibold">2g45p, từ 180.000 đ</span>
                             <div><span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 mt-1" style="font-size: 0.66rem;">Trải nghiệm đỉnh cao</span></div>
                         </td>
-                        <td class="text-warning fw-semibold">2g15p · từ 210.000 đ</td>
+                        <td class="text-warning fw-semibold">2g15p, từ 210.000 đ</td>
                         <td class="text-end">
                             <a href="@Url.Action("Index", "TauHoa", new { from = "DAD", to = "HUI" })" class="btn btn-gradient-success btn-sm">Trải nghiệm</a>
                         </td>
@@ -810,11 +801,11 @@
     <section class="container-xxl py-5 reveal">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
             <div class="section-heading mb-0">
-                <span class="sub"><i class="bi bi-journal-bookmark-fill"></i> Cẩm Nang Lữ Hành</span>
+                <span class="sub">Cẩm Nang Lữ Hành</span>
                 <h2 class="mb-0">Gợi Ý Lịch Trình &amp; Mẹo Săn Vé</h2>
             </div>
             <a href="@Url.Action("Index", "TinTuc")" class="btn btn-glass">
-                Đọc tất cả bài viết <i class="bi bi-arrow-right"></i>
+                Đọc tất cả bài viết
             </a>
         </div>
 
@@ -826,20 +817,20 @@
                         <div class="position-relative" style="height: 215px; overflow: hidden;">
                             <img src="@Url.Content("~/" + tin.HinhAnh)" alt="@tin.TieuDe" class="w-100 h-100 vth-news-thumb" style="object-fit: cover;" />
                             <span class="badge bg-dark bg-opacity-75 text-warning border border-warning border-opacity-25 position-absolute top-0 start-0 m-3">
-                                <i class="bi bi-bookmark-star-fill me-1"></i>Cẩm nang
+                                Cẩm nang
                             </span>
                         </div>
                         <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center small text-secondary mb-2">
-                                    <span><i class="bi bi-calendar3 text-warning me-1"></i>@tin.NgayDang.ToString("dd/MM/yyyy")</span>
-                                    <span><i class="bi bi-eye text-info me-1"></i>@tin.LuotXem lượt xem</span>
+                                    <span>@tin.NgayDang.ToString("dd/MM/yyyy")</span>
+                                    <span>@tin.LuotXem lượt xem</span>
                                 </div>
                                 <h5 class="text-white fw-bold mb-2">@tin.TieuDe</h5>
                                 <p class="small text-secondary mb-3">@tin.TomTat</p>
                             </div>
                             <a href="@Url.Action("Details", "TinTuc", new { id = tin.MaTinTuc })" class="text-warning fw-bold small text-decoration-none d-inline-flex align-items-center gap-1">
-                                Đọc chi tiết <i class="bi bi-arrow-right"></i>
+                                Đọc chi tiết
                             </a>
                         </div>
                     </article>
@@ -853,7 +844,7 @@
     <div class="row g-4 align-items-center">
         <div class="col-lg-5">
             <div class="section-heading mb-3">
-                <span class="sub"><i class="bi bi-patch-question-fill"></i> Giải Đáp Nhanh</span>
+                <span class="sub">Giải Đáp Nhanh</span>
                 <h2 class="mb-2">Câu Hỏi Thường Gặp Khi Đặt Vé</h2>
             </div>
             <p class="text-secondary small mb-4">
@@ -861,7 +852,7 @@
             </p>
             <div class="d-flex flex-wrap gap-2">
                 <a href="@Url.Action("Contact", "Home")" class="btn btn-gradient-brass btn-sm">
-                    <i class="bi bi-headset me-1"></i> Gửi yêu cầu hỗ trợ
+                    Gửi yêu cầu hỗ trợ
                 </a>
                 <a href="@Url.Action("About", "Home")" class="btn btn-glass btn-sm">
                     Tìm hiểu về chúng tôi

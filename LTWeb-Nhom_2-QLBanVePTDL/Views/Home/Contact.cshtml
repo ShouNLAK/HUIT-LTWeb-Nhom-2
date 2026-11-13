@@ -9,7 +9,6 @@
         <div class="position-relative z-2 w-100 d-flex flex-wrap justify-content-between align-items-end gap-3">
             <div>
                 <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);">
-                    <span class="vth-status-dot"></span>
                     <span class="small fw-semibold text-success">Trung tâm CSKH trực tuyến 24/7</span>
                 </div>
                 <h2 class="text-white fw-bold mb-1">Liên Hệ &amp; Giải Đáp Hành Trình</h2>
@@ -17,10 +16,10 @@
             </div>
             <div class="d-flex gap-2">
                 <a href="tel:19001080" class="btn btn-gradient-brass">
-                    <i class="bi bi-telephone-fill"></i> Hotline: 1900 1080
+                    Hotline: 1900 1080
                 </a>
                 <a href="@Url.Action("TraCuu", "HoaDon")" class="btn btn-glass">
-                    <i class="bi bi-qr-code-scan"></i> Tra cứu vé
+                    Tra cứu vé
                 </a>
             </div>
         </div>
@@ -29,14 +28,14 @@
     @if (TempData["ThongBaoLienHe"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBaoLienHe"]
+            @TempData["ThongBaoLienHe"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
     @if (TempData["LoiLienHe"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["LoiLienHe"]
+            @TempData["LoiLienHe"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -45,12 +44,12 @@
         <div class="col-lg-5">
             <div class="card-vth p-4 mb-4 reveal">
                 <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
-                    <i class="bi bi-headset text-warning me-2"></i>Kênh Hỗ Trợ Chính Thức
+                    Kênh Hỗ Trợ Chính Thức
                 </h5>
                 <div class="d-flex flex-column gap-3">
                     <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
                         <div class="small text-secondary mb-1">Tổng đài đặt vé 24/7</div>
-                        <div class="text-white fw-bold fs-5">1900 1080 · (028) 3816 1018</div>
+                        <div class="text-white fw-bold fs-5">1900 1080 - (028) 3816 1018</div>
                     </div>
                     <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
                         <div class="small text-secondary mb-1">Email tiếp nhận phản hồi</div>
@@ -65,7 +64,7 @@
 
             <div class="card-vth p-4 reveal">
                 <h5 class="text-white fw-bold mb-3">
-                    <i class="bi bi-question-circle text-info me-2"></i>Câu Hỏi Thường Gặp
+                    Câu Hỏi Thường Gặp
                 </h5>
                 <div class="d-flex flex-column gap-2">
                     <div class="vth-faq-item is-open">
@@ -125,16 +124,16 @@
                     <div class="form-label-vth mb-2">Chủ đề hỗ trợ nhanh</div>
                     <div class="segmented-pills">
                         <button type="button" class="segmented-pill-item active" onclick="chonChuDeLienHe(this, 'Hỗ trợ đặt vé & giữ chỗ')">
-                            <i class="bi bi-ticket-perforated"></i> Đặt vé
+                            Đặt vé
                         </button>
                         <button type="button" class="segmented-pill-item" onclick="chonChuDeLienHe(this, 'Yêu cầu đổi / hủy vé điện tử')">
-                            <i class="bi bi-arrow-repeat"></i> Đổi / Hủy vé
+                            Đổi / Hủy vé
                         </button>
                         <button type="button" class="segmented-pill-item" onclick="chonChuDeLienHe(this, 'Hỗ trợ thanh toán & hóa đơn')">
-                            <i class="bi bi-credit-card"></i> Thanh toán
+                            Thanh toán
                         </button>
                         <button type="button" class="segmented-pill-item" onclick="chonChuDeLienHe(this, 'Hợp tác vận chuyển & góp ý')">
-                            <i class="bi bi-building"></i> Hợp tác
+                            Hợp tác
                         </button>
                     </div>
                 </div>
@@ -165,7 +164,7 @@
                     </div>
                     <div class="mt-4">
                         <button type="submit" class="btn btn-gradient-brass px-5 py-3 fw-bold">
-                            <i class="bi bi-send-fill me-1"></i> Gửi Yêu Cầu Hỗ Trợ
+                            Gửi Yêu Cầu Hỗ Trợ
                         </button>
                     </div>
                 </form>

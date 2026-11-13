@@ -12,7 +12,7 @@
         <img src="@Url.Content("~/Content/img/Ha-Noi.jpg")" alt="Tra cứu vé điện tử" class="vth-hero-mini-bg" />
         <div class="vth-hero-mini-scrim"></div>
         <div class="position-relative z-2 w-100">
-            <span class="vth-eyebrow mb-2"><i class="bi bi-qr-code-scan"></i> Cổng Tra Cứu Hóa Đơn</span>
+            <span class="vth-eyebrow mb-2">Cổng Tra Cứu Hóa Đơn</span>
             <h2 class="text-white fw-bold mb-1">Tra Cứu Vé &amp; Hóa Đơn Điện Tử</h2>
             <p class="text-light opacity-75 small mb-0">Nhập mã đơn hàng (ví dụ VTH-9001) hoặc số điện thoại đặt vé để kiểm tra trạng thái và in phiếu vé.</p>
         </div>
@@ -25,16 +25,16 @@
                 <form action="@Url.Action("TraCuu", "HoaDon")" method="get" data-vth-partial-form="true" data-vth-sync-form="true">
                     <div class="row g-3 align-items-end">
                         <div class="col-md-5">
-                            <label class="form-label-vth"><i class="bi bi-qr-code text-info me-1"></i> Mã đơn hàng</label>
+                            <label class="form-label-vth">Mã đơn hàng</label>
                             <input type="text" name="maDon" class="form-control form-control-vth" maxlength="30" placeholder="Ví dụ: VTH-9001" value="@maDon" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth"><i class="bi bi-telephone-fill text-warning me-1"></i> Số điện thoại</label>
+                            <label class="form-label-vth">Số điện thoại</label>
                             <input type="tel" name="sdt" class="form-control form-control-vth" maxlength="15" placeholder="0901234567" value="@sdt" />
                         </div>
                         <div class="col-md-3">
                             <button type="submit" class="btn btn-gradient-brass w-100 py-2 fw-bold" style="min-height: 44px;">
-                                <i class="bi bi-search"></i> Tra Cứu Ngay
+                                Tra Cứu Ngay
                             </button>
                         </div>
                     </div>
@@ -50,15 +50,14 @@
             <div class="col-lg-10">
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h5 class="text-white fw-bold mb-0">
-                        <i class="bi bi-card-checklist text-info me-2"></i>Kết Quả Tra Cứu (@Model.Count đơn hàng)
+                        Kết Quả Tra Cứu (@Model.Count đơn hàng)
                     </h5>
                 </div>
 
                 @if (Model.Count == 0)
                 {
                     <div class="card-vth text-center py-5 reveal">
-                        <i class="bi bi-file-earmark-x text-secondary" style="font-size: 3rem;"></i>
-                        <h5 class="text-white fw-bold mt-3">Không tìm thấy đơn hàng nào</h5>
+                        <h5 class="text-white fw-bold mt-2">Không tìm thấy đơn hàng nào</h5>
                         <p class="text-secondary small mb-0">Vui lòng kiểm tra lại chính xác Mã đơn hàng hoặc Số điện thoại đặt vé.</p>
                     </div>
                 }
@@ -104,7 +103,7 @@
                                             </td>
                                             <td class="text-center pe-4">
                                                 <a href="@Url.Action("ChiTiet", "HoaDon", new { maDon = h.MaDonHang })" class="btn btn-glass btn-sm">
-                                                    <i class="bi bi-eye-fill"></i> Xem Hóa Đơn
+                                                    Xem Hóa Đơn
                                                 </a>
                                             </td>
                                         </tr>

@@ -1,4 +1,4 @@
-﻿@model List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon>
+@model List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon>
 @{
     ViewBag.Title = "Lịch Sử Đặt Vé - Viet Travel Hub";
 }
@@ -9,7 +9,7 @@
         <div class="vth-hero-mini-scrim"></div>
         <div class="position-relative z-2 w-100 d-flex flex-wrap justify-content-between align-items-end gap-3">
             <div>
-                <span class="vth-eyebrow mb-2"><i class="bi bi-clock-history"></i> Quản Lý Giao Dịch</span>
+                <span class="vth-eyebrow mb-2">Quản Lý Giao Dịch</span>
                 <h2 class="text-white fw-bold mb-1">Lịch Sử Đặt Vé &amp; Chuyến Đi</h2>
                 <p class="text-light opacity-75 small mb-0">Theo dõi trạng thái đơn hàng, tải phiếu hóa đơn điện tử hoặc hủy đơn trước giờ khởi hành.</p>
             </div>
@@ -25,7 +25,7 @@
     @if (TempData["ThongBao"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            @TempData["ThongBao"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -33,8 +33,7 @@
     @if (Model == null || !Model.Any())
     {
         <div class="card-vth p-5 text-center reveal">
-            <i class="bi bi-ticket-perforated text-secondary fs-1"></i>
-            <h4 class="text-white fw-bold mt-3 mb-2">Bạn chưa có đơn đặt vé nào</h4>
+            <h4 class="text-white fw-bold mt-2 mb-2">Bạn chưa có đơn đặt vé nào</h4>
             <p class="text-secondary small mb-4">Khám phá các tuyến máy bay, tàu hỏa và xe Limousine chất lượng cao ngay hôm nay.</p>
             <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-brass">Tìm chuyến đi ngay</a>
         </div>
@@ -54,8 +53,7 @@
                                 <span class="badge @badgeClass">@statusText</span>
                             </div>
                             <div class="small text-secondary mt-1">
-                                <i class="bi bi-calendar3 me-1"></i>Đặt lúc: @hd.NgayDat.ToString("dd/MM/yyyy HH:mm")
-                                · <i class="bi bi-wallet2 ms-2 me-1"></i>@(hd.tblPhuongThucThanhToan != null ? hd.tblPhuongThucThanhToan.TenPTTT : "Thanh toán trực tuyến")
+                                Đặt lúc: @hd.NgayDat.ToString("dd/MM/yyyy HH:mm") - @(hd.tblPhuongThucThanhToan != null ? hd.tblPhuongThucThanhToan.TenPTTT : "Thanh toán trực tuyến")
                             </div>
                         </div>
                         <div class="text-md-end">
@@ -69,8 +67,8 @@
                         {
                             <div class="p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
                                 <div>
-                                    <div class="text-white fw-semibold">@ct.LoaiDichVu <span class="text-info">(@ct.TuyenDuong)</span></div>
-                                    <div class="small text-secondary">@ct.ThongTinChoNgoi</div>
+                                    <div class="text-white fw-semibold">@ct.LoaiDichVu <span class="text-info">(@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachTuyen(ct.TuyenDuong))</span></div>
+                                    <div class="small text-secondary">@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachMoTaCho(ct.ThongTinChoNgoi)</div>
                                 </div>
                                 <div class="text-end">
                                     <span class="small text-secondary me-2">SL: @ct.SoLuong</span>
@@ -82,11 +80,11 @@
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
                         <div class="small text-secondary">
-                            Hành khách: <strong class="text-white">@hd.HoTenNguoiDat</strong> · SĐT: @hd.SoDienThoai
+                            Hành khách: <strong class="text-white">@hd.HoTenNguoiDat</strong> - SĐT: @hd.SoDienThoai
                         </div>
                         <div class="d-flex gap-2">
                             <a href="@Url.Action("ChiTiet", "HoaDon", new { maDon = hd.MaDonHang })" class="btn btn-glass btn-sm">
-                                <i class="bi bi-receipt"></i> Xem Hóa Đơn
+                                Xem Hóa Đơn
                             </a>
                             @if (hd.MaTinhTrang == 1 || hd.MaTinhTrang == 2)
                             {
@@ -94,7 +92,7 @@
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="maDon" value="@hd.MaDonHang" />
                                     <button type="submit" class="btn btn-outline-danger btn-sm">
-                                        <i class="bi bi-x-circle"></i> Hủy Đơn
+                                        Hủy Đơn
                                     </button>
                                 </form>
                             }

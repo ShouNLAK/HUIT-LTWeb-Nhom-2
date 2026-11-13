@@ -10,9 +10,21 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
     {
         private QLBanVePTDLEntities db = new QLBanVePTDLEntities();
 
-        public ActionResult Index(string from, string to, string date, string maTau, string gia, string sort)
+        public ActionResult Index(string from, string to, string date, string maTau, string gia, string sort, string q)
         {
             var query = db.tblChuyenDis.Where(c => c.MaLoaiPT == 2 && c.TrangThai);
+
+            string keyword = (q ?? "").Trim();
+            if (keyword.Length > 100) keyword = keyword.Substring(0, 100);
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                query = query.Where(c =>
+                    c.SoHieuChuyen.Contains(keyword) ||
+                    c.TenChuyenDi.Contains(keyword) ||
+                    c.PhuongTien.Contains(keyword) ||
+                    c.LoaiChuyen.Contains(keyword) ||
+                    (c.tblHangVanChuyen != null && c.tblHangVanChuyen.TenHang.Contains(keyword)));
+            }
 
             if (!string.IsNullOrEmpty(from))
             {
@@ -62,6 +74,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             ViewBag.MaTau = maTau;
             ViewBag.Gia = gia;
             ViewBag.Sort = sort;
+            ViewBag.Q = keyword;
 
             ViewBag.DiaDiems = db.tblDiaDiems
                 .Where(d => d.TenGaTau != null && d.TenGaTau != "")
@@ -89,6 +102,24 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             var lienQuan = db.tblChuyenDis
                 .Where(c => c.MaLoaiPT == 2 && c.MaDiemDi == chuyen.MaDiemDi && c.MaDiemDen == chuyen.MaDiemDen && c.MaChuyenDi != id.Value && c.TrangThai)
                 .Take(3).ToList();
+            if (lienQuan.Count < 3)
+            {
+                var daChon = lienQuan.Select(x => x.MaChuyenDi).Concat(new[] { id.Value }).ToList();
+                var cungDiemDi = db.tblChuyenDis
+                    .Where(c => c.MaLoaiPT == 2 && c.MaDiemDi == chuyen.MaDiemDi && !daChon.Contains(c.MaChuyenDi) && c.TrangThai)
+                    .OrderBy(c => c.GioKhoiHanh)
+                    .Take(3 - lienQuan.Count).ToList();
+                lienQuan.AddRange(cungDiemDi);
+            }
+            if (lienQuan.Count < 3)
+            {
+                var daChon = lienQuan.Select(x => x.MaChuyenDi).Concat(new[] { id.Value }).ToList();
+                var cungLoai = db.tblChuyenDis
+                    .Where(c => c.MaLoaiPT == 2 && !daChon.Contains(c.MaChuyenDi) && c.TrangThai)
+                    .OrderBy(c => c.GioKhoiHanh)
+                    .Take(3 - lienQuan.Count).ToList();
+                lienQuan.AddRange(cungLoai);
+            }
             SoDoCho.DongBoDanhSach(db, lienQuan.Concat(new[] { chuyen }));
             ViewBag.ChuyenLienQuan = lienQuan;
 

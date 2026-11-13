@@ -20,10 +20,13 @@
             <div class="kpi-box" style="border-left: 3px solid #f59e0b;">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <span class="small text-secondary text-uppercase fw-bold">Doanh Thu Thành Công</span>
-                    <span class="badge-type badge-bus"><i class="bi bi-cash-stack"></i> VNĐ</span>
+                    <span class="badge-type badge-bus">VNĐ</span>
                 </div>
                 <div class="fs-3 fw-bold text-brass">@tongDoanhThu.ToString("N0") đ</div>
-                <div class="small text-secondary mt-2">Tổng giá trị đơn đã thanh toán</div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span class="small text-secondary">Đơn đã thanh toán</span>
+                    <a href="@Url.Action("DoanhThu", "Admin")" class="small text-info text-decoration-none">Thống kê chi tiết</a>
+                </div>
             </div>
         </div>
 
@@ -31,10 +34,10 @@
             <div class="kpi-box" style="border-left: 3px solid #0ea5e9;">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <span class="small text-secondary text-uppercase fw-bold">Tổng Đơn &amp; Vé</span>
-                    <span class="badge-type badge-flight"><i class="bi bi-receipt"></i> Đơn</span>
+                    <span class="badge-type badge-flight">Đơn</span>
                 </div>
                 <div class="fs-3 fw-bold text-white">@tongDonHang đơn <span class="fs-6 text-info fw-semibold">/ @tongVe vé</span></div>
-                <div class="small text-secondary mt-2">Bay: @tongVeMayBay · Tàu: @tongVeTau · Xe: @tongVeXe</div>
+                <div class="small text-secondary mt-2">Bay: @tongVeMayBay | Tàu: @tongVeTau | Xe: @tongVeXe</div>
             </div>
         </div>
 
@@ -42,7 +45,7 @@
             <div class="kpi-box" style="border-left: 3px solid #10b981;">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <span class="small text-secondary text-uppercase fw-bold">Thành Viên</span>
-                    <span class="badge-type badge-train"><i class="bi bi-people-fill"></i> Hội viên</span>
+                    <span class="badge-type badge-train">Hội viên</span>
                 </div>
                 <div class="fs-3 fw-bold text-white">@tongNguoiDung</div>
                 <div class="small text-secondary mt-2">Tài khoản khách hàng đã đăng ký</div>
@@ -53,7 +56,7 @@
             <div class="kpi-box" style="border-left: 3px solid #fb7185;">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <span class="small text-secondary text-uppercase fw-bold">Thư Chờ Xử Lý</span>
-                    <span class="badge-type badge-bus"><i class="bi bi-envelope-exclamation"></i> Hộp thư</span>
+                    <span class="badge-type badge-bus">Hộp thư</span>
                 </div>
                 <div class="fs-3 fw-bold text-warning">@lienHeChuaXuLy</div>
                 <div class="small text-secondary mt-2">Yêu cầu khách hàng chưa xử lý</div>
@@ -65,7 +68,7 @@
         <div class="col-lg-12">
             <div class="card-vth p-4 reveal">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                    <h5 class="text-white fw-bold mb-0"><i class="bi bi-receipt-cutoff text-warning me-2"></i>Đơn Đặt Vé Mới Nhất</h5>
+                    <h5 class="text-white fw-bold mb-0">Đơn Đặt Vé Mới Nhất</h5>
                     <a href="@Url.Action("HoaDon_Index", "Admin")" class="btn btn-glass btn-sm">Quản lý tất cả đơn</a>
                 </div>
                 <div class="table-responsive">
@@ -107,7 +110,7 @@
 
     <div class="card-vth p-4 reveal">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-            <h5 class="text-white fw-bold mb-0"><i class="bi bi-envelope text-info me-2"></i>Thư Liên Hệ Khách Hàng Gần Đây</h5>
+            <h5 class="text-white fw-bold mb-0">Thư Liên Hệ Khách Hàng Gần Đây</h5>
             <a href="@Url.Action("LienHe_Index", "Admin")" class="btn btn-glass btn-sm">Mở hộp thư liên hệ</a>
         </div>
 

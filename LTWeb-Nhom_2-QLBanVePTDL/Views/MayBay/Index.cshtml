@@ -1,4 +1,4 @@
-﻿@model IEnumerable<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>
+@model IEnumerable<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>
 @{
     ViewBag.Title = "Đặt Vé Máy Bay Nội Địa - Viet Travel Hub";
     var diaDiems = ViewBag.DiaDiems as List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem>();
@@ -9,6 +9,7 @@
     string hangVal = ViewBag.Hang ?? "";
     string giaVal = ViewBag.Gia ?? "";
     string sortVal = ViewBag.Sort ?? "";
+    string qVal = ViewBag.Q ?? "";
     string minDate = DateTime.Now.ToString("yyyy-MM-dd");
 }
 
@@ -16,7 +17,7 @@
     <div class="subpage-banner reveal">
         <img src="@Url.Content("~/Content/img/Background-1.jpg")" alt="Vé máy bay nội địa" class="subpage-banner-bg" />
         <div class="subpage-banner-scrim">
-            <span class="badge-type badge-flight align-self-start mb-2"><i class="bi bi-airplane-fill"></i> Hàng Không Nội Địa</span>
+            <span class="badge-type badge-flight align-self-start mb-2">Hàng Không Nội Địa</span>
             <h1 class="text-white fw-bold mb-1 fs-2">Tìm Kiếm &amp; Đặt Vé Máy Bay</h1>
             <p class="text-light opacity-75 small mb-0" style="max-width: 600px;">
                 So sánh giờ bay Vietnam Airlines, Vietjet Air, Bamboo Airways và chọn trước chỗ ngồi Thương Gia hoặc Phổ Thông ngay trên sơ đồ tàu bay.
@@ -62,8 +63,16 @@
                 </div>
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-gradient-primary w-100 py-2">
-                        <i class="bi bi-search"></i> Tìm Vé Bay
+                        Tìm Vé Bay
                     </button>
+                </div>
+            </div>
+            <div class="row g-2 mt-2 pt-2 border-top border-secondary border-opacity-25 align-items-center">
+                <div class="col-md-9">
+                    <input type="search" name="q" value="@qVal" maxlength="100" class="form-control form-control-sm form-control-vth" placeholder="Tìm theo mã chuyến (VN214, VJ120), dòng máy bay (A321, B787), hãng bay..." />
+                </div>
+                <div class="col-md-3 text-md-end small text-secondary">
+                    Tìm theo tên, số hiệu, tàu bay
                 </div>
             </div>
         </form>
@@ -73,22 +82,21 @@
         <div class="col-lg-3">
             <div class="card-vth p-4" data-vth-swap="sidebar">
                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
-                    <h6 class="text-white fw-bold mb-0"><i class="bi bi-sliders text-info me-2"></i>Bộ Lọc Chuyến Bay</h6>
+                    <h6 class="text-white fw-bold mb-0">Bộ Lọc Chuyến Bay</h6>
                     <a href="@Url.Action("Index", "MayBay")" class="small text-warning text-decoration-none" data-vth-partial="true">Đặt lại</a>
                 </div>
 
                 <div class="mb-4">
                     <div class="form-label-vth">Hãng Hàng Không</div>
                     <div class="d-flex flex-column gap-2">
-                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, gia = giaVal, sort = sortVal })"
+                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, gia = giaVal, sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip justify-content-between @(string.IsNullOrEmpty(hangVal) ? "active" : "")">
                             <span>Tất cả các hãng</span>
-                            <i class="bi bi-check2"></i>
                         </a>
                         @foreach (var h in hangs)
                         {
-                            <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = h.MaHang, gia = giaVal, sort = sortVal })"
+                            <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = h.MaHang, gia = giaVal, sort = sortVal, q = qVal })"
                                data-vth-partial="true"
                                class="filter-chip justify-content-between @(hangVal == h.MaHang.ToString() ? "active" : "")">
                                 <span class="d-flex align-items-center gap-2">
@@ -105,16 +113,16 @@
                 <div>
                     <div class="form-label-vth">Khoảng Giá Vé</div>
                     <div class="d-flex flex-column gap-2">
-                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, sort = sortVal })"
+                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(string.IsNullOrEmpty(giaVal) ? "active" : "")">Mọi mức giá</a>
-                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = "1", sort = sortVal })"
+                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = "1", sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(giaVal == "1" ? "active" : "")">Dưới 1.500.000 đ</a>
-                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = "2", sort = sortVal })"
+                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = "2", sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(giaVal == "2" ? "active" : "")">1.500.000 - 2.500.000 đ</a>
-                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = "3", sort = sortVal })"
+                        <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = "3", sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(giaVal == "3" ? "active" : "")">Trên 2.500.000 đ</a>
                     </div>
@@ -129,13 +137,13 @@
                     Tìm thấy <strong class="text-white">@(Model != null ? Model.Count() : 0)</strong> chuyến bay phù hợp
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = giaVal, sort = "" })"
+                    <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = giaVal, sort = "", q = qVal })"
                        data-vth-partial="true"
                        class="filter-chip @(string.IsNullOrEmpty(sortVal) ? "active" : "")">Giờ bay sớm</a>
-                    <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = giaVal, sort = "price_asc" })"
+                    <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = giaVal, sort = "price_asc", q = qVal })"
                        data-vth-partial="true"
                        class="filter-chip @(sortVal == "price_asc" ? "active" : "")">Giá tăng dần</a>
-                    <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = giaVal, sort = "price_desc" })"
+                    <a href="@Url.Action("Index", "MayBay", new { from = fromVal, to = toVal, date = dateVal, hang = hangVal, gia = giaVal, sort = "price_desc", q = qVal })"
                        data-vth-partial="true"
                        class="filter-chip @(sortVal == "price_desc" ? "active" : "")">Giá giảm dần</a>
                 </div>
@@ -144,7 +152,6 @@
             @if (Model == null || !Model.Any())
             {
                 <div class="card-vth p-5 text-center">
-                    <i class="bi bi-airplane-engines fs-1 text-info mb-3 d-block"></i>
                     <h4 class="text-white fw-bold mb-2">Không tìm thấy chuyến bay phù hợp</h4>
                     <p class="text-secondary small mb-4">Vui lòng thay đổi điểm khởi hành, điểm đến hoặc xóa bộ lọc giá để xem toàn bộ lịch bay.</p>
                     <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-primary" data-vth-partial="true">Xem tất cả chuyến bay</a>
@@ -189,7 +196,7 @@
                                         </div>
                                     </div>
                                     <div class="small text-secondary mt-2">
-                                        <i class="bi bi-airplane me-1 text-info"></i>@item.PhuongTien · Còn <strong class="text-success">@item.SoChoTrong/@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.TongSoChoTheoSoDo(item)</strong> chỗ trống
+                                        @item.PhuongTien - Còn <strong class="text-success">@item.SoChoTrong/@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.TongSoChoTheoSoDo(item)</strong> chỗ trống
                                     </div>
                                 </div>
 
@@ -205,10 +212,10 @@
                                                 data-id="@item.MaChuyenDi"
                                                 data-sohieu="@item.SoHieuChuyen"
                                                 data-ten="@item.tblHangVanChuyen.TenHang"
-                                                data-tuyen="@item.MaDiemDi → @item.MaDiemDen"
+                                                data-tuyen="@item.MaDiemDi - @item.MaDiemDen"
                                                 data-gia="@item.GiaCoBan"
                                                 data-ngay="@dateVal">
-                                            <i class="bi bi-grid-3x3-gap-fill"></i> Chọn Ghế
+                                            Chọn Ghế
                                         </button>
                                     </div>
                                 </div>

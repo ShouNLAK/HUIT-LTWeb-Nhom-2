@@ -1,4 +1,4 @@
-﻿@model List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>
+@model List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>
 @{
     ViewBag.Title = "Đặt Vé Tàu Hỏa Đường Sắt Việt Nam - Viet Travel Hub";
     var diaDiems = ViewBag.DiaDiems as List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem>();
@@ -8,6 +8,7 @@
     string maTauVal = ViewBag.MaTau ?? "";
     string giaVal = ViewBag.Gia ?? "";
     string sortVal = ViewBag.Sort ?? "";
+    string qVal = ViewBag.Q ?? "";
     string minDate = DateTime.Now.ToString("yyyy-MM-dd");
 }
 
@@ -16,7 +17,7 @@
         <img src="@Url.Content("~/Content/img/Train-HaiVan.jpg")" alt="Tàu hỏa Đường sắt Thống Nhất qua Đèo Hải Vân" class="subpage-banner-bg" />
         <div class="subpage-banner-scrim">
             <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="badge-type badge-train"><i class="bi bi-train-front-fill"></i> Đường Sắt Việt Nam</span>
+                <span class="badge-type badge-train">Đường Sắt Việt Nam</span>
                 <span class="carrier-logo-pill" style="width: 78px; height: 32px; padding: 3px 8px;">
                     <img src="@Url.Content("~/Content/img/vnr.png")" alt="VNR" />
                 </span>
@@ -66,8 +67,16 @@
                 </div>
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-gradient-success w-100 py-2">
-                        <i class="bi bi-search"></i> Tìm Vé Tàu
+                        Tìm Vé Tàu
                     </button>
+                </div>
+            </div>
+            <div class="row g-2 mt-2 pt-2 border-top border-secondary border-opacity-25 align-items-center">
+                <div class="col-md-9">
+                    <input type="search" name="q" value="@qVal" maxlength="100" class="form-control form-control-sm form-control-vth" placeholder="Tìm theo mác tàu (SE1, SE4, SP3), tên tuyến, loại toa giường..." />
+                </div>
+                <div class="col-md-3 text-md-end small text-secondary">
+                    Tìm theo tên, mác tàu, loại toa
                 </div>
             </div>
         </form>
@@ -77,19 +86,19 @@
         <div class="col-lg-3">
             <div class="card-vth p-4" data-vth-swap="sidebar">
                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
-                    <h6 class="text-white fw-bold mb-0"><i class="bi bi-funnel text-success me-2"></i>Bộ Lọc Đoàn Tàu</h6>
+                    <h6 class="text-white fw-bold mb-0">Bộ Lọc Đoàn Tàu</h6>
                     <a href="@Url.Action("Index", "TauHoa")" class="small text-warning text-decoration-none" data-vth-partial="true">Đặt lại</a>
                 </div>
 
                 <div class="mb-4">
                     <div class="form-label-vth">Mác Tàu Thống Nhất</div>
                     <div class="d-flex flex-wrap gap-2">
-                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, gia = giaVal, sort = sortVal })"
+                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, gia = giaVal, sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(string.IsNullOrEmpty(maTauVal) ? "active" : "")">Tất cả</a>
                         @foreach (var m in new[] { "SE1", "SE2", "SE3", "SE4", "SE5", "SE6", "SE7", "SE8" })
                         {
-                            <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = m, gia = giaVal, sort = sortVal })"
+                            <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = m, gia = giaVal, sort = sortVal, q = qVal })"
                                data-vth-partial="true"
                                class="filter-chip @(maTauVal == m ? "active" : "")">@m</a>
                         }
@@ -99,16 +108,16 @@
                 <div>
                     <div class="form-label-vth">Khoảng Giá Tham Khảo</div>
                     <div class="d-flex flex-column gap-2">
-                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, sort = sortVal })"
+                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(string.IsNullOrEmpty(giaVal) ? "active" : "")">Mọi mức giá</a>
-                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = "1", sort = sortVal })"
+                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = "1", sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(giaVal == "1" ? "active" : "")">Dưới 600.000 đ</a>
-                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = "2", sort = sortVal })"
+                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = "2", sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(giaVal == "2" ? "active" : "")">600.000 - 800.000 đ</a>
-                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = "3", sort = sortVal })"
+                        <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = "3", sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(giaVal == "3" ? "active" : "")">Trên 800.000 đ</a>
                     </div>
@@ -123,13 +132,13 @@
                     Tìm thấy <strong class="text-white">@(Model != null ? Model.Count : 0)</strong> đoàn tàu khởi hành
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = giaVal, sort = "" })"
+                    <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = giaVal, sort = "", q = qVal })"
                        data-vth-partial="true"
                        class="filter-chip @(string.IsNullOrEmpty(sortVal) ? "active" : "")">Giờ xuất phát</a>
-                    <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = giaVal, sort = "price_asc" })"
+                    <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = giaVal, sort = "price_asc", q = qVal })"
                        data-vth-partial="true"
                        class="filter-chip @(sortVal == "price_asc" ? "active" : "")">Giá tăng dần</a>
-                    <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = giaVal, sort = "price_desc" })"
+                    <a href="@Url.Action("Index", "TauHoa", new { from = fromVal, to = toVal, date = dateVal, maTau = maTauVal, gia = giaVal, sort = "price_desc", q = qVal })"
                        data-vth-partial="true"
                        class="filter-chip @(sortVal == "price_desc" ? "active" : "")">Giá giảm dần</a>
                 </div>
@@ -138,7 +147,6 @@
             @if (Model == null || !Model.Any())
             {
                 <div class="card-vth p-5 text-center">
-                    <i class="bi bi-train-front fs-1 text-success mb-3 d-block"></i>
                     <h4 class="text-white fw-bold mb-2">Không tìm thấy chuyến tàu nào</h4>
                     <p class="text-secondary small mb-4">Vui lòng chọn tuyến ga khác hoặc xóa bộ lọc mác tàu để xem toàn bộ lịch chạy.</p>
                     <a href="@Url.Action("Index", "TauHoa")" class="btn btn-gradient-success" data-vth-partial="true">Xem tất cả đoàn tàu</a>
@@ -183,7 +191,7 @@
                                         </div>
                                     </div>
                                     <div class="small text-secondary mt-2">
-                                        <i class="bi bi-check-circle text-success me-1"></i>@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.MoTaCauHinhTau(item) · Còn <strong class="text-white">@item.SoChoTrong/@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.TongSoChoTheoSoDo(item)</strong> chỗ
+                                        @LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.MoTaCauHinhTau(item) - Còn <strong class="text-white">@item.SoChoTrong/@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.TongSoChoTheoSoDo(item)</strong> chỗ
                                     </div>
                                 </div>
 
@@ -199,10 +207,10 @@
                                                 data-id="@item.MaChuyenDi"
                                                 data-sohieu="@item.SoHieuChuyen"
                                                 data-ten="@item.TenChuyenDi"
-                                                data-tuyen="@item.MaDiemDi → @item.MaDiemDen"
+                                                data-tuyen="@item.MaDiemDi - @item.MaDiemDen"
                                                 data-gia="@item.GiaCoBan"
                                                 data-ngay="@dateVal">
-                                            <i class="bi bi-grid-3x3-gap-fill"></i> Chọn Toa
+                                            Chọn Toa
                                         </button>
                                     </div>
                                 </div>

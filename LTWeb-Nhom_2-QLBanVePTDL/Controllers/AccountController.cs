@@ -356,7 +356,6 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                     if (hd != null && (hd.MaTinhTrang == 1 || hd.MaTinhTrang == 2))
                     {
                         hd.MaTinhTrang = 3;
-                        var touchedIds = new System.Collections.Generic.HashSet<int>();
                         foreach (var ct in hd.tblChiTietHoaDons)
                         {
                             if (!ct.MaChuyenDi.HasValue) continue;
@@ -366,16 +365,14 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                             if (ghe != null && ghe.DaDat)
                             {
                                 ghe.DaDat = false;
-                                touchedIds.Add(maChuyen);
+                                var chuyen = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == maChuyen);
+                                if (chuyen != null)
+                                {
+                                    chuyen.SoChoTrong += ct.SoLuong;
+                                }
                             }
                         }
                         db.SaveChanges();
-                        if (touchedIds.Count > 0)
-                        {
-                            var touchedChuyens = db.tblChuyenDis.Where(c => touchedIds.Contains(c.MaChuyenDi)).ToList();
-                            SoDoCho.DongBoDanhSach(db, touchedChuyens);
-                            db.SaveChanges();
-                        }
                         trans.Commit();
                         TempData["ThongBao"] = $"Đã hủy đơn hàng {ma} thành công.";
                     }

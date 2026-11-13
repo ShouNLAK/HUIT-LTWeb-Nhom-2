@@ -1,4 +1,4 @@
-﻿@model LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon
+@model LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon
 @using LTWeb_Nhom_2_QLBanVePTDL.Models
 @{
     ViewBag.Title = "Hóa Đơn Điện Tử - Viet Travel Hub";
@@ -9,7 +9,7 @@
     @if (Model == null || ViewBag.Loi != null)
     {
         <div class="card-vth p-5 text-center reveal mx-auto" style="max-width: 620px;">
-            <i class="bi bi-file-earmark-excel text-danger fs-1"></i>
+            <div class="text-danger fw-bold small mb-2">Không tìm thấy hóa đơn</div>
             <h4 class="text-white fw-bold mt-3 mb-2">Không Tìm Thấy Hóa Đơn</h4>
             <p class="text-secondary small mb-4">@(ViewBag.Loi ?? "Mã đơn hàng không tồn tại trong hệ thống.")</p>
             <a href="@Url.Action("TraCuu", "HoaDon")" class="btn btn-gradient-brass">Quay lại tra cứu</a>
@@ -23,14 +23,14 @@
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 d-print-none">
             <a href="@Url.Action("TraCuu", "HoaDon", new { maDon = Model.MaDonHang })" class="btn btn-glass">
-                <i class="bi bi-arrow-left"></i> Quay lại tra cứu
+                Quay lại tra cứu
             </a>
             <div class="d-flex gap-2">
                 <button type="button" onclick="window.print()" class="btn btn-gradient-brass">
-                    <i class="bi bi-printer-fill"></i> In Phiếu Vé / Hóa Đơn
+                    In Phiếu Vé / Hóa Đơn
                 </button>
                 <a href="@Url.Action("Index", "Home")" class="btn btn-gradient-primary">
-                    <i class="bi bi-house"></i> Về Trang Chủ
+                    Về Trang Chủ
                 </a>
             </div>
         </div>
@@ -42,7 +42,7 @@
                     <div>
                         <div class="text-warning small fw-bold text-uppercase">Vé Điện Tử &amp; Hóa Đơn GTGT</div>
                         <h3 class="text-white fw-bold mb-0">VIET TRAVEL HUB</h3>
-                        <div class="text-secondary small">support@vietravelhub.vn · Hotline 1900 1080</div>
+                        <div class="text-secondary small">support@vietravelhub.vn - Hotline 1900 1080</div>
                     </div>
                 </div>
                 <div class="text-md-end">
@@ -55,7 +55,7 @@
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
                     <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
-                        <div class="text-warning small fw-bold mb-2"><i class="bi bi-person-vcard me-1"></i>Thông Tin Hành Khách</div>
+                        <div class="text-warning small fw-bold mb-2">Thông Tin Hành Khách</div>
                         <div class="small text-light mb-1">Họ tên: <strong>@Model.HoTenNguoiDat</strong></div>
                         <div class="small text-secondary mb-1">Điện thoại: <span class="text-white">@(xemDayDu ? Model.SoDienThoai : VnValidation.MaskPhone(Model.SoDienThoai))</span></div>
                         <div class="small text-secondary mb-1">Email: <span class="text-white">@(xemDayDu ? Model.Email : VnValidation.MaskEmail(Model.Email))</span></div>
@@ -64,7 +64,7 @@
                 </div>
                 <div class="col-md-6">
                     <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
-                        <div class="text-info small fw-bold mb-2"><i class="bi bi-credit-card-2-front me-1"></i>Thông Tin Thanh Toán</div>
+                        <div class="text-info small fw-bold mb-2">Thông Tin Thanh Toán</div>
                         <div class="small text-secondary mb-1">Thời gian lập: <span class="text-white">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span></div>
                         <div class="small text-secondary mb-1">Phương thức: <span class="text-white">@ptttTen</span></div>
                         @if (!string.IsNullOrEmpty(Model.GhiChu))
@@ -101,8 +101,8 @@
                                         <span>@ct.LoaiDichVu</span>
                                     </div>
                                 </td>
-                                <td class="text-info fw-semibold">@ct.TuyenDuong</td>
-                                <td class="text-secondary small">@ct.ThongTinChoNgoi</td>
+                                <td class="text-info fw-semibold">@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachTuyen(ct.TuyenDuong)</td>
+                                <td class="text-secondary small">@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachMoTaCho(ct.ThongTinChoNgoi)</td>
                                 <td class="text-center text-white text-nowrap">@ct.SoLuong</td>
                                 <td class="text-end text-warning fw-bold text-nowrap">@ct.ThanhTien.ToString("N0") đ</td>
                             </tr>

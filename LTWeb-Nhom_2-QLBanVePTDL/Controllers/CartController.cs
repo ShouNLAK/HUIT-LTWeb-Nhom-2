@@ -100,9 +100,9 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             }
 
             string loaiPT = chuyen.MaLoaiPT == 1 ? "flight" : (chuyen.MaLoaiPT == 2 ? "train" : "bus");
-            string chiTiet = $"Chỗ: {maCho} · Hạng: {thongTin.Hang} · Chuyến: {chuyen.SoHieuChuyen} · Ngày đi: {ngay}";
+            string chiTiet = $"Chỗ: {maCho} | Hạng: {thongTin.Hang} | Chuyến: {chuyen.SoHieuChuyen} | Ngày đi: {ngay}";
             if (chiTiet.Length > 255) chiTiet = chiTiet.Substring(0, 255);
-            string tuyenDuong = $"{chuyen.MaDiemDi} → {chuyen.MaDiemDen}";
+            string tuyenDuong = $"{chuyen.MaDiemDi} - {chuyen.MaDiemDen}";
             if (tuyenDuong.Length > 100) tuyenDuong = tuyenDuong.Substring(0, 100);
             string hangTen = chuyen.tblHangVanChuyen != null ? chuyen.tblHangVanChuyen.TenHang : "Đối tác";
             string tenDV = $"{hangTen} - {chuyen.SoHieuChuyen}";
@@ -127,6 +127,17 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             {
                 TempData["LoiVoucher"] = $"Đơn hàng hiện dưới mức tối thiểu {cart.DonHangToiThieu:N0} đ nên ưu đãi mã {cart.MaKhuyenMai} tạm chưa được áp dụng.";
             }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult XoaHet()
+        {
+            Cart cart = LayGioHang();
+            cart.XoaHet();
+            DongBoGioHang(cart);
+            TempData["ThanhCongVoucher"] = "Đã xóa toàn bộ vé khỏi giỏ.";
             return RedirectToAction("Index");
         }
 

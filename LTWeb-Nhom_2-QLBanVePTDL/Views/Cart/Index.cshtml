@@ -9,25 +9,25 @@
 <div class="container-xxl py-4">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <span class="badge-type badge-bus mb-2"><i class="bi bi-ticket-perforated-fill"></i> Thanh Toán &amp; Xuất Vé Điện Tử</span>
+            <span class="badge-type badge-bus mb-2">Thanh Toán &amp; Xuất Vé Điện Tử</span>
             <h2 class="text-white fw-bold mb-0">Giỏ Vé Của Bạn (@Model.Items.Sum(x => x.SoLuong) vé)</h2>
         </div>
         <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass">
-            <i class="bi bi-plus-circle"></i> Đặt thêm vé mới
+            Đặt thêm vé mới
         </a>
     </div>
 
     @if (TempData["LoiVoucher"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["LoiVoucher"]
+            @TempData["LoiVoucher"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
     @if (TempData["ThanhCongVoucher"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThanhCongVoucher"]
+            @TempData["ThanhCongVoucher"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -39,9 +39,9 @@
             <h4 class="text-white fw-bold mb-2">Giỏ vé hiện đang trống</h4>
             <p class="text-secondary small mb-4">Hãy chọn chuyến bay, tàu hỏa hoặc xe khách Limousine phù hợp và nhấn Chọn Ghế để giữ chỗ ngay.</p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
-                <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-primary"><i class="bi bi-airplane"></i> Vé Máy Bay</a>
-                <a href="@Url.Action("Index", "TauHoa")" class="btn btn-gradient-success"><i class="bi bi-train-front"></i> Vé Tàu Hỏa</a>
-                <a href="@Url.Action("Index", "XeKhach")" class="btn btn-gradient-brass"><i class="bi bi-bus-front"></i> Vé Xe Khách</a>
+                <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-primary">Vé Máy Bay</a>
+                <a href="@Url.Action("Index", "TauHoa")" class="btn btn-gradient-success">Vé Tàu Hỏa</a>
+                <a href="@Url.Action("Index", "XeKhach")" class="btn btn-gradient-brass">Vé Xe Khách</a>
             </div>
         </div>
     }
@@ -50,9 +50,17 @@
         <div class="row g-4">
             <div class="col-lg-8">
                 <div class="card-vth p-4 mb-4">
-                    <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
-                        <i class="bi bi-list-check text-warning me-2"></i>Danh Sách Vé Đã Chọn
-                    </h5>
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                        <h5 class="text-white fw-bold mb-0">
+                            Danh Sách Vé Đã Chọn
+                        </h5>
+                        <form action="@Url.Action("XoaHet", "Cart")" method="post" onsubmit="return confirm('Xóa toàn bộ vé khỏi giỏ?');" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                Xóa toàn bộ giỏ
+                            </button>
+                        </form>
+                    </div>
 
                     <div class="d-flex flex-column gap-3">
                         @foreach (var item in Model.Items)
@@ -69,32 +77,46 @@
                                         <div>
                                             <span class="badge-type @(laXe ? "badge-bus" : (laTau ? "badge-train" : "badge-flight")) mb-1">@item.LoaiPT</span>
                                             <div class="text-white fw-bold">@item.LoaiDichVu</div>
-                                            <div class="small text-info fw-semibold">@item.TuyenDuong</div>
-                                            <div class="small text-secondary mt-1">@item.ThongTinChoNgoi</div>
+                                            <div class="small text-info fw-semibold">@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachTuyen(item.TuyenDuong)</div>
+                                            <div class="small text-secondary mt-1">@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachMoTaCho(item.ThongTinChoNgoi)</div>
                                         </div>
                                     </div>
 
                                     <div class="col-md-5 d-flex align-items-center justify-content-md-end justify-content-between gap-3">
-                                        <div class="d-flex align-items-center gap-2">
+                                        <div class="d-flex flex-wrap align-items-center gap-2">
                                             @if (item.SoLuong > 1)
                                             {
                                                 <form action="@Url.Action("Giam", "Cart")" method="post" class="d-inline">
                                                     @Html.AntiForgeryToken()
                                                     <input type="hidden" name="id" value="@item.Id" />
-                                                    <button type="submit" class="btn btn-glass btn-sm">-</button>
+                                                    <button type="submit" class="btn btn-glass btn-sm" title="Giảm 1 ghế cuối">-</button>
                                                 </form>
                                             }
                                             <span class="badge-type badge-train">
-                                                <i class="bi bi-check2-circle"></i> @item.SoLuong ghế · Cố định
+                                                @item.SoLuong ghế - Cố định
                                             </span>
+                                            @if (item.MaChuyenDi.HasValue && item.MaChuyenDi.Value > 0)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-glass btn-sm text-info"
+                                                        data-seatmap="true"
+                                                        data-loai="@(laXe ? "bus" : (laTau ? "train" : "flight"))"
+                                                        data-id="@item.MaChuyenDi.Value"
+                                                        data-ten="@item.LoaiDichVu"
+                                                        data-tuyen="@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachTuyen(item.TuyenDuong)"
+                                                        data-ngay="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                                        data-gia="@Convert.ToInt64(item.DonGia)">
+                                                    Chọn thêm ghế
+                                                </button>
+                                            }
                                         </div>
                                         <div class="text-end">
-                                            <div class="fw-bold text-brass fs-6">@item.ThanhTien.ToString("N0") đ</div>
+                                            <div class="fw-bold text-brass fs-6 text-nowrap">@item.ThanhTien.ToString("N0") đ</div>
                                             <form action="@Url.Action("XoaVe", "Cart")" method="post" class="d-inline">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@item.Id" />
                                                 <button type="submit" class="btn btn-link p-0 small text-danger text-decoration-none">
-                                                    <i class="bi bi-trash3"></i> Gỡ vé
+                                                    Gỡ vé
                                                 </button>
                                             </form>
                                         </div>
@@ -107,7 +129,7 @@
 
                 <div class="card-vth p-4 mb-4">
                     <h5 class="text-white fw-bold mb-3">
-                        <i class="bi bi-ticket-detailed text-warning me-2"></i>Mã Khuyến Mãi &amp; Ưu Đãi
+                        Mã Khuyến Mãi &amp; Ưu Đãi
                     </h5>
                     <form action="@Url.Action("ApDungVoucher", "Cart")" method="post" id="formVoucher" class="row g-2 mb-3">
                         @Html.AntiForgeryToken()
@@ -116,7 +138,7 @@
                         </div>
                         <div class="col-sm-4">
                             <button type="submit" class="btn btn-gradient-brass w-100 h-100">
-                                <i class="bi bi-check2-circle"></i> Áp Dụng Mã
+                                Áp Dụng Mã
                             </button>
                         </div>
                     </form>
@@ -134,7 +156,7 @@
                                         onclick="chonVoucherNhanh('@km.CodeKM')"
                                         title="Nhấn để áp dụng mã @km.CodeKM">
                                     <span class="text-warning fw-bold">@km.CodeKM</span>
-                                    <span class="text-secondary">· @km.TenKM (@giamTxt)</span>
+                                    <span class="text-secondary">- @km.TenKM (@giamTxt)</span>
                                 </button>
                             }
                         </div>
@@ -143,7 +165,7 @@
 
                 <div class="card-vth p-4">
                     <h5 class="text-white fw-bold mb-3">
-                        <i class="bi bi-person-vcard text-info me-2"></i>Thông Tin Hành Khách Nhận Vé
+                        Thông Tin Hành Khách Nhận Vé
                     </h5>
                     <form action="@Url.Action("ThanhToan", "Cart")" method="post" id="formCheckout">
                         @Html.AntiForgeryToken()
@@ -217,7 +239,7 @@
                         </div>
 
                         <button type="submit" class="btn btn-gradient-success w-100 py-3 fw-bold fs-6">
-                            <i class="bi bi-shield-check me-1"></i> <span id="btnThanhToanText">Xác Nhận Thanh Toán · @Model.TongThanhToan.ToString("N0") đ</span>
+                            <span id="btnThanhToanText">Xác Nhận Thanh Toán - @Model.TongThanhToan.ToString("N0") đ</span>
                         </button>
                     </form>
                 </div>
@@ -249,7 +271,7 @@
                     </div>
 
                     <div class="p-3 rounded-3 small text-secondary" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);">
-                        <i class="bi bi-qr-code-scan text-success me-1"></i> Vé điện tử và hóa đơn sẽ được phát hành ngay lập tức sau khi xác nhận thanh toán.
+                        Vé điện tử và hóa đơn sẽ được phát hành ngay lập tức sau khi xác nhận thanh toán.
                     </div>
                 </div>
             </div>
@@ -315,7 +337,7 @@
                     if (elV) elV.textContent = '-' + dinhDangVnd(res.giamVoucher);
                     if (elP) elP.textContent = '-' + dinhDangVnd(res.giamPTTT);
                     if (elTong) elTong.textContent = dinhDangVnd(res.tongThanhToan);
-                    if (elBtn) elBtn.textContent = 'Xác Nhận Thanh Toán · ' + dinhDangVnd(res.tongThanhToan);
+                    if (elBtn) elBtn.textContent = 'Xác Nhận Thanh Toán - ' + dinhDangVnd(res.tongThanhToan);
                     if (elQrAmt) elQrAmt.textContent = dinhDangVnd(res.tongThanhToan);
                 });
         }

@@ -490,6 +490,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (added > 0) {
                 modal.hide();
                 showToast("Đã thêm " + added + " chỗ (" + ids.join(", ") + ") vào giỏ vé!");
+                if (window.location.pathname.toLowerCase().indexOf("/cart") >= 0) {
+                    setTimeout(function () { window.location.reload(); }, 450);
+                }
             } else {
                 ui.addBtn.disabled = false;
                 showToast(lastError || "Không thể thêm chỗ đã chọn.", true);

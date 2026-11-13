@@ -20,9 +20,10 @@
                                 <p class="small text-light opacity-75 mb-3">
                                     Đăng nhập để quản lý lịch sử đặt vé, áp dụng ưu đãi thành viên và đồng bộ hóa đơn điện tử tức thì.
                                 </p>
-                                <div class="d-flex flex-wrap gap-2 small text-warning">
-                                    <span><i class="bi bi-check-circle-fill me-1"></i>Giữ chỗ nhanh</span>
-                                    <span><i class="bi bi-check-circle-fill me-1"></i>Lưu thông tin hành khách</span>
+                                <div class="d-flex flex-wrap gap-3 small text-warning">
+                                    <span>Giữ chỗ nhanh</span>
+                                    <span>-</span>
+                                    <span>Lưu thông tin hành khách</span>
                                 </div>
                             </div>
                         </div>
@@ -40,7 +41,7 @@
                         @if (ViewBag.Loi != null)
                         {
                             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Loi
+                                @ViewBag.Loi
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                         }
@@ -48,7 +49,7 @@
                         @if (TempData["ThongBao"] != null || TempData["ThanhCong"] != null)
                         {
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                <i class="bi bi-check-circle-fill me-2"></i>@(TempData["ThongBao"] ?? TempData["ThanhCong"])
+                                @(TempData["ThongBao"] ?? TempData["ThanhCong"])
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                         }
@@ -59,16 +60,12 @@
 
                             <div class="mb-3">
                                 <label class="form-label-vth">Tên đăng nhập hoặc Email <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-person-fill"></i></span>
-                                    <input type="text" name="username" id="loginUsername" class="form-control form-control-vth" placeholder="nguyenvanan hoặc email..." maxlength="100" required autofocus />
-                                </div>
+                                <input type="text" name="username" id="loginUsername" class="form-control form-control-vth" placeholder="nguyenvanan hoặc email..." maxlength="100" required autofocus />
                             </div>
 
                             <div class="mb-4">
                                 <label class="form-label-vth">Mật khẩu <span class="text-danger">*</span></label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-lock-fill"></i></span>
                                     <input type="password" name="password" id="loginPassword" class="form-control form-control-vth" placeholder="Nhập mật khẩu..." maxlength="100" required />
                                     <button class="btn btn-outline-secondary" type="button" onclick="togglePassLogin()" aria-label="Hiện mật khẩu">
                                         <i class="bi bi-eye" id="eyeIcon"></i>
@@ -77,23 +74,23 @@
                             </div>
 
                             <button type="submit" class="btn btn-gradient-brass w-100 py-3 fw-bold fs-6 mb-4">
-                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng Nhập Ngay
+                                Đăng Nhập Ngay
                             </button>
                         </form>
 
                         <div class="p-3 rounded-3 mb-4" style="background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(245, 158, 11, 0.32);">
                             <div class="small text-warning fw-bold mb-2">
-                                <i class="bi bi-key-fill me-1"></i>Tài khoản kiểm thử có sẵn trong CSDL (nhấn để điền nhanh):
+                                Tài khoản kiểm thử có sẵn trong CSDL (nhấn để điền nhanh):
                             </div>
                             <div class="d-flex flex-wrap gap-2">
                                 <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('nguyenvanan', 'user123')">
-                                    <i class="bi bi-person text-info"></i> Khách hàng: nguyenvanan / user123
+                                    Khách hàng: nguyenvanan / user123
                                 </button>
                                 <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('tranminhtuan', 'staff123')">
-                                    <i class="bi bi-person-badge text-success"></i> Nhân viên: tranminhtuan / staff123
+                                    Nhân viên: tranminhtuan / staff123
                                 </button>
                                 <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('admin', 'admin123')">
-                                    <i class="bi bi-shield-lock text-warning"></i> Quản trị: admin / admin123
+                                    Quản trị: admin / admin123
                                 </button>
                             </div>
                         </div>

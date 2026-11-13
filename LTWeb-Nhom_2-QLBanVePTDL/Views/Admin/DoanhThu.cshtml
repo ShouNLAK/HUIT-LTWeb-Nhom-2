@@ -1,0 +1,245 @@
+@model LTWeb_Nhom_2_QLBanVePTDL.Models.DoanhThuViewModel
+@{
+    ViewBag.Title = "Thống Kê Doanh Thu - Viet Travel Hub";
+}
+
+<section class="py-4 py-lg-5 admin-shell">
+    <div class="container-xxl">
+        @Html.Partial("_AdminNav")
+
+        @if (TempData["Loi"] != null)
+        {
+            <div class="alert alert-warning border-0 rounded-3 shadow-sm mb-4">
+                @TempData["Loi"]
+            </div>
+        }
+
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <h2 class="text-white fw-bold mb-1">Thống Kê Doanh Thu &amp; Hiệu Suất Bán Vé</h2>
+                <p class="text-secondary small mb-0">Tổng hợp doanh thu thực thu từ hóa đơn đã thanh toán theo tháng, phương tiện và cổng thanh toán.</p>
+            </div>
+            <form action="@Url.Action("DoanhThu", "Admin")" method="get" class="d-flex flex-wrap align-items-end gap-2">
+                <div>
+                    <label class="form-label small text-secondary mb-1">Năm</label>
+                    <select name="nam" class="form-select form-select-sm form-control-vth">
+                        <option value="">Tất cả năm</option>
+                        @foreach (var y in Model.DanhSachNam)
+                        {
+                            <option value="@y" @(Model.Nam == y ? "selected" : "")>Năm @y</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label small text-secondary mb-1">Từ ngày</label>
+                    <input type="date" name="tuNgay" class="form-control form-control-sm form-control-vth" value="@(Model.TuNgay.HasValue ? Model.TuNgay.Value.ToString("yyyy-MM-dd") : "")" />
+                </div>
+                <div>
+                    <label class="form-label small text-secondary mb-1">Đến ngày</label>
+                    <input type="date" name="denNgay" class="form-control form-control-sm form-control-vth" value="@(Model.DenNgay.HasValue ? Model.DenNgay.Value.ToString("yyyy-MM-dd") : "")" />
+                </div>
+                <button type="submit" class="btn btn-sm btn-gradient-brass px-3">Lọc báo cáo</button>
+                <a href="@Url.Action("DoanhThu", "Admin")" class="btn btn-sm btn-glass">Đặt lại</a>
+            </form>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="card-vth p-4 h-100">
+                    <div class="small text-secondary mb-2">Doanh thu đã thanh toán</div>
+                    <div class="fs-3 fw-bold text-brass">@Model.TongDoanhThu.ToString("N0") đ</div>
+                    <div class="small text-secondary mt-2">
+                        Tạm tính: @Model.TongTamTinh.ToString("N0") đ | Giảm: @Model.TongGiamGia.ToString("N0") đ
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="card-vth p-4 h-100">
+                    <div class="small text-secondary mb-2">Đơn thanh toán thành công</div>
+                    <div class="fs-3 fw-bold text-white">@Model.SoDonThanhToan</div>
+                    <div class="small text-secondary mt-2">
+                        Chờ: <span class="text-warning">@Model.SoDonChoThanhToan</span> |
+                        Hủy: <span class="text-danger">@Model.SoDonDaHuy</span> |
+                        Hoàn: <span class="text-info">@Model.SoDonHoanTien</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="card-vth p-4 h-100">
+                    <div class="small text-secondary mb-2">Tổng số vé đã xuất</div>
+                    <div class="fs-3 fw-bold text-info">@Model.TongSoVeBan</div>
+                    <div class="small text-secondary mt-2">Thuế &amp; Phí DV: @Model.TongPhiThue.ToString("N0") đ</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="card-vth p-4 h-100">
+                    <div class="small text-secondary mb-2">Giá trị trung bình / đơn</div>
+                    <div class="fs-3 fw-bold text-white">@Model.GiaTriTrungBinhDon.ToString("N0") đ</div>
+                    <div class="small text-secondary mt-2">Tính trên @Model.SoDonThanhToan hóa đơn hợp lệ</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="card-vth p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="text-white fw-bold mb-0">Biểu Đồ Doanh Thu Theo Tháng</h5>
+                        <span class="small text-secondary">@Model.TheoThang.Count tháng phát sinh</span>
+                    </div>
+
+                    @if (Model.TheoThang.Count == 0)
+                    {
+                        <div class="text-center text-secondary py-5">Không có hóa đơn đã thanh toán trong khoảng thời gian đã chọn.</div>
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-end gap-2 gap-md-3 overflow-auto pb-2" style="min-height: 245px;">
+                            @foreach (var th in Model.TheoThang)
+                            {
+                                string trieu = (th.DoanhThu / 1000000m).ToString("0.#") + "M";
+                                <div class="d-flex flex-column align-items-center justify-content-end flex-fill" style="min-width: 58px; height: 230px;">
+                                    <div class="small fw-semibold text-brass mb-1" title="@th.DoanhThu.ToString("N0") đ">@trieu</div>
+                                    <div class="w-100 rounded-top position-relative" style="max-width: 44px; height: @th.TyLeChieuCao%; background: linear-gradient(180deg, #fbbf24 0%, #0284c7 100%); box-shadow: 0 6px 16px rgba(14, 165, 233, 0.22);" title="@th.Nhan: @th.DoanhThu.ToString("N0") đ (@th.SoDon đơn)"></div>
+                                    <div class="small text-white fw-semibold mt-2">@th.Nhan</div>
+                                    <div class="text-secondary" style="font-size: 0.72rem;">@th.SoDon đơn</div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card-vth p-4 mb-4">
+                    <h5 class="text-white fw-bold mb-3">Theo Loại Phương Tiện</h5>
+                    @if (Model.TheoLoaiPhuongTien.Count == 0)
+                    {
+                        <div class="small text-secondary">Chưa có dữ liệu chi tiết vé.</div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var g in Model.TheoLoaiPhuongTien)
+                            {
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                                        <span class="text-white fw-semibold"><span class="rounded-circle d-inline-block me-2" style="width: 8px; height: 8px; background: @g.MauSac;"></span>@g.TenNhom (@g.SoLuong vé)</span>
+                                        <span class="text-brass fw-bold">@g.DoanhThu.ToString("N0") đ (@g.TyLePhanTram%)</span>
+                                    </div>
+                                    <div class="progress bg-dark" style="height: 8px;">
+                                        <div class="progress-bar" role="progressbar" style="width: @g.TyLePhanTram.ToString(System.Globalization.CultureInfo.InvariantCulture)%; background-color: @g.MauSac;"></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="card-vth p-4">
+                    <h5 class="text-white fw-bold mb-3">Theo Cổng Thanh Toán</h5>
+                    @if (Model.TheoPhuongThuc.Count == 0)
+                    {
+                        <div class="small text-secondary">Chưa có giao dịch thanh toán.</div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var p in Model.TheoPhuongThuc)
+                            {
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                                        <span class="text-white fw-semibold"><span class="rounded-circle d-inline-block me-2" style="width: 8px; height: 8px; background: @p.MauSac;"></span>@p.TenNhom (@p.SoLuong đơn)</span>
+                                        <span class="text-light fw-semibold">@p.DoanhThu.ToString("N0") đ (@p.TyLePhanTram%)</span>
+                                    </div>
+                                    <div class="progress bg-dark" style="height: 7px;">
+                                        <div class="progress-bar" role="progressbar" style="width: @p.TyLePhanTram.ToString(System.Globalization.CultureInfo.InvariantCulture)%; background-color: @p.MauSac;"></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card-vth p-4 h-100">
+                    <h5 class="text-white fw-bold mb-3">Top Tuyến Đường Doanh Thu Cao</h5>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                            <thead>
+                                <tr>
+                                    <th>Tuyến Đường</th>
+                                    <th>Loại</th>
+                                    <th class="text-center">Số Vé</th>
+                                    <th class="text-end">Doanh Thu</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.TopTuyenDuong.Count == 0)
+                                {
+                                    <tr><td colspan="4" class="text-center text-secondary py-4">Không có dữ liệu tuyến.</td></tr>
+                                }
+                                else
+                                {
+                                    foreach (var t in Model.TopTuyenDuong)
+                                    {
+                                        <tr>
+                                            <td class="text-white fw-semibold">@t.TuyenDuong</td>
+                                            <td><span class="badge bg-info bg-opacity-10 text-info">@t.LoaiPT</span></td>
+                                            <td class="text-center">@t.SoVe</td>
+                                            <td class="text-end fw-bold text-brass">@t.DoanhThu.ToString("N0") đ</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card-vth p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-white fw-bold mb-0">Hóa Đơn Thanh Toán Gần Đây</h5>
+                        <a href="@Url.Action("HoaDon_Index", "Admin")" class="btn btn-glass btn-sm">Xem tất cả</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                            <thead>
+                                <tr>
+                                    <th>Mã Đơn</th>
+                                    <th>Khách Hàng</th>
+                                    <th>Ngày Đặt</th>
+                                    <th class="text-end">Tổng Thu</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.HoaDonGanDay.Count == 0)
+                                {
+                                    <tr><td colspan="4" class="text-center text-secondary py-4">Không có hóa đơn phù hợp bộ lọc.</td></tr>
+                                }
+                                else
+                                {
+                                    foreach (var hd in Model.HoaDonGanDay)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <a href="@Url.Action("HoaDon_Details", "Admin", new { id = hd.MaHD })" class="fw-bold text-info text-decoration-none">@hd.MaDonHang</a>
+                                            </td>
+                                            <td class="text-white">@hd.HoTenNguoiDat</td>
+                                            <td class="small text-secondary">@hd.NgayDat.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-end fw-bold text-brass">@hd.TongTien.ToString("N0") đ</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Web;
 using System.Web.Mvc;
 using LTWeb_Nhom_2_QLBanVePTDL.Models;
 
@@ -52,6 +54,482 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             ViewBag.LienHeMoi = db.tblLienHes.OrderByDescending(l => l.NgayGui).Take(4).ToList();
 
             return View();
+        }
+
+        private string GhepTienNghi(string[] tienNghiChon, string tienNghiThem, string rawTienNghi)
+        {
+            bool hasCheckboxInput = (tienNghiChon != null && tienNghiChon.Length > 0) || !string.IsNullOrWhiteSpace(tienNghiThem);
+            if (!hasCheckboxInput)
+            {
+                return (rawTienNghi ?? "").Trim();
+            }
+
+            var tokens = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            if (tienNghiChon != null)
+            {
+                foreach (var item in tienNghiChon)
+                {
+                    string clean = (item ?? "").Trim();
+                    if (!string.IsNullOrEmpty(clean) && seen.Add(clean))
+                    {
+                        tokens.Add(clean);
+                    }
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(tienNghiThem))
+            {
+                foreach (var part in tienNghiThem.Split(','))
+                {
+                    string clean = part.Trim();
+                    if (!string.IsNullOrEmpty(clean) && seen.Add(clean))
+                    {
+                        tokens.Add(clean);
+                    }
+                }
+            }
+
+            return string.Join(", ", tokens);
+        }
+
+        private bool KiemTraMagicBytesAnh(HttpPostedFileBase file, string ext)
+        {
+            if (file == null || file.InputStream == null || file.ContentLength < 12)
+            {
+                return false;
+            }
+            byte[] header = new byte[12];
+            long prevPos = file.InputStream.CanSeek ? file.InputStream.Position : 0;
+            try
+            {
+                if (file.InputStream.CanSeek) file.InputStream.Position = 0;
+                int read = file.InputStream.Read(header, 0, header.Length);
+                if (read < 12) return false;
+            }
+            finally
+            {
+                if (file.InputStream.CanSeek) file.InputStream.Position = prevPos;
+            }
+
+            if (ext == ".jpg" || ext == ".jpeg")
+            {
+                return header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
+            }
+            if (ext == ".png")
+            {
+                return header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47
+                    && header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A;
+            }
+            if (ext == ".webp")
+            {
+                return header[0] == 0x52 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x46
+                    && header[8] == 0x57 && header[9] == 0x45 && header[10] == 0x42 && header[11] == 0x50;
+            }
+            return false;
+        }
+
+        private string XuLyAnhChuyenDi(HttpPostedFileBase file, string rawImg, string fallbackImg, out string errorMsg)
+        {
+            errorMsg = null;
+            if (file != null && file.ContentLength > 0)
+            {
+                if (file.ContentLength > 2 * 1024 * 1024)
+                {
+                    errorMsg = "Ảnh tải lên vượt quá dung lượng tối đa 2 MB.";
+                    return null;
+                }
+                string ext = (Path.GetExtension(file.FileName) ?? "").ToLowerInvariant();
+                if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".webp")
+                {
+                    errorMsg = "Chỉ chấp nhận tệp ảnh định dạng JPG, JPEG, PNG hoặc WEBP.";
+                    return null;
+                }
+                if (!KiemTraMagicBytesAnh(file, ext))
+                {
+                    errorMsg = "Nội dung tệp ảnh không hợp lệ hoặc sai chữ ký định dạng.";
+                    return null;
+                }
+                if (Server == null)
+                {
+                    errorMsg = "Không xác định được thư mục lưu trữ ảnh.";
+                    return null;
+                }
+                string uploadDir = Server.MapPath("~/Content/img/uploads");
+                Directory.CreateDirectory(uploadDir);
+                string fileName = "trip-" + Guid.NewGuid().ToString("N").Substring(0, 12) + ext;
+                file.SaveAs(Path.Combine(uploadDir, fileName));
+                return "Content/img/uploads/" + fileName;
+            }
+
+            string cleanImg = (rawImg ?? "").Trim().Replace("\\", "/");
+            bool formatHopLe = Regex.IsMatch(cleanImg, @"^Content/img/[a-zA-Z0-9_/\-\.]+\.(jpg|jpeg|png|webp)$", RegexOptions.IgnoreCase)
+                               && !cleanImg.Contains("..");
+            if (formatHopLe && (Server == null || System.IO.File.Exists(Server.MapPath("~/" + cleanImg))))
+            {
+                return cleanImg;
+            }
+            return fallbackImg;
+        }
+
+        private List<string> LayDanhSachAnhMau()
+        {
+            var result = new List<string>();
+            if (Server == null) return result;
+
+            string baseDir = Server.MapPath("~/Content/img");
+            if (Directory.Exists(baseDir))
+            {
+                var files = Directory.GetFiles(baseDir)
+                    .Where(f => {
+                        string ext = (Path.GetExtension(f) ?? "").ToLowerInvariant();
+                        return ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp";
+                    })
+                    .OrderBy(f => Path.GetFileName(f))
+                    .Select(f => "Content/img/" + Path.GetFileName(f));
+                result.AddRange(files);
+            }
+            string uploadDir = Server.MapPath("~/Content/img/uploads");
+            if (Directory.Exists(uploadDir))
+            {
+                var uploaded = Directory.GetFiles(uploadDir)
+                    .Where(f => {
+                        string ext = (Path.GetExtension(f) ?? "").ToLowerInvariant();
+                        return ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp";
+                    })
+                    .OrderByDescending(f => System.IO.File.GetCreationTimeUtc(f))
+                    .Select(f => "Content/img/uploads/" + Path.GetFileName(f));
+                result.AddRange(uploaded);
+            }
+            return result;
+        }
+
+        public ActionResult DoanhThu(DateTime? tuNgay, DateTime? denNgay, int? nam)
+        {
+            if (!KiemTraQuyenAdmin())
+            {
+                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("DoanhThu", "Admin") });
+            }
+
+            if (tuNgay.HasValue && denNgay.HasValue && denNgay.Value.Date < tuNgay.Value.Date)
+            {
+                var temp = tuNgay;
+                tuNgay = denNgay;
+                denNgay = temp;
+                TempData["Loi"] = "Khoảng ngày lọc đã được tự động hoán đổi cho đúng thứ tự Từ ngày <= Đến ngày.";
+            }
+
+            var vm = new DoanhThuViewModel
+            {
+                TuNgay = tuNgay,
+                DenNgay = denNgay,
+                Nam = nam,
+                DanhSachNam = db.tblHoaDons.Select(h => h.NgayDat.Year).Distinct().OrderByDescending(y => y).ToList()
+            };
+
+            var query = db.tblHoaDons.AsQueryable();
+            if (nam.HasValue && nam.Value > 0)
+            {
+                int targetYear = nam.Value;
+                query = query.Where(h => h.NgayDat.Year == targetYear);
+            }
+            if (tuNgay.HasValue)
+            {
+                DateTime start = tuNgay.Value.Date;
+                query = query.Where(h => h.NgayDat >= start);
+            }
+            if (denNgay.HasValue)
+            {
+                DateTime endExclusive = denNgay.Value.Date.AddDays(1);
+                query = query.Where(h => h.NgayDat < endExclusive);
+            }
+
+            var allOrders = query.OrderByDescending(h => h.NgayDat).ToList();
+            var paidOrders = allOrders.Where(h => h.MaTinhTrang == 1).ToList();
+
+            vm.SoDonThanhToan = paidOrders.Count;
+            vm.SoDonChoThanhToan = allOrders.Count(h => h.MaTinhTrang == 2);
+            vm.SoDonDaHuy = allOrders.Count(h => h.MaTinhTrang == 3);
+            vm.SoDonHoanTien = allOrders.Count(h => h.MaTinhTrang == 4);
+
+            vm.TongDoanhThu = paidOrders.Sum(h => h.TongTien);
+            vm.TongTamTinh = paidOrders.Sum(h => h.TamTinh);
+            vm.TongGiamGia = paidOrders.Sum(h => h.GiamGia);
+            vm.TongPhiThue = paidOrders.Sum(h => h.PhiDichVu + h.ThueVAT);
+            vm.GiaTriTrungBinhDon = vm.SoDonThanhToan > 0 ? Math.Round(vm.TongDoanhThu / vm.SoDonThanhToan, 0) : 0m;
+            vm.HoaDonGanDay = paidOrders.Take(10).ToList();
+
+            var paidIds = paidOrders.Select(h => h.MaHD).ToList();
+            var paidDetails = paidIds.Count > 0
+                ? db.tblChiTietHoaDons.Where(ct => paidIds.Contains(ct.MaHD)).ToList()
+                : new List<tblChiTietHoaDon>();
+            vm.TongSoVeBan = paidDetails.Sum(ct => ct.SoLuong);
+
+            var thangGrouped = paidOrders
+                .GroupBy(h => new { h.NgayDat.Year, h.NgayDat.Month })
+                .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
+                .Select(g => new DoanhThuThangItem
+                {
+                    Nam = g.Key.Year,
+                    Thang = g.Key.Month,
+                    Nhan = string.Format("{0:D2}/{1}", g.Key.Month, g.Key.Year),
+                    SoDon = g.Count(),
+                    DoanhThu = g.Sum(x => x.TongTien)
+                }).ToList();
+
+            decimal maxThang = thangGrouped.Count > 0 ? thangGrouped.Max(t => t.DoanhThu) : 0m;
+            foreach (var item in thangGrouped)
+            {
+                item.TyLeChieuCao = maxThang > 0 ? Math.Max(8, (int)Math.Round(item.DoanhThu * 100m / maxThang)) : 0;
+            }
+            vm.TheoThang = thangGrouped;
+
+            var loaiDict = db.tblLoaiPhuongTiens.ToDictionary(l => l.MaLoaiPT, l => l);
+            var chuyenLoaiLookup = db.tblChuyenDis.ToDictionary(c => c.MaChuyenDi, c => c.MaLoaiPT);
+            Func<tblChiTietHoaDon, string> resolveLoai = ct =>
+            {
+                if (ct.MaChuyenDi.HasValue && chuyenLoaiLookup.ContainsKey(ct.MaChuyenDi.Value))
+                {
+                    int lid = chuyenLoaiLookup[ct.MaChuyenDi.Value];
+                    if (loaiDict.ContainsKey(lid)) return loaiDict[lid].MaDinhDanh;
+                }
+                string raw = (ct.LoaiPT ?? "").Trim().ToLowerInvariant();
+                if (raw.Contains("flight") || raw.Contains("máy bay")) return "flight";
+                if (raw.Contains("train") || raw.Contains("tàu")) return "train";
+                if (raw.Contains("bus") || raw.Contains("xe")) return "bus";
+                return string.IsNullOrEmpty(raw) ? "other" : raw;
+            };
+
+            decimal tongTienChiTiet = paidDetails.Sum(ct => ct.ThanhTien);
+            vm.TheoLoaiPhuongTien = paidDetails
+                .GroupBy(resolveLoai)
+                .Select(g =>
+                {
+                    var matchedLoai = loaiDict.Values.FirstOrDefault(l => string.Equals(l.MaDinhDanh, g.Key, StringComparison.OrdinalIgnoreCase));
+                    decimal rev = g.Sum(x => x.ThanhTien);
+                    string ten = matchedLoai != null ? matchedLoai.TenLoaiPT : (g.Key == "flight" ? "Máy Bay" : g.Key == "train" ? "Tàu Hỏa" : g.Key == "bus" ? "Xe Khách" : g.Key);
+                    string icon = matchedLoai != null && !string.IsNullOrEmpty(matchedLoai.BieuTuong) ? matchedLoai.BieuTuong : (g.Key == "flight" ? "bi-airplane-fill" : g.Key == "train" ? "bi-train-front-fill" : "bi-bus-front-fill");
+                    string mau = g.Key == "flight" ? "#38bdf8" : (g.Key == "train" ? "#34d399" : "#fbbf24");
+                    return new DoanhThuNhomItem
+                    {
+                        TenNhom = ten,
+                        BieuTuong = icon,
+                        MauSac = mau,
+                        SoLuong = g.Sum(x => x.SoLuong),
+                        DoanhThu = rev,
+                        TyLePhanTram = tongTienChiTiet > 0 ? Math.Round(rev * 100m / tongTienChiTiet, 1) : 0m
+                    };
+                })
+                .OrderByDescending(x => x.DoanhThu)
+                .ToList();
+
+            var ptttDict = db.tblPhuongThucThanhToans.ToDictionary(p => p.MaPTTT, p => p.TenPTTT);
+            vm.TheoPhuongThuc = paidOrders
+                .GroupBy(h => h.MaPTTT)
+                .Select(g =>
+                {
+                    decimal rev = g.Sum(x => x.TongTien);
+                    string ten = ptttDict.ContainsKey(g.Key) ? ptttDict[g.Key] : ("Kênh #" + g.Key);
+                    string icon = g.Key == 1 ? "bi-qr-code-scan" : (g.Key == 2 ? "bi-wallet2" : (g.Key == 3 ? "bi-credit-card-2-front" : "bi-phone"));
+                    string mau = g.Key == 1 ? "#38bdf8" : (g.Key == 2 ? "#f472b6" : (g.Key == 3 ? "#fbbf24" : "#34d399"));
+                    return new DoanhThuNhomItem
+                    {
+                        TenNhom = ten,
+                        BieuTuong = icon,
+                        MauSac = mau,
+                        SoLuong = g.Count(),
+                        DoanhThu = rev,
+                        TyLePhanTram = vm.TongDoanhThu > 0 ? Math.Round(rev * 100m / vm.TongDoanhThu, 1) : 0m
+                    };
+                })
+                .OrderByDescending(x => x.DoanhThu)
+                .ToList();
+
+            vm.TopTuyenDuong = paidDetails
+                .Where(ct => !string.IsNullOrWhiteSpace(ct.TuyenDuong))
+                .GroupBy(ct => new { Tuyen = SoDoCho.LamSachTuyen(ct.TuyenDuong), KeyLoai = resolveLoai(ct) })
+                .Select(g => new DoanhThuTuyenItem
+                {
+                    TuyenDuong = g.Key.Tuyen,
+                    LoaiPT = g.Key.KeyLoai == "flight" ? "Máy bay" : (g.Key.KeyLoai == "train" ? "Tàu hỏa" : "Xe khách"),
+                    SoVe = g.Sum(x => x.SoLuong),
+                    DoanhThu = g.Sum(x => x.ThanhTien)
+                })
+                .OrderByDescending(x => x.DoanhThu)
+                .Take(8)
+                .ToList();
+
+            return View(vm);
+        }
+
+        public ActionResult LoaiPT_Index()
+        {
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("LoaiPT_Index", "Admin") });
+
+            var list = db.tblLoaiPhuongTiens.OrderBy(l => l.MaLoaiPT).ToList();
+            ViewBag.SoChuyenDi = db.tblChuyenDis.GroupBy(c => c.MaLoaiPT).ToDictionary(g => g.Key, g => g.Count());
+            ViewBag.SoHang = db.tblHangVanChuyens.GroupBy(h => h.MaLoaiPT).ToDictionary(g => g.Key, g => g.Count());
+            ViewBag.SoTuyen = db.tblTuyenDuongs.GroupBy(t => t.MaLoaiPT).ToDictionary(g => g.Key, g => g.Count());
+            ViewBag.SoHangVe = db.tblHangVes.GroupBy(v => v.MaLoaiPT).ToDictionary(g => g.Key, g => g.Count());
+            return View(list);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult LoaiPT_Create(tblLoaiPhuongTien loai)
+        {
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            string ten = (loai.TenLoaiPT ?? "").Trim();
+            string slug = (loai.MaDinhDanh ?? "").Trim().ToLowerInvariant();
+            string icon = string.IsNullOrWhiteSpace(loai.BieuTuong) ? "bi-truck-front-fill" : loai.BieuTuong.Trim();
+
+            if (string.IsNullOrEmpty(ten) || ten.Length > 50)
+            {
+                TempData["Loi"] = "Tên loại phương tiện không được để trống và tối đa 50 ký tự.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            if (!Regex.IsMatch(slug, @"^[a-z0-9_-]{2,20}$"))
+            {
+                TempData["Loi"] = "Mã định danh phải gồm 2-20 ký tự chữ thường không dấu, số, '-' hoặc '_'.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            if (!Regex.IsMatch(icon, @"^bi-[a-z0-9-]{2,45}$"))
+            {
+                TempData["Loi"] = "Class biểu tượng Bootstrap Icons không hợp lệ (ví dụ: bi-airplane-fill).";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            if (db.tblLoaiPhuongTiens.Any(l => l.MaDinhDanh.ToLower() == slug))
+            {
+                TempData["Loi"] = $"Mã định danh '{slug}' đã tồn tại.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            if (db.tblLoaiPhuongTiens.Any(l => l.TenLoaiPT.ToLower() == ten.ToLower()))
+            {
+                TempData["Loi"] = $"Tên loại phương tiện '{ten}' đã tồn tại.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+
+            try
+            {
+                int nextId = (db.tblLoaiPhuongTiens.Any() ? db.tblLoaiPhuongTiens.Max(x => x.MaLoaiPT) : 0) + 1;
+                var entity = new tblLoaiPhuongTien
+                {
+                    MaLoaiPT = nextId,
+                    TenLoaiPT = ten,
+                    MaDinhDanh = slug,
+                    BieuTuong = icon
+                };
+                db.tblLoaiPhuongTiens.Add(entity);
+                db.SaveChanges();
+                TempData["ThongBao"] = $"Đã thêm loại phương tiện '{ten}' (Mã #{nextId}).";
+            }
+            catch (Exception)
+            {
+                TempData["Loi"] = "Không thể lưu loại phương tiện. Vui lòng kiểm tra lại dữ liệu.";
+            }
+            return RedirectToAction("LoaiPT_Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult LoaiPT_Edit(tblLoaiPhuongTien loai)
+        {
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            var found = db.tblLoaiPhuongTiens.FirstOrDefault(l => l.MaLoaiPT == loai.MaLoaiPT);
+            if (found == null)
+            {
+                TempData["Loi"] = "Không tìm thấy loại phương tiện cần cập nhật.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+
+            string ten = (loai.TenLoaiPT ?? "").Trim();
+            string slug = (loai.MaDinhDanh ?? "").Trim().ToLowerInvariant();
+            string icon = string.IsNullOrWhiteSpace(loai.BieuTuong) ? found.BieuTuong : loai.BieuTuong.Trim();
+
+            if (string.IsNullOrEmpty(ten) || ten.Length > 50)
+            {
+                TempData["Loi"] = "Tên loại phương tiện không được để trống và tối đa 50 ký tự.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            if (!Regex.IsMatch(slug, @"^[a-z0-9_-]{2,20}$"))
+            {
+                TempData["Loi"] = "Mã định danh phải gồm 2-20 ký tự chữ thường không dấu, số, '-' hoặc '_'.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            if (!Regex.IsMatch(icon, @"^bi-[a-z0-9-]{2,45}$"))
+            {
+                TempData["Loi"] = "Class biểu tượng Bootstrap Icons không hợp lệ.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            if (found.MaLoaiPT <= 3 && !string.Equals(slug, found.MaDinhDanh, StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Loi"] = "Không thể đổi mã định danh ('flight'/'train'/'bus') của 3 loại phương tiện cốt lõi.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            if (db.tblLoaiPhuongTiens.Any(l => l.MaLoaiPT != found.MaLoaiPT && l.MaDinhDanh.ToLower() == slug))
+            {
+                TempData["Loi"] = $"Mã định danh '{slug}' đã thuộc về loại phương tiện khác.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            if (db.tblLoaiPhuongTiens.Any(l => l.MaLoaiPT != found.MaLoaiPT && l.TenLoaiPT.ToLower() == ten.ToLower()))
+            {
+                TempData["Loi"] = $"Tên loại phương tiện '{ten}' đã tồn tại.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+
+            try
+            {
+                found.TenLoaiPT = ten;
+                if (found.MaLoaiPT > 3) found.MaDinhDanh = slug;
+                found.BieuTuong = icon;
+                db.SaveChanges();
+                TempData["ThongBao"] = "Cập nhật loại phương tiện thành công!";
+            }
+            catch (Exception)
+            {
+                TempData["Loi"] = "Không thể cập nhật loại phương tiện.";
+            }
+            return RedirectToAction("LoaiPT_Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult LoaiPT_Delete(int id)
+        {
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (id <= 3)
+            {
+                TempData["Loi"] = "Không thể xóa 3 loại phương tiện cốt lõi của hệ thống (Máy bay, Tàu hỏa, Xe khách).";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            var found = db.tblLoaiPhuongTiens.FirstOrDefault(l => l.MaLoaiPT == id);
+            if (found == null)
+            {
+                TempData["Loi"] = "Không tìm thấy loại phương tiện.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+            bool dangSuDung = db.tblChuyenDis.Any(c => c.MaLoaiPT == id)
+                || db.tblHangVanChuyens.Any(h => h.MaLoaiPT == id)
+                || db.tblTuyenDuongs.Any(t => t.MaLoaiPT == id)
+                || db.tblHangVes.Any(v => v.MaLoaiPT == id);
+            if (dangSuDung)
+            {
+                TempData["Loi"] = "Không thể xóa vì loại phương tiện đang được sử dụng bởi tuyến đường, hãng, hạng vé hoặc chuyến đi.";
+                return RedirectToAction("LoaiPT_Index");
+            }
+
+            try
+            {
+                db.tblLoaiPhuongTiens.Remove(found);
+                db.SaveChanges();
+                TempData["ThongBao"] = "Đã xóa loại phương tiện!";
+            }
+            catch (Exception)
+            {
+                TempData["Loi"] = "Không thể xóa loại phương tiện đang được tham chiếu.";
+            }
+            return RedirectToAction("LoaiPT_Index");
         }
 
         public ActionResult TuyenDuong_Index()
@@ -213,13 +691,14 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             ViewBag.LoaiPT = loaiPT;
             ViewBag.DiaDiems = db.tblDiaDiems.OrderBy(d => d.TenDiaDiem).ToList();
             ViewBag.Hangs = db.tblHangVanChuyens.ToList();
-            ViewBag.LoaiPTs = db.tblLoaiPhuongTiens.ToList();
+            ViewBag.LoaiPTs = db.tblLoaiPhuongTiens.OrderBy(l => l.MaLoaiPT).ToList();
+            ViewBag.AnhMau = LayDanhSachAnhMau();
             return View(list);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ChuyenDi_Create(tblChuyenDi chuyen)
+        public ActionResult ChuyenDi_Create(tblChuyenDi chuyen, HttpPostedFileBase HinhAnhFile, string[] TienNghiChon, string TienNghiThem)
         {
             if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
             string soHieu = (chuyen.SoHieuChuyen ?? "").Trim().ToUpper();
@@ -229,14 +708,14 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             string gioDen = (chuyen.GioDen ?? "").Trim();
             string tgChuyen = (chuyen.ThoiGianDiChuyen ?? "").Trim();
             string loai = string.IsNullOrWhiteSpace(chuyen.LoaiChuyen) ? "Tiêu chuẩn" : chuyen.LoaiChuyen.Trim();
-            string tienNghi = (chuyen.TienNghi ?? "").Trim();
+            string tienNghi = GhepTienNghi(TienNghiChon, TienNghiThem, chuyen.TienNghi);
 
             if (string.IsNullOrEmpty(soHieu) || soHieu.Length > 50 || string.IsNullOrEmpty(ten) || ten.Length > 200 ||
                 string.IsNullOrEmpty(pt) || pt.Length > 100 || !Regex.IsMatch(gioDi, @"^([01]\d|2[0-3]):[0-5]\d$") ||
                 !Regex.IsMatch(gioDen, @"^([01]\d|2[0-3]):[0-5]\d$") || string.IsNullOrEmpty(tgChuyen) || tgChuyen.Length > 50 ||
                 loai.Length > 100 || tienNghi.Length > 255)
             {
-                TempData["Loi"] = "Dữ liệu chuyến đi thiếu, giờ chạy sai định dạng HH:mm hoặc vượt độ dài cho phép.";
+                TempData["Loi"] = "Dữ liệu chuyến đi thiếu, giờ chạy sai định dạng HH:mm hoặc vượt độ dài cho phép (tiện nghi <= 255 ký tự).";
                 return RedirectToAction("ChuyenDi_Index", new { loaiPT = chuyen.MaLoaiPT });
             }
             if (chuyen.MaDiemDi == chuyen.MaDiemDen ||
@@ -245,6 +724,11 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             {
                 TempData["Loi"] = "Điểm đi và điểm đến không hợp lệ hoặc bị trùng.";
                 return RedirectToAction("ChuyenDi_Index", new { loaiPT = chuyen.MaLoaiPT });
+            }
+            if (!db.tblLoaiPhuongTiens.Any(l => l.MaLoaiPT == chuyen.MaLoaiPT))
+            {
+                TempData["Loi"] = "Loại phương tiện không tồn tại.";
+                return RedirectToAction("ChuyenDi_Index");
             }
             var hang = db.tblHangVanChuyens.FirstOrDefault(h => h.MaHang == chuyen.MaHang && h.MaLoaiPT == chuyen.MaLoaiPT);
             if (hang == null)
@@ -255,6 +739,17 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             if (chuyen.GiaCoBan < 10000 || chuyen.GiaCoBan > 100000000m || chuyen.SoChoTrong < 1 || chuyen.SoChoTrong > 1000)
             {
                 TempData["Loi"] = "Giá cơ bản phải trong khoảng 10.000 đ - 100.000.000 đ và số chỗ trống từ 1 - 1.000.";
+                return RedirectToAction("ChuyenDi_Index", new { loaiPT = chuyen.MaLoaiPT });
+            }
+
+            string fallbackImg = !string.IsNullOrEmpty(hang.Logo)
+                ? hang.Logo
+                : (chuyen.MaLoaiPT == 1 ? "Content/img/Vietnam-Airlines.jpg" : (chuyen.MaLoaiPT == 2 ? "Content/img/vnr.png" : "Content/img/Phuong-Trang.png"));
+            string uploadErr;
+            string resolvedImg = XuLyAnhChuyenDi(HinhAnhFile, chuyen.HinhAnh, fallbackImg, out uploadErr);
+            if (!string.IsNullOrEmpty(uploadErr))
+            {
+                TempData["Loi"] = uploadErr;
                 return RedirectToAction("ChuyenDi_Index", new { loaiPT = chuyen.MaLoaiPT });
             }
 
@@ -277,21 +772,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 chuyen.LoaiChuyen = loai;
                 chuyen.TienNghi = tienNghi;
                 chuyen.SoDiemDung = Math.Max(0, Math.Min(20, chuyen.SoDiemDung));
-                chuyen.TrangThai = true;
-
-                string rawImg = (chuyen.HinhAnh ?? "").Trim();
-                bool imgAnToan = rawImg.StartsWith("Content/img/", StringComparison.OrdinalIgnoreCase) && !rawImg.Contains("..");
-                if (!imgAnToan)
-                {
-                    if (!string.IsNullOrEmpty(hang.Logo)) chuyen.HinhAnh = hang.Logo;
-                    else if (chuyen.MaLoaiPT == 1) chuyen.HinhAnh = "Content/img/Vietnam-Airlines.jpg";
-                    else if (chuyen.MaLoaiPT == 2) chuyen.HinhAnh = "Content/img/vnr.png";
-                    else chuyen.HinhAnh = "Content/img/Phuong-Trang.png";
-                }
-                else
-                {
-                    chuyen.HinhAnh = rawImg;
-                }
+                chuyen.TrangThai = Request.Form["TrangThai"] != null ? chuyen.TrangThai : true;
+                chuyen.HinhAnh = resolvedImg;
 
                 string rawColor = (chuyen.MauSac ?? "").Trim();
                 if (!Regex.IsMatch(rawColor, @"^#[0-9a-fA-F]{6}$"))
@@ -316,7 +798,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ChuyenDi_Edit(tblChuyenDi chuyen)
+        public ActionResult ChuyenDi_Edit(tblChuyenDi chuyen, HttpPostedFileBase HinhAnhFile, string[] TienNghiChon, string TienNghiThem)
         {
             if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
             var found = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == chuyen.MaChuyenDi);
@@ -329,7 +811,10 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 string gioDen = (chuyen.GioDen ?? "").Trim();
                 string tgChuyen = (chuyen.ThoiGianDiChuyen ?? "").Trim();
                 string loai = string.IsNullOrWhiteSpace(chuyen.LoaiChuyen) ? "Tiêu chuẩn" : chuyen.LoaiChuyen.Trim();
-                string tienNghi = (chuyen.TienNghi ?? "").Trim();
+                string tienNghi = GhepTienNghi(TienNghiChon, TienNghiThem, chuyen.TienNghi);
+
+                int targetLoaiPt = (Request.Form["MaLoaiPT"] != null && chuyen.MaLoaiPT > 0) ? chuyen.MaLoaiPT : found.MaLoaiPT;
+                int targetHang = (Request.Form["MaHang"] != null && chuyen.MaHang > 0) ? chuyen.MaHang : found.MaHang;
 
                 if (string.IsNullOrEmpty(soHieu) || soHieu.Length > 50 || string.IsNullOrEmpty(ten) || ten.Length > 200 ||
                     string.IsNullOrEmpty(pt) || pt.Length > 100 || !Regex.IsMatch(gioDi, @"^([01]\d|2[0-3]):[0-5]\d$") ||
@@ -344,8 +829,56 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                     return RedirectToAction("ChuyenDi_Index", new { loaiPT = found.MaLoaiPT });
                 }
 
+                if (!db.tblLoaiPhuongTiens.Any(l => l.MaLoaiPT == targetLoaiPt))
+                {
+                    TempData["Loi"] = "Loại phương tiện đã chọn không hợp lệ.";
+                    return RedirectToAction("ChuyenDi_Index", new { loaiPT = found.MaLoaiPT });
+                }
+                if (!db.tblHangVanChuyens.Any(h => h.MaHang == targetHang && h.MaLoaiPT == targetLoaiPt))
+                {
+                    TempData["Loi"] = "Hãng vận chuyển không phù hợp với loại phương tiện đã chọn.";
+                    return RedirectToAction("ChuyenDi_Index", new { loaiPT = found.MaLoaiPT });
+                }
+
+                bool doiLoaiPt = targetLoaiPt != found.MaLoaiPT;
+                if (doiLoaiPt)
+                {
+                    bool daCoGiaoDich = db.tblGhes.Any(g => g.MaChuyenDi == found.MaChuyenDi && g.DaDat)
+                        || db.tblChiTietHoaDons.Any(ct => ct.MaChuyenDi == found.MaChuyenDi);
+                    if (daCoGiaoDich)
+                    {
+                        TempData["Loi"] = "Không thể đổi loại phương tiện khi chuyến đi đã có ghế được đặt hoặc hóa đơn liên kết.";
+                        return RedirectToAction("ChuyenDi_Index", new { loaiPT = found.MaLoaiPT });
+                    }
+                }
+
+                string uploadErr;
+                string resolvedImg = XuLyAnhChuyenDi(
+                    HinhAnhFile,
+                    Request.Form["HinhAnh"] != null ? chuyen.HinhAnh : found.HinhAnh,
+                    found.HinhAnh,
+                    out uploadErr);
+                if (!string.IsNullOrEmpty(uploadErr))
+                {
+                    TempData["Loi"] = uploadErr;
+                    return RedirectToAction("ChuyenDi_Index", new { loaiPT = found.MaLoaiPT });
+                }
+
                 try
                 {
+                    if (doiLoaiPt)
+                    {
+                        var unbookedSeats = db.tblGhes.Where(g => g.MaChuyenDi == found.MaChuyenDi && !g.DaDat).ToList();
+                        if (unbookedSeats.Count > 0)
+                        {
+                            db.tblGhes.RemoveRange(unbookedSeats);
+                            db.SaveChanges();
+                        }
+                        found.MaLoaiPT = targetLoaiPt;
+                        found.MauSac = targetLoaiPt == 1 ? "#0284c7" : (targetLoaiPt == 2 ? "#10b981" : "#f59e0b");
+                    }
+
+                    found.MaHang = targetHang;
                     found.SoHieuChuyen = soHieu;
                     found.TenChuyenDi = ten;
                     found.PhuongTien = pt;
@@ -357,7 +890,11 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                     found.ThoiGianDiChuyen = tgChuyen;
                     found.GiaCoBan = chuyen.GiaCoBan;
                     found.TienNghi = tienNghi;
-                    found.TrangThai = chuyen.TrangThai;
+                    found.HinhAnh = resolvedImg;
+                    if (Request.Form["TrangThai"] != null)
+                    {
+                        found.TrangThai = chuyen.TrangThai;
+                    }
                     SoDoCho.DongBoDanhSach(db, new[] { found });
                     db.SaveChanges();
                     TempData["ThongBao"] = "Cập nhật chuyến đi thành công!";
@@ -691,6 +1228,74 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             catch (Exception)
             {
                 TempData["Loi"] = "Không thể lưu khuyến mãi. Vui lòng kiểm tra lại dữ liệu.";
+            }
+            return RedirectToAction("KhuyenMai_Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult KhuyenMai_Edit(tblKhuyenMai km)
+        {
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            var found = db.tblKhuyenMais.FirstOrDefault(k => k.MaKM == km.MaKM);
+            if (found == null)
+            {
+                TempData["Loi"] = "Không tìm thấy mã khuyến mãi cần cập nhật.";
+                return RedirectToAction("KhuyenMai_Index");
+            }
+
+            string code = (km.CodeKM ?? "").Trim().ToUpper();
+            string ten = (km.TenKM ?? "").Trim();
+
+            if (string.IsNullOrEmpty(code) || code.Length > 50 || string.IsNullOrEmpty(ten) || ten.Length > 100)
+            {
+                TempData["Loi"] = "Mã code (tối đa 50 ký tự) và tên chương trình (tối đa 100 ký tự) không hợp lệ.";
+                return RedirectToAction("KhuyenMai_Index");
+            }
+            if (db.tblKhuyenMais.Any(k => k.MaKM != found.MaKM && k.CodeKM.ToUpper() == code))
+            {
+                TempData["Loi"] = $"Mã khuyến mãi {code} đã được sử dụng ở chương trình khác.";
+                return RedirectToAction("KhuyenMai_Index");
+            }
+            if (km.TyLeGiam > 1m)
+            {
+                km.TyLeGiam = km.TyLeGiam / 100m;
+            }
+            if (km.TyLeGiam < 0m || km.TyLeGiam > 1m || km.SoTienGiamToiDa < 0m || km.DonHangToiThieu < 0m)
+            {
+                TempData["Loi"] = "Giá trị tỷ lệ giảm hoặc mức tiền giảm không hợp lệ.";
+                return RedirectToAction("KhuyenMai_Index");
+            }
+            if (km.TyLeGiam == 0m && km.SoTienGiamToiDa == 0m)
+            {
+                TempData["Loi"] = "Cần nhập tỷ lệ giảm (%) hoặc số tiền giảm tối đa (> 0).";
+                return RedirectToAction("KhuyenMai_Index");
+            }
+            if (km.NgayBatDau.Year < 2000 || km.NgayKetThuc.Year > 2100 || km.NgayKetThuc < km.NgayBatDau)
+            {
+                TempData["Loi"] = "Khoảng thời gian khuyến mãi không hợp lệ (năm 2000 - 2100 và ngày kết thúc >= ngày bắt đầu).";
+                return RedirectToAction("KhuyenMai_Index");
+            }
+
+            try
+            {
+                found.CodeKM = code;
+                found.TenKM = ten;
+                found.TyLeGiam = km.TyLeGiam;
+                found.SoTienGiamToiDa = km.SoTienGiamToiDa;
+                found.DonHangToiThieu = km.DonHangToiThieu;
+                found.NgayBatDau = km.NgayBatDau;
+                found.NgayKetThuc = km.NgayKetThuc;
+                if (Request.Form["TrangThai"] != null)
+                {
+                    found.TrangThai = km.TrangThai;
+                }
+                db.SaveChanges();
+                TempData["ThongBao"] = $"Đã cập nhật mã khuyến mãi {code}!";
+            }
+            catch (Exception)
+            {
+                TempData["Loi"] = "Không thể cập nhật khuyến mãi. Vui lòng kiểm tra lại dữ liệu.";
             }
             return RedirectToAction("KhuyenMai_Index");
         }

@@ -11,22 +11,18 @@
         <div class="vth-hero-mini-scrim"></div>
         <div class="position-relative z-2 w-100 d-flex flex-wrap justify-content-between align-items-end gap-3">
             <div>
-                <span class="vth-eyebrow mb-2"><i class="bi bi-journal-richtext"></i> Tạp Chí Hành Trình</span>
+                <span class="vth-eyebrow mb-2">Tạp Chí Hành Trình</span>
                 <h2 class="text-white fw-bold mb-1">Cẩm Nang Du Lịch &amp; Kinh Nghiệm Đặt Vé</h2>
                 <p class="text-light opacity-75 small mb-0">Cập nhật mẹo săn vé giờ vàng, lịch tàu Thống Nhất và gợi ý điểm đến bốn mùa.</p>
             </div>
             <div style="min-width: 260px;">
-                <div class="input-group">
-                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
-                    <input type="text" id="newsSearchInput" class="form-control form-control-vth" placeholder="Tìm bài viết cẩm nang..." oninput="locTinTuc(this.value)" />
-                </div>
+                <input type="text" id="newsSearchInput" class="form-control form-control-vth" placeholder="Tìm bài viết cẩm nang..." oninput="locTinTuc(this.value)" />
             </div>
         </div>
     </div>
 
     <div id="newsPartialZone" class="vth-partial-pane">
     <div id="newsEmptyState" class="card-vth p-5 text-center mb-4 d-none">
-        <i class="bi bi-search text-warning fs-1 d-block mb-3"></i>
         <h5 class="text-white fw-bold mb-2">Không tìm thấy bài viết phù hợp</h5>
         <p class="text-secondary small mb-3">Thử từ khóa khác hoặc đặt lại bộ lọc để xem toàn bộ cẩm nang.</p>
         <button type="button" class="btn btn-glass btn-sm" onclick="var inp = document.getElementById('newsSearchInput'); if (inp) { inp.value = ''; } locTinTuc('');">
@@ -37,8 +33,7 @@
     @if (tinNoiBat == null)
     {
         <div class="card-vth p-5 text-center">
-            <i class="bi bi-journal-x text-secondary fs-1"></i>
-            <h5 class="text-white fw-bold mt-3">Chưa có bài viết nào được xuất bản</h5>
+            <h5 class="text-white fw-bold mt-2">Chưa có bài viết nào được xuất bản</h5>
         </div>
     }
     else
@@ -52,19 +47,18 @@
                 <div class="col-lg-6 p-4 p-lg-5 d-flex flex-column justify-content-between">
                     <div>
                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                            <span class="reading-badge"><i class="bi bi-stars"></i> Bài Viết Tiêu Điểm</span>
+                            <span class="reading-badge">Bài Viết Tiêu Điểm</span>
                             <span class="small text-secondary">
-                                <i class="bi bi-calendar3 me-1"></i>@tinNoiBat.NgayDang.ToString("dd/MM/yyyy") ·
-                                <i class="bi bi-eye ms-2 me-1"></i>@tinNoiBat.LuotXem lượt xem
+                                @tinNoiBat.NgayDang.ToString("dd/MM/yyyy") - @tinNoiBat.LuotXem lượt xem
                             </span>
                         </div>
                         <h3 class="text-white fw-bold mb-3">@tinNoiBat.TieuDe</h3>
                         <p class="text-secondary mb-4">@tinNoiBat.TomTat</p>
                     </div>
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25">
-                        <span class="small text-warning fw-semibold"><i class="bi bi-clock me-1"></i>5 phút đọc</span>
+                        <span class="small text-warning fw-semibold">5 phút đọc</span>
                         <a href="@Url.Action("Details", "TinTuc", new { id = tinNoiBat.MaTinTuc })" class="btn btn-gradient-brass">
-                            Đọc toàn bộ <i class="bi bi-arrow-right ms-1"></i>
+                            Đọc toàn bộ
                         </a>
                     </div>
                 </div>
@@ -82,7 +76,7 @@
                             <div class="position-relative" style="height: 200px; overflow: hidden;">
                                 <img src="@thumb" alt="@tin.TieuDe" class="w-100 h-100" style="object-fit: cover; transition: transform 0.5s ease;" />
                                 <span class="reading-badge position-absolute top-0 start-0 m-3">
-                                    <i class="bi bi-calendar2-week"></i> @tin.NgayDang.ToString("dd/MM/yyyy")
+                                    @tin.NgayDang.ToString("dd/MM/yyyy")
                                 </span>
                             </div>
                             <div class="p-4 d-flex flex-column flex-grow-1">
@@ -93,9 +87,9 @@
                                 </h5>
                                 <p class="text-secondary small flex-grow-1 mb-3">@tin.TomTat</p>
                                 <div class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
-                                    <span class="text-secondary small"><i class="bi bi-eye me-1"></i>@tin.LuotXem lượt xem</span>
+                                    <span class="text-secondary small">@tin.LuotXem lượt xem</span>
                                     <a href="@Url.Action("Details", "TinTuc", new { id = tin.MaTinTuc })" class="text-warning small fw-bold text-decoration-none">
-                                        Chi tiết <i class="bi bi-arrow-right"></i>
+                                        Chi tiết
                                     </a>
                                 </div>
                             </div>

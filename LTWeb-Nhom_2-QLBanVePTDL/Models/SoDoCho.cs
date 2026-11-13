@@ -21,8 +21,18 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
             {
                 return null;
             }
-            string phanDau = thongTinChoNgoi.Split('·')[0];
+            string phanDau = thongTinChoNgoi.Split(new[] { '|', '·' })[0];
             return phanDau.Replace("Chỗ:", "").Trim();
+        }
+
+        public static string LamSachTuyen(string tuyenDuong)
+        {
+            return (tuyenDuong ?? "").Replace("→", "-").Trim();
+        }
+
+        public static string LamSachMoTaCho(string thongTinChoNgoi)
+        {
+            return (thongTinChoNgoi ?? "").Replace(" · ", " | ").Replace("·", " | ").Trim();
         }
 
         public static string XacDinhMauMayBay(tblChuyenDi chuyen)

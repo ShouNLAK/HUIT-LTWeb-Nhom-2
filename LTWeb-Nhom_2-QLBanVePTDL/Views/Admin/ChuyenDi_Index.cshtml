@@ -1,10 +1,18 @@
-﻿@model List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>
+@model List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>
 @{
     ViewBag.Title = "Quản Lý Chuyến Đi - Viet Travel Hub";
     int? loaiPT = ViewBag.LoaiPT as int?;
     var diaDiems = ViewBag.DiaDiems as List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem>();
     var hangs = ViewBag.Hangs as List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen>();
     var loaiPTs = ViewBag.LoaiPTs as List<LTWeb_Nhom_2_QLBanVePTDL.tblLoaiPhuongTien> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblLoaiPhuongTien>();
+    var anhMau = ViewBag.AnhMau as List<string> ?? new List<string>();
+    string[] tienNghiPresets = new[] {
+        "Điều hòa", "Wifi", "Cổng sạc USB", "Nước uống",
+        "Suất ăn nhẹ", "Khăn lạnh", "Chăn gối cao cấp", "Hành lý ký gửi"
+    };
+    string[] loaiChuyenPresets = new[] {
+        "Bay thẳng", "Giường nằm VIP", "Tàu Nhanh", "Tiêu chuẩn"
+    };
 }
 
 @Html.Partial("_AdminNav")
@@ -17,7 +25,7 @@
             <p class="text-secondary small mb-0">Quản lý giờ khởi hành, đơn giá cơ bản, tồn chỗ và trạng thái mở bán vé.</p>
         </div>
         <button type="button" class="btn btn-gradient-brass" data-bs-toggle="modal" data-bs-target="#modalThemChuyen">
-            <i class="bi bi-plus-circle-fill"></i> Thêm Chuyến Đi Mới
+            Thêm Chuyến Đi Mới
         </button>
     </div>
 
@@ -27,13 +35,13 @@
                 Tất cả phương tiện
             </a>
             <a href="@Url.Action("ChuyenDi_Index", "Admin", new { loaiPT = 1 })" data-vth-partial="true" class="segmented-pill-item @(loaiPT == 1 ? "active" : "")">
-                <i class="bi bi-airplane"></i> Máy bay
+                Máy bay
             </a>
             <a href="@Url.Action("ChuyenDi_Index", "Admin", new { loaiPT = 2 })" data-vth-partial="true" class="segmented-pill-item @(loaiPT == 2 ? "active" : "")">
-                <i class="bi bi-train-front"></i> Tàu hỏa
+                Tàu hỏa
             </a>
             <a href="@Url.Action("ChuyenDi_Index", "Admin", new { loaiPT = 3 })" data-vth-partial="true" class="segmented-pill-item @(loaiPT == 3 ? "active" : "")">
-                <i class="bi bi-bus-front"></i> Xe khách
+                Xe khách
             </a>
         </div>
     </div>
@@ -41,14 +49,14 @@
     @if (TempData["ThongBao"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            @TempData["ThongBao"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
     @if (TempData["Loi"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            @TempData["Loi"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -105,7 +113,7 @@
                                 </div>
                             </td>
                             <td>
-                                <div class="text-white fw-semibold small">@item.MaDiemDi <i class="bi bi-arrow-right text-warning mx-1"></i> @item.MaDiemDen</div>
+                                <div class="text-white fw-semibold small">@item.MaDiemDi - @item.MaDiemDen</div>
                                 <div class="text-secondary" style="font-size: 0.74rem;">@item.TenChuyenDi</div>
                             </td>
                             <td class="text-nowrap">
@@ -134,6 +142,9 @@
                                     <button type="button"
                                             class="btn btn-glass btn-sm"
                                             data-id="@item.MaChuyenDi"
+                                            data-loaipt="@item.MaLoaiPT"
+                                            data-hang="@item.MaHang"
+                                            data-img="@item.HinhAnh"
                                             data-sohieu="@item.SoHieuChuyen"
                                             data-ten="@item.TenChuyenDi"
                                             data-pt="@item.PhuongTien"
@@ -148,7 +159,7 @@
                                             data-tiennghi="@item.TienNghi"
                                             data-tt="@item.TrangThai.ToString().ToLower()"
                                             onclick="moModalSuaChuyen(this)">
-                                        <i class="bi bi-pencil"></i> Sửa
+                                        Sửa
                                     </button>
                                     <form action="@Url.Action("ChuyenDi_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa chuyến đi @item.SoHieuChuyen?');" class="d-inline">
                                         @Html.AntiForgeryToken()
@@ -172,17 +183,17 @@
 <div class="modal fade" id="modalThemChuyen" tabindex="-1" aria-labelledby="modalThemChuyenLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content vth-modal-dark">
-            <form action="@Url.Action("ChuyenDi_Create", "Admin")" method="post">
+            <form action="@Url.Action("ChuyenDi_Create", "Admin")" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
                 <div class="modal-header border-secondary border-opacity-25">
-                    <h5 class="modal-title fw-bold text-white" id="modalThemChuyenLabel"><i class="bi bi-plus-circle text-warning me-2"></i>Thêm Chuyến Đi Mới</h5>
+                    <h5 class="modal-title fw-bold text-white" id="modalThemChuyenLabel">Thêm Chuyến Đi Mới</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
-                            <select name="MaLoaiPT" id="createMaLoaiPT" class="form-select form-control-vth" onchange="locHangTheoLoai(this.value)" required>
+                            <select name="MaLoaiPT" id="createMaLoaiPT" class="form-select form-control-vth" onchange="locHangTheoLoai(this.value, 'createMaHang')" required>
                                 @foreach (var lp in loaiPTs)
                                 {
                                     <option value="@lp.MaLoaiPT">@lp.TenLoaiPT</option>
@@ -253,13 +264,70 @@
                             <input type="number" name="SoChoTrong" class="form-control form-control-vth" value="40" required min="1" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Hạng / Phân Loại</label>
-                            <input type="text" name="LoaiChuyen" class="form-control form-control-vth" maxlength="100" value="Tiêu chuẩn" required />
+                            <label class="form-label-vth">Trạng thái mở bán (Radio)</label>
+                            <div class="d-flex gap-3 pt-1">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="TrangThai" id="createTrangThaiMo" value="true" checked />
+                                    <label class="form-check-label text-white small" for="createTrangThaiMo">Mở bán</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="TrangThai" id="createTrangThaiDong" value="false" />
+                                    <label class="form-check-label text-secondary small" for="createTrangThaiDong">Tạm đóng</label>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label-vth">Tiện Nghi</label>
-                            <input type="text" name="TienNghi" class="form-control form-control-vth" maxlength="255" value="Điều hòa, Wifi, Cổng sạc, Nước suối, Khăn lạnh" />
+                            <label class="form-label-vth">Hạng / Phân Loại (Radio + Tùy chỉnh)</label>
+                            <div class="d-flex flex-wrap gap-3 mb-2">
+                                @for (int idx = 0; idx < loaiChuyenPresets.Length; idx++)
+                                {
+                                    var lc = loaiChuyenPresets[idx];
+                                    string rId = "createLoaiPreset_" + idx;
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="CreateLoaiPreset" id="@rId" value="@lc" @(lc == "Tiêu chuẩn" ? "checked" : "") onclick="document.getElementById('createLoaiChuyen').value=this.value" />
+                                        <label class="form-check-label text-light small" for="@rId">@lc</label>
+                                    </div>
+                                }
+                            </div>
+                            <input type="text" name="LoaiChuyen" id="createLoaiChuyen" class="form-control form-control-vth" maxlength="100" value="Tiêu chuẩn" required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Chọn Ảnh Có Sẵn</label>
+                            <select name="HinhAnh" id="createHinhAnh" class="form-select form-control-vth" onchange="capNhatXemTruocAnh('createHinhAnh', 'createImgPreview', 'createHinhAnhFile')">
+                                <option value="">-- Mặc định theo logo hãng --</option>
+                                @foreach (var img in anhMau)
+                                {
+                                    <option value="@img">@System.IO.Path.GetFileName(img)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Hoặc Tải Ảnh Mới (JPG/PNG/WEBP, &le; 2MB)</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="file" name="HinhAnhFile" id="createHinhAnhFile" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-vth" onchange="xemTruocAnhUpload(this, 'createImgPreview')" />
+                                <img id="createImgPreview" src="@Url.Content("~/Content/img/Vietnam-Airlines.jpg")" alt="Xem trước ảnh" class="rounded border border-secondary border-opacity-50" style="width: 72px; height: 42px; object-fit: contain; background: #fff; padding: 2px; flex-shrink: 0;" />
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label-vth">Tiện Nghi Đi Kèm (Checkbox)</label>
+                            <div class="row g-2 mb-2">
+                                @for (int cIdx = 0; cIdx < tienNghiPresets.Length; cIdx++)
+                                {
+                                    var tn = tienNghiPresets[cIdx];
+                                    string cbId = "createTn_" + cIdx;
+                                    bool defChecked = tn == "Điều hòa" || tn == "Wifi" || tn == "Cổng sạc USB" || tn == "Nước uống";
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="TienNghiChon" id="@cbId" value="@tn" @(defChecked ? "checked" : "") />
+                                            <label class="form-check-label text-light small" for="@cbId">@tn</label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <input type="text" name="TienNghiThem" class="form-control form-control-vth form-control-sm" maxlength="120" placeholder="Tiện nghi khác (ngăn cách bởi dấu phẩy)..." />
                         </div>
                     </div>
                 </div>
@@ -275,26 +343,45 @@
 <div class="modal fade" id="modalSuaChuyen" tabindex="-1" aria-labelledby="modalSuaChuyenLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content vth-modal-dark">
-            <form action="@Url.Action("ChuyenDi_Edit", "Admin")" method="post">
+            <form action="@Url.Action("ChuyenDi_Edit", "Admin")" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="MaChuyenDi" id="editMaChuyenDi" />
                 <div class="modal-header border-secondary border-opacity-25">
-                    <h5 class="modal-title fw-bold text-white" id="modalSuaChuyenLabel"><i class="bi bi-pencil-square text-info me-2"></i>Cập Nhật Chuyến Đi</h5>
+                    <h5 class="modal-title fw-bold text-white" id="modalSuaChuyenLabel">Cập Nhật Chuyến Đi</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-4">
+                            <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
+                            <select name="MaLoaiPT" id="editMaLoaiPT" class="form-select form-control-vth" onchange="locHangTheoLoai(this.value, 'editMaHang')" required>
+                                @foreach (var lp in loaiPTs)
+                                {
+                                    <option value="@lp.MaLoaiPT">@lp.TenLoaiPT</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-vth">Hãng Vận Chuyển <span class="text-danger">*</span></label>
+                            <select name="MaHang" id="editMaHang" class="form-select form-control-vth" required>
+                                @foreach (var h in hangs)
+                                {
+                                    <option value="@h.MaHang" data-pt="@h.MaLoaiPT">@h.TenHang</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
                             <label class="form-label-vth">Số Hiệu Chuyến <span class="text-danger">*</span></label>
-                            <input type="text" name="SoHieuChuyen" id="editSoHieuChuyen" class="form-control form-control-vth" required />
+                            <input type="text" name="SoHieuChuyen" id="editSoHieuChuyen" class="form-control form-control-vth" maxlength="50" required />
                         </div>
-                        <div class="col-md-4">
+
+                        <div class="col-md-6">
                             <label class="form-label-vth">Tên Chuyến Đi <span class="text-danger">*</span></label>
-                            <input type="text" name="TenChuyenDi" id="editTenChuyenDi" class="form-control form-control-vth" required />
+                            <input type="text" name="TenChuyenDi" id="editTenChuyenDi" class="form-control form-control-vth" maxlength="200" required />
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label class="form-label-vth">Phương Tiện <span class="text-danger">*</span></label>
-                            <input type="text" name="PhuongTien" id="editPhuongTien" class="form-control form-control-vth" required />
+                            <input type="text" name="PhuongTien" id="editPhuongTien" class="form-control form-control-vth" maxlength="100" required />
                         </div>
 
                         <div class="col-md-6">
@@ -338,20 +425,68 @@
                             <input type="number" name="SoChoTrong" id="editSoChoTrong" class="form-control form-control-vth" required min="0" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Hạng / Phân Loại</label>
-                            <input type="text" name="LoaiChuyen" id="editLoaiChuyen" class="form-control form-control-vth" required />
-                        </div>
-
-                        <div class="col-12">
-                            <label class="form-label-vth">Tiện Nghi</label>
-                            <input type="text" name="TienNghi" id="editTienNghi" class="form-control form-control-vth" />
-                        </div>
-
-                        <div class="col-12">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" name="TrangThai" id="editTrangThaiChuyen" value="true" />
-                                <label class="form-check-label text-white small" for="editTrangThaiChuyen">Đang mở bán vé</label>
+                            <label class="form-label-vth">Trạng thái (Radio)</label>
+                            <div class="d-flex gap-3 pt-1">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="TrangThai" id="editTrangThaiMo" value="true" />
+                                    <label class="form-check-label text-white small" for="editTrangThaiMo">Mở bán</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="TrangThai" id="editTrangThaiDong" value="false" />
+                                    <label class="form-check-label text-secondary small" for="editTrangThaiDong">Tạm đóng</label>
+                                </div>
                             </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label-vth">Hạng / Phân Loại (Radio + Tùy chỉnh)</label>
+                            <div class="d-flex flex-wrap gap-3 mb-2">
+                                @for (int idx = 0; idx < loaiChuyenPresets.Length; idx++)
+                                {
+                                    var lc = loaiChuyenPresets[idx];
+                                    string rId = "editLoaiPreset_" + idx;
+                                    <div class="form-check">
+                                        <input class="form-check-input edit-loaichuyen-radio" type="radio" name="EditLoaiPreset" id="@rId" value="@lc" onclick="document.getElementById('editLoaiChuyen').value=this.value" />
+                                        <label class="form-check-label text-light small" for="@rId">@lc</label>
+                                    </div>
+                                }
+                            </div>
+                            <input type="text" name="LoaiChuyen" id="editLoaiChuyen" class="form-control form-control-vth" maxlength="100" required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Hình Ảnh Đang Chọn</label>
+                            <select name="HinhAnh" id="editHinhAnh" class="form-select form-control-vth" onchange="capNhatXemTruocAnh('editHinhAnh', 'editImgPreview', 'editHinhAnhFile')">
+                                @foreach (var img in anhMau)
+                                {
+                                    <option value="@img">@System.IO.Path.GetFileName(img)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Hoặc Tải Ảnh Mới (&le; 2MB)</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="file" name="HinhAnhFile" id="editHinhAnhFile" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-vth" onchange="xemTruocAnhUpload(this, 'editImgPreview')" />
+                                <img id="editImgPreview" src="@Url.Content("~/Content/img/Vietnam-Airlines.jpg")" alt="Xem trước ảnh" class="rounded border border-secondary border-opacity-50" style="width: 72px; height: 42px; object-fit: contain; background: #fff; padding: 2px; flex-shrink: 0;" />
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label-vth">Tiện Nghi (Checkbox + Bổ sung)</label>
+                            <div class="row g-2 mb-2">
+                                @for (int cIdx = 0; cIdx < tienNghiPresets.Length; cIdx++)
+                                {
+                                    var tn = tienNghiPresets[cIdx];
+                                    string cbId = "editTn_" + cIdx;
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input edit-tiennghi-cb" type="checkbox" name="TienNghiChon" id="@cbId" value="@tn" />
+                                            <label class="form-check-label text-light small" for="@cbId">@tn</label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <input type="text" name="TienNghiThem" id="editTienNghiThem" class="form-control form-control-vth form-control-sm" maxlength="120" placeholder="Tiện nghi khác (ngăn cách bởi dấu phẩy)..." />
                         </div>
                     </div>
                 </div>
@@ -366,32 +501,88 @@
 
 @section scripts {
     <script>
-        function locHangTheoLoai(maLoaiPT) {
-            var sel = document.getElementById('createMaHang');
+        var vthRootUrl = '@Url.Content("~/")';
+
+        function locHangTheoLoai(maLoaiPT, targetSelectId, desiredHangId) {
+            var sel = document.getElementById(targetSelectId || 'createMaHang');
             if (!sel) return;
             var firstVisible = null;
+            var matchedDesired = false;
             Array.prototype.forEach.call(sel.options, function (opt) {
                 var match = opt.getAttribute('data-pt') === String(maLoaiPT);
                 opt.hidden = !match;
                 opt.disabled = !match;
-                if (match && !firstVisible) firstVisible = opt;
+                if (match) {
+                    if (!firstVisible) firstVisible = opt;
+                    if (desiredHangId && opt.value === String(desiredHangId)) {
+                        matchedDesired = true;
+                    }
+                }
             });
-            if (firstVisible) {
+            if (matchedDesired) {
+                sel.value = String(desiredHangId);
+            } else if (firstVisible) {
                 sel.value = firstVisible.value;
             }
         }
 
+        function capNhatXemTruocAnh(selectId, previewId, fileInputId) {
+            var sel = document.getElementById(selectId);
+            var img = document.getElementById(previewId);
+            var fileInput = document.getElementById(fileInputId);
+            if (fileInput) fileInput.value = '';
+            if (sel && img) {
+                var val = sel.value || 'Content/img/Vietnam-Airlines.jpg';
+                img.src = vthRootUrl + val.replace(/^\/+/, '');
+            }
+        }
+
+        function xemTruocAnhUpload(input, previewId) {
+            var img = document.getElementById(previewId);
+            if (!input.files || !input.files[0]) return;
+            var file = input.files[0];
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Ảnh tải lên không được vượt quá 2 MB.');
+                input.value = '';
+                return;
+            }
+            var extOk = /\.(jpe?g|png|webp)$/i.test(file.name);
+            if (!extOk) {
+                alert('Chỉ chấp nhận định dạng JPG, JPEG, PNG hoặc WEBP.');
+                input.value = '';
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                if (img && ev.target && ev.target.result) {
+                    img.src = ev.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             var loaiSel = document.getElementById('createMaLoaiPT');
-            if (loaiSel) locHangTheoLoai(loaiSel.value);
+            if (loaiSel) locHangTheoLoai(loaiSel.value, 'createMaHang');
         });
 
         function moModalSuaChuyen(btn) {
+            var loaiPt = btn.getAttribute('data-loaipt') || '1';
+            var hangId = btn.getAttribute('data-hang') || '';
             document.getElementById('editMaChuyenDi').value = btn.getAttribute('data-id') || '';
+            document.getElementById('editMaLoaiPT').value = loaiPt;
+            locHangTheoLoai(loaiPt, 'editMaHang', hangId);
+
             document.getElementById('editSoHieuChuyen').value = btn.getAttribute('data-sohieu') || '';
             document.getElementById('editTenChuyenDi').value = btn.getAttribute('data-ten') || '';
             document.getElementById('editPhuongTien').value = btn.getAttribute('data-pt') || '';
-            document.getElementById('editLoaiChuyen').value = btn.getAttribute('data-loai') || '';
+
+            var loaiVal = btn.getAttribute('data-loai') || '';
+            document.getElementById('editLoaiChuyen').value = loaiVal;
+            document.querySelectorAll('.edit-loaichuyen-radio').forEach(function (rb) {
+                rb.checked = (rb.value.toLowerCase() === loaiVal.trim().toLowerCase());
+            });
+
             document.getElementById('editMaDiemDi').value = btn.getAttribute('data-from') || '';
             document.getElementById('editMaDiemDen').value = btn.getAttribute('data-to') || '';
             document.getElementById('editGioKhoiHanh').value = btn.getAttribute('data-giodi') || '';
@@ -399,8 +590,36 @@
             document.getElementById('editThoiGianDiChuyen').value = btn.getAttribute('data-tg') || '';
             document.getElementById('editGiaCoBan').value = btn.getAttribute('data-gia') || '10000';
             document.getElementById('editSoChoTrong').value = btn.getAttribute('data-cho') || '0';
-            document.getElementById('editTienNghi').value = btn.getAttribute('data-tiennghi') || '';
-            document.getElementById('editTrangThaiChuyen').checked = btn.getAttribute('data-tt') === 'true';
+
+            var imgPath = btn.getAttribute('data-img') || 'Content/img/Vietnam-Airlines.jpg';
+            var imgSel = document.getElementById('editHinhAnh');
+            var hasOpt = Array.prototype.some.call(imgSel.options, function (o) { return o.value === imgPath; });
+            if (!hasOpt && imgPath) {
+                var extraOpt = document.createElement('option');
+                extraOpt.value = imgPath;
+                extraOpt.textContent = imgPath;
+                imgSel.appendChild(extraOpt);
+            }
+            imgSel.value = imgPath;
+            document.getElementById('editHinhAnhFile').value = '';
+            document.getElementById('editImgPreview').src = vthRootUrl + imgPath.replace(/^\/+/, '');
+
+            var rawTn = btn.getAttribute('data-tiennghi') || '';
+            var parts = rawTn.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+            var lowerParts = parts.map(function (s) { return s.toLowerCase(); });
+            var matchedLower = [];
+            document.querySelectorAll('.edit-tiennghi-cb').forEach(function (cb) {
+                var key = cb.value.toLowerCase();
+                var hit = lowerParts.indexOf(key) >= 0;
+                cb.checked = hit;
+                if (hit) matchedLower.push(key);
+            });
+            var extras = parts.filter(function (p) { return matchedLower.indexOf(p.toLowerCase()) < 0; });
+            document.getElementById('editTienNghiThem').value = extras.join(', ');
+
+            var isMo = btn.getAttribute('data-tt') === 'true';
+            document.getElementById('editTrangThaiMo').checked = isMo;
+            document.getElementById('editTrangThaiDong').checked = !isMo;
 
             var modal = new bootstrap.Modal(document.getElementById('modalSuaChuyen'));
             modal.show();

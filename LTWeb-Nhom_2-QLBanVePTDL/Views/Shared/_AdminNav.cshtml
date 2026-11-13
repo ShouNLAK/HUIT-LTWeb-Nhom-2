@@ -9,7 +9,7 @@
             <div class="d-flex align-items-center gap-3">
                 <img src="@Url.Content("~/Content/img/Logo.jpg")" alt="Viet Travel Hub" class="brand-crest-img" style="width: 44px; height: 44px;" />
                 <div>
-                    <span class="badge-type badge-bus mb-1"><i class="bi bi-shield-check"></i> Cổng Quản Trị Hệ Thống</span>
+                    <span class="badge-type badge-bus mb-1">Cổng Quản Trị Hệ Thống</span>
                     <h4 class="text-white fw-bold mb-0">Viet Travel Hub Control</h4>
                 </div>
             </div>
@@ -21,12 +21,12 @@
                     </span>
                 }
                 <a href="@Url.Action("Index", "Home")" class="btn btn-glass btn-sm">
-                    <i class="bi bi-box-arrow-up-right"></i> Xem trang khách
+                    Xem trang khách
                 </a>
                 <form action="@Url.Action("Logout", "Account")" method="post" class="d-inline m-0">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="btn btn-outline-danger btn-sm">
-                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                        Đăng xuất
                     </button>
                 </form>
             </div>
@@ -34,25 +34,31 @@
 
         <div class="segmented-pills w-100">
             <a href="@Url.Action("Index", "Admin")" class="segmented-pill-item @(currentAction == "Index" ? "active" : "")">
-                <i class="bi bi-speedometer2"></i> Tổng Quan
+                Tổng Quan
+            </a>
+            <a href="@Url.Action("DoanhThu", "Admin")" class="segmented-pill-item @(currentAction == "DoanhThu" ? "active" : "")">
+                Doanh Thu
+            </a>
+            <a href="@Url.Action("LoaiPT_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("LoaiPT") ? "active" : "")">
+                Loại Phương Tiện
             </a>
             <a href="@Url.Action("TuyenDuong_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("TuyenDuong") ? "active" : "")">
-                <i class="bi bi-signpost-2"></i> Tuyến Đường
+                Tuyến Đường
             </a>
             <a href="@Url.Action("ChuyenDi_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("ChuyenDi") ? "active" : "")">
-                <i class="bi bi-airplane-engines"></i> Chuyến Đi
+                Chuyến Đi
             </a>
             <a href="@Url.Action("HoaDon_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("HoaDon") ? "active" : "")">
-                <i class="bi bi-receipt"></i> Hóa Đơn &amp; Vé
+                Hóa Đơn &amp; Vé
             </a>
             <a href="@Url.Action("KhuyenMai_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("KhuyenMai") ? "active" : "")">
-                <i class="bi bi-ticket-perforated"></i> Khuyến Mãi
+                Khuyến Mãi
             </a>
             <a href="@Url.Action("NguoiDung_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("NguoiDung") ? "active" : "")">
-                <i class="bi bi-people"></i> Người Dùng
+                Người Dùng
             </a>
             <a href="@Url.Action("LienHe_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("LienHe") ? "active" : "")">
-                <i class="bi bi-envelope-paper"></i> Hộp Thư
+                Hộp Thư
             </a>
         </div>
     </div>

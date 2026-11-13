@@ -15,21 +15,15 @@
     function hienThongBao(noiDung, loai, thoiGian) {
         var wrap = damBaoToastWrap();
         var item = document.createElement("div");
-        var icon = "bi-info-circle-fill";
         var cls = "vth-toast-info";
         if (loai === "success") {
-            icon = "bi-check-circle-fill";
             cls = "vth-toast-success";
         } else if (loai === "warn" || loai === "danger") {
-            icon = "bi-exclamation-triangle-fill";
             cls = "vth-toast-warn";
         }
         item.className = "vth-toast " + cls;
-        var iconEl = document.createElement("i");
-        iconEl.className = "bi " + (/^bi-[a-z0-9-]+$/i.test(icon) ? icon : "bi-info-circle-fill");
         var textEl = document.createElement("div");
         textEl.textContent = String(noiDung || "");
-        item.appendChild(iconEl);
         item.appendChild(textEl);
         wrap.appendChild(item);
 
@@ -374,7 +368,7 @@
                 var oldHtml = btnEl.getAttribute("data-orig-html") || btnEl.innerHTML;
                 btnEl.setAttribute("data-orig-html", oldHtml);
                 btnEl.classList.add("is-copied");
-                btnEl.innerHTML = "<i class='bi bi-check2-circle'></i> <span>Đã lưu</span>";
+                btnEl.textContent = "Đã lưu";
                 setTimeout(function () {
                     btnEl.classList.remove("is-copied");
                     btnEl.innerHTML = oldHtml;
@@ -649,7 +643,58 @@
         window.swapSearchLocations = swapSearchLocations;
         window.setQuickDate = setQuickDate;
 
+        function khoiTaoMenuHaiCap() {
+            var drops = document.querySelectorAll(".vth-nav-dropdown");
+            if (!drops.length) {
+                return;
+            }
+            function closeAll(except) {
+                drops.forEach(function (d) {
+                    if (d !== except) {
+                        d.classList.remove("is-open");
+                        var c = d.querySelector(".vth-nav-caret");
+                        if (c) c.setAttribute("aria-expanded", "false");
+                    }
+                });
+            }
+            drops.forEach(function (drop) {
+                var caret = drop.querySelector(".vth-nav-caret");
+                if (!caret) return;
+                function toggle(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var next = !drop.classList.contains("is-open");
+                    closeAll(drop);
+                    drop.classList.toggle("is-open", next);
+                    caret.setAttribute("aria-expanded", next ? "true" : "false");
+                }
+                caret.addEventListener("click", toggle);
+                caret.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter" || e.key === " ") toggle(e);
+                });
+            });
+            document.addEventListener("click", function (e) {
+                if (!e.target.closest(".vth-nav-dropdown")) closeAll(null);
+            });
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") closeAll(null);
+            });
+        }
+
+        function khoiTaoModalPortal() {
+            function moveToBody(modal) {
+                if (modal && modal.parentNode && modal.parentNode !== document.body && !modal.closest("form")) {
+                    document.body.appendChild(modal);
+                }
+            }
+            document.querySelectorAll(".vth-main .modal").forEach(moveToBody);
+            document.addEventListener("show.bs.modal", function (e) {
+                moveToBody(e.target);
+            });
+        }
+
         document.addEventListener("DOMContentLoaded", function () {
+            khoiTaoModalPortal();
             khoiTaoReveal();
             khoiTaoScroll();
             khoiTaoChuyenTrang();
@@ -657,5 +702,6 @@
             khoiTaoHeroSlides();
             khoiTaoTuongTacTrangChu();
             khoiTaoFaq();
+            khoiTaoMenuHaiCap();
         });
     }) ();

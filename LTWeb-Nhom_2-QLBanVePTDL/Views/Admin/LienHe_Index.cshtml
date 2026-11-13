@@ -17,14 +17,14 @@
     @if (TempData["ThongBao"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThongBao"]
+            @TempData["ThongBao"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
     @if (TempData["Loi"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]
+            @TempData["Loi"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -32,8 +32,7 @@
     @if (Model == null || !Model.Any())
     {
         <div class="card-vth p-5 text-center">
-            <i class="bi bi-envelope-check text-secondary fs-1"></i>
-            <h5 class="text-white fw-bold mt-3">Hộp thư đang trống</h5>
+            <h5 class="text-white fw-bold mt-2">Hộp thư đang trống</h5>
         </div>
     }
     else
@@ -56,7 +55,7 @@
                                 }
                             </div>
                             <div class="small text-secondary mt-1">
-                                Gửi bởi <strong class="text-info">@lh.HoTen</strong> · @lh.Email @(!string.IsNullOrEmpty(lh.SoDienThoai) ? "· " + lh.SoDienThoai : "") · @lh.NgayGui.ToString("dd/MM/yyyy HH:mm")
+                                Gửi bởi <strong class="text-info">@lh.HoTen</strong> - @lh.Email @(!string.IsNullOrEmpty(lh.SoDienThoai) ? "- " + lh.SoDienThoai : "") - @lh.NgayGui.ToString("dd/MM/yyyy HH:mm")
                             </div>
                         </div>
                         <div class="d-flex gap-2">
@@ -64,7 +63,6 @@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@lh.MaLienHe" />
                                 <button type="submit" class="btn @(lh.DaXuLy ? "btn-glass" : "btn-gradient-success") btn-sm">
-                                    <i class="bi @(lh.DaXuLy ? "bi-arrow-counterclockwise" : "bi-check2-circle")"></i>
                                     @(lh.DaXuLy ? "Đánh dấu chưa xử lý" : "Đánh dấu đã xử lý")
                                 </button>
                             </form>
