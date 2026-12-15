@@ -2169,3 +2169,82 @@
     color: #fcd34d;
     background: rgba(255, 255, 255, 0.06);
 }
+
+.vth-weather-pill,
+.vth-weather-inline,
+.vth-weather-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.vth-weather-pill {
+    padding: 0.24rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(11, 14, 20, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    font-size: 0.72rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+.vth-weather-inline {
+    padding: 0.14rem 0.42rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    font-size: 0.69rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.vth-weather-detail {
+    padding: 0.28rem 0.66rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f1f5f9;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.vth-weather-pill.tone-warm i,
+.vth-weather-inline.tone-warm i,
+.vth-weather-detail.tone-warm i { color: #fbbf24; }
+
+.vth-weather-pill.tone-cool i,
+.vth-weather-inline.tone-cool i,
+.vth-weather-detail.tone-cool i { color: #67e8f9; }
+
+.vth-weather-pill.tone-rain i,
+.vth-weather-inline.tone-rain i,
+.vth-weather-detail.tone-rain i { color: #38bdf8; }
+
+.vth-weather-pill.tone-storm i,
+.vth-weather-inline.tone-storm i,
+.vth-weather-detail.tone-storm i { color: #c084fc; }
+
+.vth-weather-pill.tone-night i,
+.vth-weather-inline.tone-night i,
+.vth-weather-detail.tone-night i { color: #a5b4fc; }
+
+.vth-weather-pill.tone-neutral i,
+.vth-weather-inline.tone-neutral i,
+.vth-weather-detail.tone-neutral i { color: #cbd5e1; }
+
+@media (max-width: 575.98px) {
+    .vth-weather-detail {
+        white-space: normal;
+        text-align: center;
+        font-size: 0.67rem;
+        padding: 0.22rem 0.45rem;
+        gap: 0.22rem;
+    }
+}

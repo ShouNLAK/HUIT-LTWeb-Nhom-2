@@ -150,6 +150,7 @@
     <Compile Include="Models\HoanTienService.cs" />
     <Compile Include="Models\SoatVeService.cs" />
     <Compile Include="Models\ThongTinDatCho.cs" />
+    <Compile Include="Models\ThoiTietService.cs" />
     <Compile Include="Models\TinhTrangDon.cs" />
     <Compile Include="Models\VnValidation.cs" />
     <Compile Include="Models\VnpayClient.cs" />

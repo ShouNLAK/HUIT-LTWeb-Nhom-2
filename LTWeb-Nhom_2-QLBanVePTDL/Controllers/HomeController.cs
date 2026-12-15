@@ -46,6 +46,15 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             return View("~/Views/Shared/Error.cshtml");
         }
 
+        [HttpGet]
+        public ActionResult ThoiTiet(string codes)
+        {
+            var danhSach = (codes ?? "")
+                .Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var duLieu = ThoiTietService.MacDinh.LayThoiTiet(danhSach);
+            return Json(new { success = true, data = duLieu }, JsonRequestBehavior.AllowGet);
+        }
+
         private void LuuTamLienHe(string hoTen, string email, string sdt, string tieuDe, string noiDung)
         {
             TempData["LienHe_HoTen"] = hoTen;

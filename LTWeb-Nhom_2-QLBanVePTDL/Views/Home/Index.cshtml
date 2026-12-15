@@ -385,7 +385,7 @@
             string regionCode = (d.MaDiaDiem == "HAN" || d.MaDiaDiem == "HPH" || d.MaDiaDiem == "VDO")
                 ? "bac"
                 : ((d.MaDiaDiem == "SGN" || d.MaDiaDiem == "PQC" || d.MaDiaDiem == "VCA") ? "nam" : "trung");
-            string regionName = regionCode == "bac" ? "Miền Bắc" : (regionCode == "nam" ? "Miền Nam" : "Miền Trung & Cao Nguyên");
+            string regionName = regionCode == "bac" ? "Miền Bắc" : (regionCode == "nam" ? "Miền Nam" : "Miền Trung");
             string destUrl = !string.IsNullOrEmpty(d.TenSanBay)
                 ? Url.Action("Index", "MayBay", new { to = d.MaDiaDiem })
                 : (!string.IsNullOrEmpty(d.TenGaTau)
@@ -400,19 +400,22 @@
                             <span class="badge bg-dark bg-opacity-75 border border-warning border-opacity-50 text-warning fw-bold px-2 py-1">@d.MaDiaDiem</span>
                             <span class="bento-region-tag">@regionName</span>
                         </div>
-                        <div class="bento-mode-icons">
-                            @if (!string.IsNullOrEmpty(d.TenSanBay))
-                            {
-                                <span class="bento-mode-dot is-flight" title="Có đường bay">Bay</span>
-                            }
-                            @if (!string.IsNullOrEmpty(d.TenGaTau))
-                            {
-                                <span class="bento-mode-dot is-train" title="Có ga tàu hỏa">Tàu</span>
-                            }
-                            @if (!string.IsNullOrEmpty(d.TenBenXe))
-                            {
-                                <span class="bento-mode-dot is-bus" title="Có tuyến xe khách VIP">Xe</span>
-                            }
+                        <div class="d-flex flex-column align-items-end gap-1">
+                            <div class="bento-mode-icons">
+                                @if (!string.IsNullOrEmpty(d.TenSanBay))
+                                {
+                                    <span class="bento-mode-dot is-flight" title="Có đường bay">Bay</span>
+                                }
+                                @if (!string.IsNullOrEmpty(d.TenGaTau))
+                                {
+                                    <span class="bento-mode-dot is-train" title="Có ga tàu hỏa">Tàu</span>
+                                }
+                                @if (!string.IsNullOrEmpty(d.TenBenXe))
+                                {
+                                    <span class="bento-mode-dot is-bus" title="Có tuyến xe khách VIP">Xe</span>
+                                }
+                            </div>
+                            <span class="vth-weather-pill d-none" data-weather-code="@d.MaDiaDiem" data-weather-name="@d.TenDiaDiem" data-weather-mode="pill"></span>
                         </div>
                     </div>
                     <div class="bento-tile-footer">
@@ -520,7 +523,10 @@
                         <div class="vth-flight-route-box mb-3">
                             <div>
                                 <div class="fs-4 fw-bold text-white lh-1">@f.GioKhoiHanh</div>
-                                <div class="small text-info fw-bold mt-1">@f.MaDiemDi</div>
+                                <div class="small text-info fw-bold mt-1 d-flex align-items-center gap-1 flex-wrap">
+                                    <span>@f.MaDiemDi</span>
+                                    <span class="vth-weather-inline d-none" data-weather-code="@f.MaDiemDi" data-weather-mode="inline"></span>
+                                </div>
                             </div>
                             <div class="vth-timeline px-2">
                                 <div class="vth-timeline-track"></div>
@@ -529,7 +535,10 @@
                             </div>
                             <div class="text-end">
                                 <div class="fs-4 fw-bold text-white lh-1">@f.GioDen</div>
-                                <div class="small text-warning fw-bold mt-1">@f.MaDiemDen</div>
+                                <div class="small text-warning fw-bold mt-1 d-flex align-items-center justify-content-end gap-1 flex-wrap">
+                                    <span class="vth-weather-inline d-none" data-weather-code="@f.MaDiemDen" data-weather-mode="inline"></span>
+                                    <span>@f.MaDiemDen</span>
+                                </div>
                             </div>
                         </div>
 
@@ -606,8 +615,9 @@
                                     <span class="badge-type badge-train">@t.SoHieuChuyen</span>
                                     <span class="fw-bold text-white text-truncate">@t.TenChuyenDi</span>
                                 </div>
-                                <div class="small text-secondary mt-1">
-                                    <strong class="text-white">@t.GioKhoiHanh</strong> (@t.MaDiemDi) - <strong class="text-white">@t.GioDen</strong> (@t.MaDiemDen), @t.ThoiGianDiChuyen
+                                <div class="small text-secondary mt-1 d-flex align-items-center gap-1 flex-wrap">
+                                    <span><strong class="text-white">@t.GioKhoiHanh</strong> (@t.MaDiemDi) - <strong class="text-white">@t.GioDen</strong> (@t.MaDiemDen), @t.ThoiGianDiChuyen</span>
+                                    <span class="vth-weather-inline d-none" data-weather-code="@t.MaDiemDen" data-weather-mode="inline"></span>
                                 </div>
                             </div>
                         </div>
@@ -671,8 +681,9 @@
                                     <span class="badge-type badge-bus">@x.SoHieuChuyen</span>
                                     <span class="fw-bold text-white text-truncate">@hangTen</span>
                                 </div>
-                                <div class="small text-secondary mt-1">
-                                    <strong class="text-white">@x.GioKhoiHanh</strong> (@x.MaDiemDi) - <strong class="text-white">@x.GioDen</strong> (@x.MaDiemDen), @x.PhuongTien
+                                <div class="small text-secondary mt-1 d-flex align-items-center gap-1 flex-wrap">
+                                    <span><strong class="text-white">@x.GioKhoiHanh</strong> (@x.MaDiemDi) - <strong class="text-white">@x.GioDen</strong> (@x.MaDiemDen), @x.PhuongTien</span>
+                                    <span class="vth-weather-inline d-none" data-weather-code="@x.MaDiemDen" data-weather-mode="inline"></span>
                                 </div>
                             </div>
                         </div>
@@ -732,7 +743,10 @@
                 <tbody>
                     <tr>
                         <td>
-                            <div class="fw-bold text-white">TP. Hồ Chí Minh - Hà Nội</div>
+                            <div class="fw-bold text-white d-flex align-items-center gap-2 flex-wrap">
+                                <span>TP. Hồ Chí Minh - Hà Nội</span>
+                                <span class="vth-weather-inline d-none" data-weather-code="HAN" data-weather-name="Hà Nội" data-weather-mode="inline"></span>
+                            </div>
                             <div class="small text-secondary">Trục Bắc Nam huyết mạch</div>
                         </td>
                         <td>
@@ -747,7 +761,10 @@
                     </tr>
                     <tr>
                         <td>
-                            <div class="fw-bold text-white">TP. Hồ Chí Minh - Đà Nẵng</div>
+                            <div class="fw-bold text-white d-flex align-items-center gap-2 flex-wrap">
+                                <span>TP. Hồ Chí Minh - Đà Nẵng</span>
+                                <span class="vth-weather-inline d-none" data-weather-code="DAD" data-weather-name="Đà Nẵng" data-weather-mode="inline"></span>
+                            </div>
                             <div class="small text-secondary">Kết nối miền di sản</div>
                         </td>
                         <td class="text-info fw-semibold">1g20p, từ 890.000 đ</td>
@@ -762,7 +779,10 @@
                     </tr>
                     <tr>
                         <td>
-                            <div class="fw-bold text-white">TP. Hồ Chí Minh - Đà Lạt</div>
+                            <div class="fw-bold text-white d-flex align-items-center gap-2 flex-wrap">
+                                <span>TP. Hồ Chí Minh - Đà Lạt</span>
+                                <span class="vth-weather-inline d-none" data-weather-code="DLI" data-weather-name="Đà Lạt" data-weather-mode="inline"></span>
+                            </div>
                             <div class="small text-secondary">Cao nguyên ngàn thông</div>
                         </td>
                         <td class="text-info fw-semibold">55p, từ 840.000 đ</td>
@@ -777,7 +797,10 @@
                     </tr>
                     <tr>
                         <td>
-                            <div class="fw-bold text-white">Đà Nẵng - Huế (Đèo Hải Vân)</div>
+                            <div class="fw-bold text-white d-flex align-items-center gap-2 flex-wrap">
+                                <span>Đà Nẵng - Huế (Đèo Hải Vân)</span>
+                                <span class="vth-weather-inline d-none" data-weather-code="HUI" data-weather-name="Huế" data-weather-mode="inline"></span>
+                            </div>
                             <div class="small text-secondary">Cung đường tàu đẹp nhất VN</div>
                         </td>
                         <td class="text-secondary">-</td>

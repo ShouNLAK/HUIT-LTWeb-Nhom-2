@@ -248,6 +248,7 @@
                     resultsEl.innerHTML = newResults.innerHTML;
                     resultsEl.classList.remove("is-updating");
                     ganAnimationCucBo(resultsEl);
+                    khoiTaoThoiTiet(resultsEl);
 
                     if (doc.title) {
                         document.title = doc.title;
@@ -638,11 +639,127 @@
             });
         }
 
+        var weatherCache = {};
+        var weatherInFlight = {};
+        var SAFE_WEATHER_ICONS = {
+            "bi-sun-fill": true,
+            "bi-moon-stars-fill": true,
+            "bi-cloud-sun-fill": true,
+            "bi-cloud-moon-fill": true,
+            "bi-clouds-fill": true,
+            "bi-cloud-fog2-fill": true,
+            "bi-cloud-drizzle-fill": true,
+            "bi-cloud-rain-fill": true,
+            "bi-cloud-rain-heavy-fill": true,
+            "bi-snow2": true,
+            "bi-cloud-lightning-rain-fill": true,
+            "bi-thermometer-half": true
+        };
+        var SAFE_WEATHER_TONES = {
+            "warm": true,
+            "cool": true,
+            "rain": true,
+            "storm": true,
+            "night": true,
+            "neutral": true
+        };
+
+        function apDungThoiTietNode(el, info) {
+            if (!el || !info || typeof info.NhietDoTron !== "number") {
+                return;
+            }
+            var mode = el.getAttribute("data-weather-mode") || "inline";
+            var iconCls = SAFE_WEATHER_ICONS[info.Icon] ? info.Icon : "bi-thermometer-half";
+            var tone = SAFE_WEATHER_TONES[info.Tone] ? info.Tone : "neutral";
+            var tempLabel = Math.round(info.NhietDoTron) + "\u00b0C";
+            var cityName = el.getAttribute("data-weather-name") || info.TenDiaDiem || info.MaDiaDiem || "";
+            var desc = info.MoTa || "";
+            var updated = info.CapNhatLuc ? " (" + info.CapNhatLuc + ")" : "";
+            var exactTemp = (typeof info.NhietDo === "number" ? info.NhietDo.toFixed(1).replace(".", ",") : Math.round(info.NhietDoTron)) + "\u00b0C";
+
+            el.textContent = "";
+            el.classList.remove("d-none", "tone-warm", "tone-cool", "tone-rain", "tone-storm", "tone-night", "tone-neutral");
+            el.classList.add("tone-" + tone);
+
+            var iconEl = document.createElement("i");
+            iconEl.className = "bi " + iconCls;
+            iconEl.setAttribute("aria-hidden", "true");
+            el.appendChild(iconEl);
+
+            var textEl = document.createElement("span");
+            textEl.textContent = mode === "detail" && desc ? (tempLabel + " \u00b7 " + desc) : tempLabel;
+            el.appendChild(textEl);
+
+            var tooltip = cityName + ": " + exactTemp + (desc ? " \u00b7 " + desc : "") + updated;
+            el.setAttribute("title", tooltip);
+            el.setAttribute("aria-label", tooltip);
+        }
+
+        function khoiTaoThoiTiet(rootEl) {
+            var scope = rootEl || document;
+            var nodes = scope.querySelectorAll("[data-weather-code]");
+            if (!nodes.length) {
+                return;
+            }
+            var apiUrl = document.body ? document.body.getAttribute("data-url-thoitiet") : null;
+            if (!apiUrl) {
+                return;
+            }
+
+            var missingMap = {};
+            var missingList = [];
+            nodes.forEach(function (el) {
+                var code = String(el.getAttribute("data-weather-code") || "").trim().toUpperCase();
+                if (!code) {
+                    return;
+                }
+                if (Object.prototype.hasOwnProperty.call(weatherCache, code)) {
+                    if (weatherCache[code]) {
+                        apDungThoiTietNode(el, weatherCache[code]);
+                    }
+                    return;
+                }
+                if (!missingMap[code] && !weatherInFlight[code]) {
+                    missingMap[code] = true;
+                    missingList.push(code);
+                }
+            });
+
+            if (!missingList.length) {
+                return;
+            }
+            missingList.forEach(function (c) { weatherInFlight[c] = true; });
+
+            var sep = apiUrl.indexOf("?") >= 0 ? "&" : "?";
+            fetch(apiUrl + sep + "codes=" + encodeURIComponent(missingList.join(",")), {
+                credentials: "same-origin",
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (res) {
+                    var data = (res && res.success && res.data) ? res.data : {};
+                    missingList.forEach(function (c) {
+                        delete weatherInFlight[c];
+                        weatherCache[c] = data[c] || null;
+                    });
+                    document.querySelectorAll("[data-weather-code]").forEach(function (el) {
+                        var code = String(el.getAttribute("data-weather-code") || "").trim().toUpperCase();
+                        if (weatherCache[code]) {
+                            apDungThoiTietNode(el, weatherCache[code]);
+                        }
+                    });
+                })
+                .catch(function () {
+                    missingList.forEach(function (c) { delete weatherInFlight[c]; });
+                });
+        }
+
         window.Vth = {
             toast: hienThongBao,
             swapLocations: swapSearchLocations,
             setQuickDate: setQuickDate,
-            copyCode: copyPromoCode
+            copyCode: copyPromoCode,
+            loadWeather: khoiTaoThoiTiet
         };
 
         window.swapSearchLocations = swapSearchLocations;
@@ -739,5 +856,6 @@
             khoiTaoFaq();
             khoiTaoMenuHaiCap();
             khoiTaoHanhViDataAttr();
+            khoiTaoThoiTiet(document);
         });
     }) ();
