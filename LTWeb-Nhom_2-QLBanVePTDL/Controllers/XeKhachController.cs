@@ -10,7 +10,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
     {
         private QLBanVePTDLEntities db = new QLBanVePTDLEntities();
 
-        public ActionResult Index(string from, string to, string date, string nhaXe, string gia, string sort, string q)
+        public ActionResult Index(string from, string to, string date, string nhaXe, string gia, string gio, string loaiXe, string sort, string q)
         {
             var query = db.tblChuyenDis.Where(c => c.MaLoaiPT == 3 && c.TrangThai);
 
@@ -54,6 +54,23 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 }
             }
 
+            // Lọc theo giờ khởi hành
+            if (!string.IsNullOrEmpty(gio))
+            {
+                switch (gio)
+                {
+                    case "sang": // 00:00 - 11:59
+                        query = query.Where(c => string.Compare(c.GioKhoiHanh, "12:00") < 0);
+                        break;
+                    case "chieu": // 12:00 - 17:59
+                        query = query.Where(c => string.Compare(c.GioKhoiHanh, "12:00") >= 0 && string.Compare(c.GioKhoiHanh, "18:00") < 0);
+                        break;
+                    case "toi": // 18:00 - 23:59
+                        query = query.Where(c => string.Compare(c.GioKhoiHanh, "18:00") >= 0);
+                        break;
+                }
+            }
+
             if (sort == "price_asc")
             {
                 query = query.OrderBy(c => c.GiaCoBan);
@@ -73,6 +90,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             ViewBag.Date = ngayHopLe;
             ViewBag.NhaXe = nhaXe;
             ViewBag.Gia = gia;
+            ViewBag.Gio = gio;
+            ViewBag.LoaiXe = loaiXe;
             ViewBag.Sort = sort;
             ViewBag.Q = keyword;
 
@@ -83,6 +102,30 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             ViewBag.NhaXes = db.tblHangVanChuyens.Where(h => h.MaLoaiPT == 3).ToList();
 
             var list = query.ToList();
+            if (!string.IsNullOrEmpty(loaiXe))
+            {
+                switch (loaiXe)
+                {
+                    case "giuong40":
+                        list = list.Where(c => SoDoCho.XacDinhMauXeKhach(c) == "SLEEPER_40").ToList();
+                        break;
+                    case "limo34":
+                        list = list.Where(c => SoDoCho.XacDinhMauXeKhach(c) == "LIMO_34").ToList();
+                        break;
+                    case "cabin":
+                        list = list.Where(c => {
+                            var m = SoDoCho.XacDinhMauXeKhach(c);
+                            return m == "CABIN_22" || m == "CABIN_24";
+                        }).ToList();
+                        break;
+                    case "ghevip":
+                        list = list.Where(c => {
+                            var m = SoDoCho.XacDinhMauXeKhach(c);
+                            return m == "LIMO_11" || m == "LIMO_20";
+                        }).ToList();
+                        break;
+                }
+            }
             SoDoCho.DongBoDanhSach(db, list);
             return View(list);
         }

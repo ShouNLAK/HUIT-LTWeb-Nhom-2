@@ -4,6 +4,15 @@
     var chuyenLienQuan = ViewBag.ChuyenLienQuan as List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>();
     string ngayMacDinh = DateTime.Now.ToString("yyyy-MM-dd");
     string tenHang = Model.tblHangVanChuyen != null ? Model.tblHangVanChuyen.TenHang : "Nhà xe đối tác";
+    string mauXe = LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.XacDinhMauXeKhach(Model);
+    bool xeMotTang = mauXe == "LIMO_11" || mauXe == "LIMO_20";
+    bool xeCabin = mauXe == "CABIN_22" || mauXe == "CABIN_24";
+    string tieuDeSoDo = xeMotTang ? "Sơ đồ khoang 1 tầng VIP" : (xeCabin ? "Sơ đồ Cabin 2 tầng riêng tư" : "Sơ đồ Tầng 1 & Tầng 2");
+    string moTaSoDo = xeMotTang
+        ? "Xe thiết kế 1 tầng ghế ngồi VIP rộng rãi (ký hiệu A), chọn trực tiếp vị trí ghế mong muốn trên sơ đồ trực quan."
+        : (xeCabin
+            ? "Chọn phòng Cabin tầng dưới (A) hoặc tầng trên (B) có rèm che riêng tư theo nhu cầu di chuyển."
+            : "Chọn đúng giường tầng dưới (A) hoặc tầng trên (B) theo nhu cầu di chuyển ban ngày hoặc qua đêm.");
     string logoHang = Model.tblHangVanChuyen != null && !string.IsNullOrEmpty(Model.tblHangVanChuyen.Logo)
         ? Model.tblHangVanChuyen.Logo
         : (string.IsNullOrEmpty(Model.HinhAnh) ? "Content/img/Phuong-Trang.png" : Model.HinhAnh);
@@ -80,8 +89,8 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <div class="p-3 rounded-3 h-100" style="background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.22);">
-                            <div class="text-warning fw-bold small mb-1">Sơ đồ Tầng 1 &amp; Tầng 2</div>
-                            <div class="small text-secondary">Chọn đúng giường tầng dưới (A) hoặc tầng trên (B) theo nhu cầu di chuyển ban ngày hoặc qua đêm.</div>
+                            <div class="text-warning fw-bold small mb-1">@tieuDeSoDo</div>
+                            <div class="small text-secondary">@moTaSoDo</div>
                         </div>
                     </div>
                     <div class="col-md-6">

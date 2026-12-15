@@ -8,6 +8,8 @@
     string dateVal = ViewBag.Date ?? DateTime.Now.ToString("yyyy-MM-dd");
     string nhaXeVal = ViewBag.NhaXe ?? "";
     string giaVal = ViewBag.Gia ?? "";
+    string gioVal = ViewBag.Gio ?? "";
+    string loaiXeVal = ViewBag.LoaiXe ?? "";
     string sortVal = ViewBag.Sort ?? "";
     string qVal = ViewBag.Q ?? "";
     string minDate = DateTime.Now.ToString("yyyy-MM-dd");
@@ -30,6 +32,8 @@
         <form action="@Url.Action("Index", "XeKhach")" method="get" data-vth-partial-form="true" data-vth-sync-form="true">
             <input type="hidden" name="nhaXe" value="@nhaXeVal" />
             <input type="hidden" name="gia" value="@giaVal" />
+            <input type="hidden" name="gio" value="@gioVal" />
+            <input type="hidden" name="loaiXe" value="@loaiXeVal" />
             <input type="hidden" name="sort" value="@sortVal" />
             <div class="row g-3 align-items-end">
                 <div class="col-md-3">
@@ -89,14 +93,14 @@
                 <div class="mb-4">
                     <div class="form-label-vth">Đối Tác Nhà Xe</div>
                     <div class="d-flex flex-column gap-2">
-                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, gia = giaVal, sort = sortVal, q = qVal })"
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, gia = giaVal, gio = gioVal, loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip justify-content-between @(string.IsNullOrEmpty(nhaXeVal) ? "active" : "")">
                             <span>Tất cả nhà xe</span>
                         </a>
                         @foreach (var nx in nhaXes)
                         {
-                            <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nx.MaHang, gia = giaVal, sort = sortVal, q = qVal })"
+                            <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nx.MaHang, gia = giaVal, gio = gioVal, loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
                                data-vth-partial="true"
                                class="filter-chip @(nhaXeVal == nx.MaHang.ToString() ? "active" : "")">
                                 <span class="carrier-logo-pill" style="width: 58px; height: 24px; padding: 2px 5px; border-radius: 6px;">
@@ -108,21 +112,60 @@
                     </div>
                 </div>
 
-                <div>
-                    <div class="form-label-vth">Mức Giá Vé</div>
+                <div class="mb-4 pt-3 border-top border-secondary border-opacity-25">
+                    <div class="form-label-vth mb-2">Mức Giá Vé</div>
                     <div class="d-flex flex-column gap-2">
-                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, sort = sortVal, q = qVal })"
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gio = gioVal, loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(string.IsNullOrEmpty(giaVal) ? "active" : "")">Mọi mức giá</a>
-                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = "1", sort = sortVal, q = qVal })"
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = "1", gio = gioVal, loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(giaVal == "1" ? "active" : "")">Dưới 300.000 đ</a>
-                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = "2", sort = sortVal, q = qVal })"
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = "2", gio = gioVal, loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(giaVal == "2" ? "active" : "")">300.000 - 450.000 đ</a>
-                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = "3", sort = sortVal, q = qVal })"
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = "3", gio = gioVal, loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
                            data-vth-partial="true"
                            class="filter-chip @(giaVal == "3" ? "active" : "")">Trên 450.000 đ</a>
+                    </div>
+                </div>
+
+                <div class="mb-4 pt-3 border-top border-secondary border-opacity-25">
+                    <div class="form-label-vth mb-2">Giờ Khởi Hành</div>
+                    <div class="d-flex flex-column gap-2">
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
+                           data-vth-partial="true"
+                           class="filter-chip @(string.IsNullOrEmpty(gioVal) ? "active" : "")">Tất cả khung giờ</a>
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = "sang", loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
+                           data-vth-partial="true"
+                           class="filter-chip @(gioVal == "sang" ? "active" : "")">Buổi sáng (00:00 - 12:00)</a>
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = "chieu", loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
+                           data-vth-partial="true"
+                           class="filter-chip @(gioVal == "chieu" ? "active" : "")">Buổi chiều (12:00 - 18:00)</a>
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = "toi", loaiXe = loaiXeVal, sort = sortVal, q = qVal })"
+                           data-vth-partial="true"
+                           class="filter-chip @(gioVal == "toi" ? "active" : "")">Buổi tối &amp; đêm (18:00 - 24:00)</a>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-top border-secondary border-opacity-25">
+                    <div class="form-label-vth mb-2">Loại Xe</div>
+                    <div class="d-flex flex-column gap-2">
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = gioVal, sort = sortVal, q = qVal })"
+                           data-vth-partial="true"
+                           class="filter-chip @(string.IsNullOrEmpty(loaiXeVal) ? "active" : "")">Tất cả loại xe</a>
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = gioVal, loaiXe = "giuong40", sort = sortVal, q = qVal })"
+                           data-vth-partial="true"
+                           class="filter-chip @(loaiXeVal == "giuong40" ? "active" : "")">Giường nằm 40 chỗ</a>
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = gioVal, loaiXe = "limo34", sort = sortVal, q = qVal })"
+                           data-vth-partial="true"
+                           class="filter-chip @(loaiXeVal == "limo34" ? "active" : "")">Limousine 34 giường</a>
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = gioVal, loaiXe = "cabin", sort = sortVal, q = qVal })"
+                           data-vth-partial="true"
+                           class="filter-chip @(loaiXeVal == "cabin" ? "active" : "")">Cabin VIP / Cabin Đôi</a>
+                        <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = gioVal, loaiXe = "ghevip", sort = sortVal, q = qVal })"
+                           data-vth-partial="true"
+                           class="filter-chip @(loaiXeVal == "ghevip" ? "active" : "")">Ghế VIP Limousine (1 tầng)</a>
                     </div>
                 </div>
             </div>
@@ -135,13 +178,13 @@
                     Tìm thấy <strong class="text-white">@(Model != null ? Model.Count() : 0)</strong> chuyến xe phù hợp
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, sort = "", q = qVal })"
+                    <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = gioVal, loaiXe = loaiXeVal, sort = "", q = qVal })"
                        data-vth-partial="true"
                        class="filter-chip @(string.IsNullOrEmpty(sortVal) ? "active" : "")">Khởi hành sớm</a>
-                    <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, sort = "price_asc", q = qVal })"
+                    <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = gioVal, loaiXe = loaiXeVal, sort = "price_asc", q = qVal })"
                        data-vth-partial="true"
                        class="filter-chip @(sortVal == "price_asc" ? "active" : "")">Giá tăng dần</a>
-                    <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, sort = "price_desc", q = qVal })"
+                    <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = gioVal, loaiXe = loaiXeVal, sort = "price_desc", q = qVal })"
                        data-vth-partial="true"
                        class="filter-chip @(sortVal == "price_desc" ? "active" : "")">Giá giảm dần</a>
                 </div>
