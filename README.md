@@ -23,9 +23,12 @@ Website đặt vé **Máy Bay nội địa**, **Tàu Hỏa Thống Nhất** và 
 ## Cài Đặt Chạy Local
 
 1. Mở **SQL Server Management Studio (SSMS)** và chạy file `CSDL_QLBanVePTDL.sql` để khởi tạo cơ sở dữ liệu `QLBanVePTDL`.
-2. Mở `LTWeb-Nhom_2-QLBanVePTDL.sln` bằng **Visual Studio** (NuGet sẽ tự khôi phục các gói trong `packages.config`).
-3. Kiểm tra chuỗi kết nối `QLBanVePTDLEntities` trong `LTWeb-Nhom_2-QLBanVePTDL/Web.config` (tham khảo mẫu `Web.config.example`), thay `data source=.\MSSQLSERVER2025` bằng tên SQL Server instance trên máy của bạn (mặc định dùng Windows Authentication `integrated security=True`).
-4. Nhấn **F5** hoặc chạy qua IIS Express để truy cập trang web.
+2. Chạy tiếp `CSDL_ThanhToan_ALTER.sql` để thêm bảng và cột cho thanh toán VNPAY, hoàn tiền, soát vé. Script này chạy **một lần** trên mỗi CSDL; CSDL đã chạy rồi mà chạy lại sẽ báo lỗi cột đã tồn tại. Máy nào đã có CSDL cũ thì chỉ cần chạy script này, không phải dựng lại.
+3. Mở `LTWeb-Nhom_2-QLBanVePTDL.sln` bằng **Visual Studio** (NuGet sẽ tự khôi phục các gói trong `packages.config`).
+4. Kiểm tra chuỗi kết nối `QLBanVePTDLEntities` trong `LTWeb-Nhom_2-QLBanVePTDL/Web.config` (tham khảo mẫu `Web.config.example`), thay `data source=.\MSSQLSERVER2025` bằng tên SQL Server instance trên máy của bạn (mặc định dùng Windows Authentication `integrated security=True`). Đừng commit dòng này nếu đã đổi.
+5. Thanh toán VNPAY: chép `LTWeb-Nhom_2-QLBanVePTDL/Vnpay.secret.config.example` thành `Vnpay.secret.config` cùng thư mục rồi điền `VnpTmnCode`, `VnpHashSecret` của tài khoản sandbox. File này nằm trong `.gitignore`, không commit. Thiếu file thì web vẫn chạy, chỉ nút thanh toán báo thiếu cấu hình.
+6. Nhấn **F5** hoặc chạy qua IIS Express để truy cập trang web.
+7. (Tuỳ chọn) Chạy test: `powershell -ExecutionPolicy Bypass -File tools\kiem-tra.ps1 -ResetDb`. Script chỉ dùng `(localdb)\MSSQLLocalDB`, không đụng CSDL trong `Web.config`.
 
 ## Lưu Ý Về Hosting & GitHub Pages
 

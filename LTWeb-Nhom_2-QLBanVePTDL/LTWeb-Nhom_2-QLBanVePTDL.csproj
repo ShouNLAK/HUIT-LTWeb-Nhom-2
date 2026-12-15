@@ -58,6 +58,9 @@
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="QRCoder">
+      <HintPath>..\packages\QRCoder.1.6.0\lib\net40\QRCoder.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
@@ -128,14 +131,27 @@
     <Compile Include="Controllers\TinTucController.cs" />
     <Compile Include="Controllers\AdminController.cs" />
     <Compile Include="Controllers\SoDoController.cs" />
+    <Compile Include="Controllers\ThanhToanController.cs" />
+    <Compile Include="Controllers\HoanTienController.cs" />
+    <Compile Include="Controllers\SoatVeController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Models\Cart.cs" />
     <Compile Include="Models\CartItem.cs" />
+    <Compile Include="Models\IVnpayApi.cs" />
+    <Compile Include="Models\DonHangService.cs" />
+    <Compile Include="Models\HuyDonModalModel.cs" />
+    <Compile Include="Models\KetQuaThanhToanViewModel.cs" />
     <Compile Include="Models\PasswordHasher.cs" />
     <Compile Include="Models\SoDoCho.cs" />
+    <Compile Include="Models\ThanhToanService.cs" />
+    <Compile Include="Models\HoanTienService.cs" />
+    <Compile Include="Models\SoatVeService.cs" />
+    <Compile Include="Models\ThongTinDatCho.cs" />
+    <Compile Include="Models\TinhTrangDon.cs" />
     <Compile Include="Models\VnValidation.cs" />
+    <Compile Include="Models\VnpayClient.cs" />
     <Compile Include="Models\DoanhThuViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="QLBanVePTDL.Context.cs">
@@ -156,6 +172,9 @@
     <Compile Include="tblChiTietHoaDon.cs">
       <DependentUpon>QLBanVePTDL.tt</DependentUpon>
     </Compile>
+    <Compile Include="tblChinhSachHoan.cs">
+      <DependentUpon>QLBanVePTDL.tt</DependentUpon>
+    </Compile>
     <Compile Include="tblChuyenDi.cs">
       <DependentUpon>QLBanVePTDL.tt</DependentUpon>
     </Compile>
@@ -163,6 +182,9 @@
       <DependentUpon>QLBanVePTDL.tt</DependentUpon>
     </Compile>
     <Compile Include="tblGhe.cs">
+      <DependentUpon>QLBanVePTDL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tblGiaoDichThanhToan.cs">
       <DependentUpon>QLBanVePTDL.tt</DependentUpon>
     </Compile>
     <Compile Include="tblHangVanChuyen.cs">
@@ -199,6 +221,9 @@
       <DependentUpon>QLBanVePTDL.tt</DependentUpon>
     </Compile>
     <Compile Include="tblVaiTro.cs">
+      <DependentUpon>QLBanVePTDL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tblYeuCauHoanTien.cs">
       <DependentUpon>QLBanVePTDL.tt</DependentUpon>
     </Compile>
   </ItemGroup>
@@ -259,6 +284,7 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Web.config" />
+    <None Include="Vnpay.secret.config.example" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
@@ -311,7 +337,11 @@
     <Content Include="Scripts\seatmap\sm-bus.js" />
     <Content Include="Scripts\seatmap\sm-train.js" />
     <Content Include="Scripts\seatmap.js" />
+    <Content Include="Scripts\thanhtoan.js" />
+    <Content Include="Scripts\jsQR.js" />
+    <Content Include="Scripts\soatve.js" />
     <Content Include="Views\Shared\_SoDoCho.cshtml" />
+    <Content Include="Views\Shared\_HuyDonModal.cshtml" />
     <Content Include="Views\Shared\SeatMap\_SeatMapHeader.cshtml" />
     <Content Include="Views\Shared\SeatMap\_SeatMapToolbar.cshtml" />
     <Content Include="Views\Shared\SeatMap\_SeatMapFooter.cshtml" />
@@ -325,6 +355,12 @@
     <Content Include="Views\Cart\Index.cshtml" />
     <Content Include="Views\HoaDon\ChiTiet.cshtml" />
     <Content Include="Views\HoaDon\TraCuu.cshtml" />
+    <Content Include="Views\ThanhToan\DonCho.cshtml" />
+    <Content Include="Views\ThanhToan\KetQua.cshtml" />
+    <Content Include="Views\ThanhToan\YeuCauHoan.cshtml" />
+    <Content Include="Views\HoanTien\Index.cshtml" />
+    <Content Include="Views\SoatVe\Index.cshtml" />
+    <Content Include="Views\SoatVe\_DanhSachHanhKhach.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
     <Content Include="Views\Account\Profile.cshtml" />

@@ -1,0 +1,145 @@
+@model LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
+@{
+    ViewBag.Title = "Yêu Cầu Hoàn Tiền - Viet Travel Hub";
+    string khongDu = ViewBag.KhongDuDieuKien as string;
+    var bang = ViewBag.BangHoan as List<DongTinhHoan> ?? new List<DongTinhHoan>();
+    string lyDoDaChon = ViewBag.LyDoDaChon as string;
+    string loiGui = ViewBag.LoiGui as string;
+    decimal tongHoan = bang.Sum(d => d.SoHoan);
+
+    Func<double, string> conLai = gio =>
+    {
+        if (gio <= 0) { return "Đã khởi hành"; }
+        var ts = TimeSpan.FromHours(gio);
+        if (ts.Days > 0) { return ts.Days + " ngày " + ts.Hours + " giờ"; }
+        return ts.Hours + " giờ " + ts.Minutes + " phút";
+    };
+}
+
+<div class="container-xxl py-4">
+    @if (Model == null || ViewBag.Loi != null)
+    {
+        <div class="card-vth p-5 text-center mx-auto" style="max-width: 620px;">
+            <i class="bi bi-file-earmark-x fs-1 text-danger" aria-hidden="true"></i>
+            <h1 class="h4 text-white fw-bold mt-3 mb-2">Không mở được yêu cầu hoàn tiền</h1>
+            <p class="text-secondary small mb-4">@ViewBag.Loi</p>
+            <a href="@Url.Action("LichSuDatVe", "Account")" class="btn btn-gradient-brass" style="min-height: 44px;">Về lịch sử đặt vé</a>
+        </div>
+    }
+    else
+    {
+        <div class="mx-auto" style="max-width: 920px;">
+            <a href="@Url.Action("ChiTiet", "HoaDon", new { maDon = Model.MaDonHang })" class="btn btn-glass mb-3" style="min-height: 44px;">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại hoá đơn
+            </a>
+
+            <div class="card-vth p-4 p-md-5">
+                <h1 class="h4 text-white fw-bold mb-1">Yêu cầu hoàn tiền đơn @Model.MaDonHang</h1>
+                <p class="text-secondary small mb-4">Đã thanh toán @Model.TongTien.ToString("N0") đ. Số tiền hoàn tính cho từng vé theo thời gian còn lại đến giờ khởi hành, trên số tiền bạn thực trả (đã trừ giảm giá).</p>
+
+                @if (khongDu != null)
+                {
+                    <div class="alert alert-warning small mb-0" role="alert">
+                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>@khongDu
+                    </div>
+                }
+                else
+                {
+                    if (!string.IsNullOrEmpty(loiGui))
+                    {
+                        <div class="alert alert-danger small" role="alert" id="loiGui" tabindex="-1">
+                            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>@loiGui
+                        </div>
+                    }
+
+                    <div class="table-responsive mb-3">
+                        <table class="table table-dark align-middle small mb-0" style="background: transparent;">
+                            <caption class="text-secondary">Bảng tính hoàn tiền tại thời điểm @(((DateTime)ViewBag.Now).ToString("HH:mm dd/MM/yyyy")). Tỷ lệ được chốt khi bạn gửi.</caption>
+                            <thead>
+                                <tr class="text-secondary border-bottom border-secondary">
+                                    <th scope="col">Vé</th>
+                                    <th scope="col">Khởi hành</th>
+                                    <th scope="col">Còn lại</th>
+                                    <th scope="col" class="text-end">Đã trả</th>
+                                    <th scope="col" class="text-end">Tỷ lệ</th>
+                                    <th scope="col" class="text-end">Được hoàn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var d in bang)
+                                {
+                                    var ct = Model.tblChiTietHoaDons.FirstOrDefault(c => c.MaCTHD == d.MaCTHD);
+                                    <tr>
+                                        <td>
+                                            <div class="text-white">@(ct != null ? ct.LoaiDichVu : "")</div>
+                                            <div class="text-secondary">Chỗ @(ct != null ? SoDoCho.LayMaCho(ct.ThongTinChoNgoi) : "")</div>
+                                        </td>
+                                        <td class="text-nowrap">@d.NgayKhoiHanh.ToString("HH:mm dd/MM/yyyy")</td>
+                                        <td class="text-nowrap">@conLai(d.SoGioConLai)</td>
+                                        <td class="text-end text-nowrap">@d.ThucTra.ToString("N0") đ</td>
+                                        <td class="text-end">@((d.TyLe * 100).ToString("0"))%</td>
+                                        <td class="text-end fw-semibold text-nowrap">@d.SoHoan.ToString("N0") đ</td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <th scope="row" colspan="5" class="text-white">Tổng được hoàn</th>
+                                    <td class="text-end fw-bold text-brass fs-5 text-nowrap">@tongHoan.ToString("N0") đ</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    if (tongHoan == 0)
+                    {
+                        <div class="alert alert-warning small" role="note">
+                            Tất cả vé đều đã vào khung không được hoàn. Bạn vẫn có thể gửi yêu cầu, nhưng số tiền hoàn là 0 đ.
+                        </div>
+                    }
+
+                    <form action="@Url.Action("YeuCauHoan", "ThanhToan")" method="post" data-lock-on-submit>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="maDon" value="@Model.MaDonHang" />
+                        <label class="form-label-vth" for="lyDo">Lý do</label>
+                        <select class="form-select form-control-vth mb-3" id="lyDo" name="lyDo" required style="min-height: 44px; max-width: 420px;">
+                            @foreach (var ld in HoanTienService.CacLyDo)
+                            {
+                                <option value="@ld" @(ld == lyDoDaChon ? "selected" : "")>@ld</option>
+                            }
+                        </select>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="xacNhan" name="xacNhan" value="true" required />
+                            <label class="form-check-label small text-light" for="xacNhan">
+                                Tôi hiểu: mỗi đơn chỉ gửi yêu cầu một lần, tỷ lệ trên được chốt ngay khi gửi, và khi hoàn xong toàn bộ vé trong đơn sẽ bị vô hiệu.
+                            </label>
+                        </div>
+
+                        <button type="submit" id="btnGuiHoan" class="btn btn-gradient-brass" style="min-height: 44px;"
+                                data-busy-text="Đang gửi yêu cầu...">
+                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Gửi yêu cầu hoàn @tongHoan.ToString("N0") đ
+                        </button>
+                        <p class="small text-secondary mt-2 mb-0">Ghế và vé giữ nguyên trong lúc chờ duyệt. Tiền hoàn về tài khoản đã thanh toán qua VNPAY.</p>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/thanhtoan.js?v=20261215")"></script>
+    <script>
+        (function () {
+            var o = document.getElementById('xacNhan');
+            var b = document.getElementById('btnGuiHoan');
+            if (o && b) {
+                var capNhat = function () { b.disabled = !o.checked; };
+                o.addEventListener('change', capNhat);
+                capNhat();
+            }
+            var loi = document.getElementById('loiGui');
+            if (loi) { loi.focus(); }
+        })();
+    </script>
+}

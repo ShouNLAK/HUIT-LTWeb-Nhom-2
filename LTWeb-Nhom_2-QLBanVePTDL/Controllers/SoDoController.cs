@@ -10,6 +10,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         public JsonResult LayGheDaDat(int id)
         {
+            DonHangService.XuLyDonHetHan(db);
             var chuyen = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == id && c.TrangThai);
             if (chuyen == null)
             {

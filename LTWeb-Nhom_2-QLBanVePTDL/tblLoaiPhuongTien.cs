@@ -17,6 +17,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public tblLoaiPhuongTien()
         {
+            this.tblChinhSachHoans = new HashSet<tblChinhSachHoan>();
             this.tblChuyenDis = new HashSet<tblChuyenDi>();
             this.tblHangVanChuyens = new HashSet<tblHangVanChuyen>();
             this.tblHangVes = new HashSet<tblHangVe>();
@@ -28,6 +29,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public string MaDinhDanh { get; set; }
         public string BieuTuong { get; set; }
     
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<tblChinhSachHoan> tblChinhSachHoans { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<tblChuyenDi> tblChuyenDis { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

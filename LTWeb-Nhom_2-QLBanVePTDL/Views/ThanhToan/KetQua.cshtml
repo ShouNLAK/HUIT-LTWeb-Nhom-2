@@ -1,0 +1,171 @@
+@model LTWeb_Nhom_2_QLBanVePTDL.Models.KetQuaThanhToanViewModel
+@{
+    ViewBag.Title = "Kết Quả Thanh Toán - Viet Travel Hub";
+    object routeChiTiet = !string.IsNullOrEmpty(Model.Token)
+        ? (object)new { maDon = Model.MaDonHang, token = Model.Token }
+        : new { maDon = Model.MaDonHang };
+    object routeDonCho = !string.IsNullOrEmpty(Model.Token)
+        ? (object)new { maDon = Model.MaDonHang, token = Model.Token }
+        : new { maDon = Model.MaDonHang };
+}
+
+<div class="container-xxl py-4">
+    <ol class="vth-steps list-unstyled mb-4" aria-label="Các bước đặt vé">
+        <li class="vth-step done"><span class="vth-step-dot"><i class="bi bi-check-lg" aria-hidden="true"></i></span>Giỏ vé</li>
+        <li class="vth-step-sep" aria-hidden="true"></li>
+        <li class="vth-step done"><span class="vth-step-dot"><i class="bi bi-check-lg" aria-hidden="true"></i></span>Thông tin</li>
+        <li class="vth-step-sep" aria-hidden="true"></li>
+        <li class="vth-step @(Model.CoTheXemVe ? "done" : "cur")" aria-current="@(Model.CoTheXemVe ? null : "step")">
+            <span class="vth-step-dot">@if (Model.CoTheXemVe) { <i class="bi bi-check-lg" aria-hidden="true"></i> } else { <text>3</text> }</span>Thanh toán
+        </li>
+        <li class="vth-step-sep" aria-hidden="true"></li>
+        <li class="vth-step @(Model.CoTheXemVe ? "cur" : "")" aria-current="@(Model.CoTheXemVe ? "step" : null)">
+            <span class="vth-step-dot">4</span>Nhận vé
+        </li>
+    </ol>
+
+    <div class="card-vth p-4 p-md-5 mx-auto" style="max-width: 720px;">
+        <div class="d-flex align-items-start gap-3 pb-3 mb-4 border-bottom border-secondary border-opacity-25">
+            @if (Model.LoaiThongBao == "success")
+            {
+                <i class="bi bi-check-circle-fill text-success fs-1" aria-hidden="true"></i>
+            }
+            else if (Model.LoaiThongBao == "warning")
+            {
+                <i class="bi bi-exclamation-triangle-fill text-warning fs-1" aria-hidden="true"></i>
+            }
+            else
+            {
+                <i class="bi bi-x-circle-fill text-danger fs-1" aria-hidden="true"></i>
+            }
+            <div>
+                <h1 class="h4 text-white fw-bold mb-1">@Model.TieuDeKetQua</h1>
+                @if (!string.IsNullOrEmpty(Model.MaDonHang))
+                {
+                    <div class="small text-secondary">
+                        Đơn hàng <strong class="text-info">#@Model.MaDonHang</strong>
+                        @if (Model.SoTien.HasValue)
+                        {
+                            <span> · Số tiền <strong class="text-brass">@Model.SoTien.Value.ToString("N0") đ</strong></span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="alert alert-@Model.LoaiThongBao mb-4" role="status">
+            <div class="fw-semibold">@Model.ThongBaoChinh</div>
+            @if (!string.IsNullOrEmpty(Model.ThongBaoPhu))
+            {
+                <div class="small mt-1">@Model.ThongBaoPhu</div>
+            }
+        </div>
+
+        <h2 class="h6 text-white fw-bold mb-3">Các bước xác minh thanh toán</h2>
+        <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
+            @foreach (var buoc in Model.CacBuoc)
+            {
+                string icon = "bi-dash-circle text-secondary";
+                if (buoc.TrangThai == "ok")
+                {
+                    icon = "bi-check-circle-fill text-success";
+                }
+                else if (buoc.TrangThai == "fail")
+                {
+                    icon = "bi-x-circle-fill text-danger";
+                }
+                else if (buoc.TrangThai == "warn")
+                {
+                    icon = "bi-exclamation-circle-fill text-warning";
+                }
+                <li class="p-3 rounded-3 d-flex align-items-start gap-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                    <i class="bi @icon fs-5 flex-shrink-0 mt-1" aria-hidden="true"></i>
+                    <div>
+                        <div class="text-white fw-semibold small">@buoc.TieuDe</div>
+                        <div class="text-secondary small">@buoc.ChiTiet</div>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.CoTheXemVe && !string.IsNullOrEmpty(Model.MaDonHang))
+            {
+                <a href="@Url.Action("ChiTiet", "HoaDon", routeChiTiet)" class="btn btn-gradient-success" style="min-height: 44px;">
+                    <i class="bi bi-qr-code me-1" aria-hidden="true"></i>Xem vé
+                </a>
+            }
+            @if (Model.CoTheThuLai && !string.IsNullOrEmpty(Model.MaDonHang))
+            {
+                <form action="@Url.Action("TaoGiaoDich", "ThanhToan")" method="post" data-lock-on-submit class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="maDon" value="@Model.MaDonHang" />
+                    @if (!string.IsNullOrEmpty(Model.Token))
+                    {
+                        <input type="hidden" name="token" value="@Model.Token" />
+                    }
+                    <button type="submit" class="btn btn-gradient-brass" data-busy-text="Đang mở VNPAY..." style="min-height: 44px;">
+                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Thử thanh toán lại
+                    </button>
+                </form>
+            }
+            @if (Model.CoLinkDonCho && !string.IsNullOrEmpty(Model.MaDonHang))
+            {
+                <a href="@Url.Action("DonCho", "ThanhToan", routeDonCho)" class="btn btn-glass" style="min-height: 44px;">
+                    <i class="bi bi-receipt me-1" aria-hidden="true"></i>Quay lại trang đơn hàng
+                </a>
+            }
+            <a href="@Url.Action("Index", "Home")" class="btn btn-glass" style="min-height: 44px;">
+                Về trang chủ
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .vth-steps {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .vth-step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #9aa5b5;
+        font-size: 14px;
+    }
+    .vth-step-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-weight: 700;
+        font-size: 13px;
+    }
+    .vth-step.done .vth-step-dot {
+        background: #10b981;
+        border-color: #10b981;
+        color: #06281d;
+    }
+    .vth-step.cur {
+        color: #f3f5f8;
+    }
+    .vth-step.cur .vth-step-dot {
+        background: #e5a00d;
+        border-color: #e5a00d;
+        color: #111;
+    }
+    .vth-step-sep {
+        width: 24px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+</style>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/thanhtoan.js?v=20261214b")"></script>
+}

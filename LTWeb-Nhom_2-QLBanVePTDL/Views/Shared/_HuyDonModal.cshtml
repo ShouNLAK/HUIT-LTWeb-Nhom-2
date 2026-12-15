@@ -1,0 +1,35 @@
+@model LTWeb_Nhom_2_QLBanVePTDL.Models.HuyDonModalModel
+@{
+    string maDon = Model != null && !string.IsNullOrEmpty(Model.MaDonHang) ? Model.MaDonHang : "";
+    string modalId = "modalHuyDon-" + maDon;
+    string titleId = "modalHuyDonTitle-" + maDon;
+    var danhSachGhe = Model != null && Model.DanhSachGhe != null
+        ? Model.DanhSachGhe.Where(g => !string.IsNullOrWhiteSpace(g)).ToList()
+        : new System.Collections.Generic.List<string>();
+    string chuoiGhe = danhSachGhe.Count > 0 ? string.Join(", ", danhSachGhe) : "đã giữ";
+}
+
+<div class="modal fade" id="@modalId" tabindex="-1" aria-labelledby="@titleId" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vth-modal-dark">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h2 class="modal-title fs-5 fw-bold text-white" id="@titleId">Huỷ đơn @maDon?</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-light mb-2">
+                    Ghế <strong class="text-warning">@chuoiGhe</strong> sẽ được nhả cho khách khác. Đơn chưa thanh toán nên bạn không mất phí.
+                </p>
+                <p class="text-secondary small mb-0">Thao tác này không hoàn tác được.</p>
+            </div>
+            <div class="modal-footer border-secondary border-opacity-25">
+                <button type="button" class="btn btn-glass" data-bs-dismiss="modal" style="min-height: 44px;">Giữ đơn</button>
+                <form action="@Url.Action("HuyVe", "Account")" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="maDon" value="@maDon" />
+                    <button type="submit" class="btn btn-danger" style="min-height: 44px;">Huỷ đơn @maDon</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -14,5 +14,10 @@ scratch/
 App_Data/*.mdf
 App_Data/*.ldf
 .env
+Vnpay.secret.config
 Thumbs.db
 .DS_Store
+
+# Tài liệu làm việc nội bộ, không đẩy lên
+_khong-commit/
+TestResults/

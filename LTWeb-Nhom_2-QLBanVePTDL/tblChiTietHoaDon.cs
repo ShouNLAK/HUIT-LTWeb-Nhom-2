@@ -25,8 +25,13 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public string ThongTinChoNgoi { get; set; }
         public string LoaiPT { get; set; }
         public string Logo { get; set; }
+        public Nullable<System.DateTime> NgayKhoiHanh { get; set; }
+        public string MaVe { get; set; }
+        public Nullable<System.DateTime> ThoiDiemCheckIn { get; set; }
+        public Nullable<int> MaNDCheckIn { get; set; }
     
         public virtual tblChuyenDi tblChuyenDi { get; set; }
         public virtual tblHoaDon tblHoaDon { get; set; }
+        public virtual tblNguoiDung tblNguoiDung { get; set; }
     }
 }

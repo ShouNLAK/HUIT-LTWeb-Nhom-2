@@ -1,9 +1,11 @@
-﻿@model List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon>
+@model List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon>
 @using LTWeb_Nhom_2_QLBanVePTDL.Models
 @{
     ViewBag.Title = "Tra Cứu Hóa Đơn & Vé Điện Tử - Viet Travel Hub";
     string maDon = ViewBag.MaDon as string ?? "";
     string sdt = ViewBag.SDT as string ?? "";
+    bool laNhanVien = ViewBag.LaNhanVien != null && (bool)ViewBag.LaNhanVien;
+    string loiTraCuu = ViewBag.LoiTraCuu as string;
     var allowedFull = ViewBag.AllowedFullIds as HashSet<string> ?? new HashSet<string>();
 }
 
@@ -13,109 +15,150 @@
         <div class="vth-hero-mini-scrim"></div>
         <div class="position-relative z-2 w-100">
             <span class="vth-eyebrow mb-2">Cổng Tra Cứu Hóa Đơn</span>
-            <h2 class="text-white fw-bold mb-1">Tra Cứu Vé &amp; Hóa Đơn Điện Tử</h2>
-            <p class="text-light opacity-75 small mb-0">Nhập mã đơn hàng (ví dụ VTH-9001) hoặc số điện thoại đặt vé để kiểm tra trạng thái và in phiếu vé.</p>
+            <h1 class="h2 text-white fw-bold mb-1">Tra Cứu Vé &amp; Hóa Đơn Điện Tử</h1>
+            <p class="text-light opacity-75 small mb-0">
+                @(laNhanVien
+                    ? "Nhập mã đơn hàng hoặc số điện thoại để tra cứu hóa đơn."
+                    : "Nhập cả mã đơn hàng và số điện thoại đặt vé để kiểm tra trạng thái và xem hóa đơn.")
+            </p>
         </div>
     </div>
 
     <div data-vth-partial-zone="tracuu">
-    <div class="row justify-content-center mb-5">
-        <div class="col-lg-10">
-            <div class="card-vth p-4 reveal">
-                <form action="@Url.Action("TraCuu", "HoaDon")" method="get" data-vth-partial-form="true" data-vth-sync-form="true">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-5">
-                            <label class="form-label-vth">Mã đơn hàng</label>
-                            <input type="text" name="maDon" class="form-control form-control-vth" maxlength="30" placeholder="Ví dụ: VTH-9001" value="@maDon" />
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label-vth">Số điện thoại</label>
-                            <input type="tel" name="sdt" class="form-control form-control-vth" maxlength="15" placeholder="0901234567" value="@sdt" />
-                        </div>
-                        <div class="col-md-3">
-                            <button type="submit" class="btn btn-gradient-brass w-100 py-2 fw-bold" style="min-height: 44px;">
-                                Tra Cứu Ngay
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <div id="vthResultsPane" data-vth-swap="results" class="vth-partial-pane">
-    @if (Model != null)
-    {
-        <div class="row justify-content-center">
+        <div class="row justify-content-center mb-5">
             <div class="col-lg-10">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="text-white fw-bold mb-0">
-                        Kết Quả Tra Cứu (@Model.Count đơn hàng)
-                    </h5>
-                </div>
-
-                @if (Model.Count == 0)
-                {
-                    <div class="card-vth text-center py-5 reveal">
-                        <h5 class="text-white fw-bold mt-2">Không tìm thấy đơn hàng nào</h5>
-                        <p class="text-secondary small mb-0">Vui lòng kiểm tra lại chính xác Mã đơn hàng hoặc Số điện thoại đặt vé.</p>
-                    </div>
-                }
-                else
-                {
-                    <div class="card-vth p-0 overflow-hidden reveal">
-                        <div class="table-responsive">
-                            <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
-                                <thead>
-                                    <tr class="text-secondary small border-bottom border-secondary">
-                                        <th class="ps-4">Mã Đơn</th>
-                                        <th>Ngày Đặt</th>
-                                        <th>Hành Khách</th>
-                                        <th>Số Điện Thoại</th>
-                                        <th class="text-end">Tổng Tiền</th>
-                                        <th class="text-center">Trạng Thái</th>
-                                        <th class="text-center pe-4">Thao Tác</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var h in Model)
-                                    {
-                                        string tt = h.tblTinhTrang != null ? h.tblTinhTrang.TenTinhTrang : "Đang xử lý";
-                                        <tr>
-                                            <td class="ps-4 fw-bold text-info">#@h.MaDonHang</td>
-                                            <td class="text-secondary small">@h.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
-                                            <td class="text-white fw-bold">@h.HoTenNguoiDat</td>
-                                            <td class="text-secondary">@(allowedFull.Contains(h.MaDonHang) ? h.SoDienThoai : VnValidation.MaskPhone(h.SoDienThoai))</td>
-                                            <td class="text-end text-warning fw-bold">@h.TongTien.ToString("N0") đ</td>
-                                            <td class="text-center">
-                                                @if (h.MaTinhTrang == 1)
-                                                {
-                                                    <span class="badge bg-success">@tt</span>
-                                                }
-                                                else if (h.MaTinhTrang == 3)
-                                                {
-                                                    <span class="badge bg-danger">@tt</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="badge bg-warning text-dark">@tt</span>
-                                                }
-                                            </td>
-                                            <td class="text-center pe-4">
-                                                <a href="@Url.Action("ChiTiet", "HoaDon", new { maDon = h.MaDonHang })" class="btn btn-glass btn-sm">
-                                                    Xem Hóa Đơn
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                <div class="card-vth p-4 reveal">
+                    <form action="@Url.Action("TraCuu", "HoaDon")" method="get" data-vth-partial-form="true" data-vth-sync-form="true">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label class="form-label-vth" for="traCuuMaDon">Mã đơn hàng</label>
+                                <input type="text"
+                                       id="traCuuMaDon"
+                                       name="maDon"
+                                       class="form-control form-control-vth"
+                                       maxlength="30"
+                                       placeholder="Ví dụ: VTH-9001"
+                                       value="@maDon"
+                                       required="@(laNhanVien ? null : "required")" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label-vth" for="traCuuSdt">Số điện thoại</label>
+                                <input type="tel"
+                                       id="traCuuSdt"
+                                       name="sdt"
+                                       class="form-control form-control-vth"
+                                       maxlength="15"
+                                       placeholder="0901234567"
+                                       value="@sdt"
+                                       required="@(laNhanVien ? null : "required")" />
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-gradient-brass w-100 py-2 fw-bold" style="min-height: 44px;">
+                                    Tra Cứu Ngay
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                }
+                    </form>
+                </div>
             </div>
         </div>
-    }
-    </div>
+
+        <div id="vthResultsPane" data-vth-swap="results" class="vth-partial-pane">
+            @if (!string.IsNullOrEmpty(loiTraCuu))
+            {
+                <div class="row justify-content-center mb-3">
+                    <div class="col-lg-10">
+                        <div class="alert alert-danger small mb-0" role="alert">
+                            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>@loiTraCuu
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (Model != null)
+            {
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h2 class="h5 text-white fw-bold mb-0">
+                                Kết Quả Tra Cứu (@Model.Count đơn hàng)
+                            </h2>
+                        </div>
+
+                        @if (Model.Count == 0)
+                        {
+                            <div class="card-vth text-center py-5 reveal">
+                                <h3 class="h5 text-white fw-bold mt-2">Không tìm thấy đơn hàng nào</h3>
+                                <p class="text-secondary small mb-0">Vui lòng kiểm tra lại chính xác Mã đơn hàng và Số điện thoại đặt vé.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="card-vth p-0 overflow-hidden reveal">
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                                        <thead>
+                                            <tr class="text-secondary small border-bottom border-secondary">
+                                                <th class="ps-4">Mã Đơn</th>
+                                                <th>Ngày Đặt</th>
+                                                <th>Hành Khách</th>
+                                                <th>Số Điện Thoại</th>
+                                                <th class="text-end">Tổng Tiền</th>
+                                                <th class="text-center">Trạng Thái</th>
+                                                <th class="text-center pe-4">Thao Tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var h in Model)
+                                            {
+                                                string tt = h.tblTinhTrang != null ? h.tblTinhTrang.TenTinhTrang : "Đang xử lý";
+                                                string ttIcon = "bi-hourglass-split";
+                                                string ttClass = "bg-warning text-dark";
+                                                if (h.MaTinhTrang == TinhTrangDon.DaThanhToan)
+                                                {
+                                                    ttIcon = "bi-check-circle-fill";
+                                                    ttClass = "bg-success";
+                                                }
+                                                else if (h.MaTinhTrang == TinhTrangDon.DaHuy)
+                                                {
+                                                    ttIcon = "bi-x-circle-fill";
+                                                    ttClass = "bg-danger";
+                                                }
+                                                else if (h.MaTinhTrang == TinhTrangDon.DaHoanTien)
+                                                {
+                                                    ttIcon = "bi-cash-coin";
+                                                    ttClass = "bg-secondary";
+                                                }
+                                                else if (h.MaTinhTrang == TinhTrangDon.ChoDuyetHoan)
+                                                {
+                                                    ttIcon = "bi-arrow-counterclockwise";
+                                                    ttClass = "bg-info text-dark";
+                                                }
+                                                <tr>
+                                                    <td class="ps-4 fw-bold text-info">#@h.MaDonHang</td>
+                                                    <td class="text-secondary small">@h.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                                                    <td class="text-white fw-bold">@h.HoTenNguoiDat</td>
+                                                    <td class="text-secondary">@(allowedFull.Contains(h.MaDonHang) ? h.SoDienThoai : VnValidation.MaskPhone(h.SoDienThoai))</td>
+                                                    <td class="text-end text-warning fw-bold">@h.TongTien.ToString("N0") đ</td>
+                                                    <td class="text-center">
+                                                        <span class="badge @ttClass">
+                                                            <i class="bi @ttIcon me-1" aria-hidden="true"></i>@tt
+                                                        </span>
+                                                    </td>
+                                                    <td class="text-center pe-4">
+                                                        <a href="@Url.Action("ChiTiet", "HoaDon", new { maDon = h.MaDonHang })" class="btn btn-glass btn-sm" style="min-height: 44px; display: inline-flex; align-items: center;">
+                                                            Xem Hóa Đơn
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
     </div>
 </div>

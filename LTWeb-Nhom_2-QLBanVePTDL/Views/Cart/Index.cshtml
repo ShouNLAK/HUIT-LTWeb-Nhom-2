@@ -1,34 +1,88 @@
 @model LTWeb_Nhom_2_QLBanVePTDL.Models.Cart
+@using System.Globalization
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
 @{
-    ViewBag.Title = "Giỏ Vé & Thanh Toán - Viet Travel Hub";
+    ViewBag.Title = "Giỏ Vé & Đặt Chỗ - Viet Travel Hub";
     var pptts = ViewBag.PhuongThucThanhToan as List<LTWeb_Nhom_2_QLBanVePTDL.tblPhuongThucThanhToan> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblPhuongThucThanhToan>();
     var kms = ViewBag.KhuyenMais as List<LTWeb_Nhom_2_QLBanVePTDL.tblKhuyenMai> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblKhuyenMai>();
+    var chinhSachHoan = ViewBag.ChinhSachHoan as List<LTWeb_Nhom_2_QLBanVePTDL.tblChinhSachHoan> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblChinhSachHoan>();
     var user = Session["TaiKhoan"] as LTWeb_Nhom_2_QLBanVePTDL.tblNguoiDung;
+    var formData = ViewBag.ThongTinDatCho as ThongTinDatCho;
+    var loiForm = ViewBag.LoiForm as Dictionary<string, string> ?? new Dictionary<string, string>();
+    string thongBaoGia = ViewBag.ThongBaoGia as string;
+    string maGuiForm = ViewBag.MaGuiForm as string ?? "";
+    var veVuaGo = ViewBag.VeVuaGo as VeVuaGoTam;
+
+    string valHoTen = formData != null ? (formData.HoTen ?? "") : (user != null ? (user.HoTen ?? "") : "");
+    string valSdt = formData != null ? (formData.SoDienThoai ?? "") : (user != null ? (user.SoDienThoai ?? "") : "");
+    string valEmail = formData != null ? (formData.Email ?? "") : (user != null ? (user.Email ?? "") : "");
+    string valCccd = formData != null ? (formData.CCCD ?? "") : (user != null ? (user.CCCD ?? "") : "");
+    string valGhiChu = formData != null ? (formData.GhiChu ?? "") : "";
+    bool valDongY = formData != null && formData.DongYDieuKhoan;
+    int selectedPtttId = formData != null && formData.MaPTTT.HasValue ? formData.MaPTTT.Value : Model.MaPTTT;
+
+    Func<string, string> layLoi = key => loiForm.ContainsKey(key) ? loiForm[key] : "";
+    bool coLoiServer = loiForm.Count > 0;
+    int giuChoPhut = DonHangService.ThoiGianGiuChoPhut;
 }
 
 <div class="container-xxl py-4">
+    <ol class="vth-steps list-unstyled mb-4" aria-label="Các bước đặt vé">
+        <li class="vth-step @(Model.Items != null && Model.Items.Any() ? "done" : "cur")" aria-current="@(Model.Items == null || !Model.Items.Any() ? "step" : null)">
+            <span class="vth-step-dot">@if (Model.Items != null && Model.Items.Any()) { <i class="bi bi-check-lg" aria-hidden="true"></i> } else { <text>1</text> }</span>Giỏ vé
+        </li>
+        <li class="vth-step-sep" aria-hidden="true"></li>
+        <li class="vth-step @(Model.Items != null && Model.Items.Any() ? "cur" : "")" aria-current="@(Model.Items != null && Model.Items.Any() ? "step" : null)">
+            <span class="vth-step-dot">2</span>Thông tin
+        </li>
+        <li class="vth-step-sep" aria-hidden="true"></li>
+        <li class="vth-step"><span class="vth-step-dot">3</span>Thanh toán</li>
+        <li class="vth-step-sep" aria-hidden="true"></li>
+        <li class="vth-step"><span class="vth-step-dot">4</span>Nhận vé</li>
+    </ol>
+
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
             <span class="badge-type badge-bus mb-2">Thanh Toán &amp; Xuất Vé Điện Tử</span>
-            <h2 class="text-white fw-bold mb-0">Giỏ Vé Của Bạn (@Model.Items.Sum(x => x.SoLuong) vé)</h2>
+            <h1 class="h2 text-white fw-bold mb-0">Giỏ Vé Của Bạn (@(Model.Items != null ? Model.Items.Sum(x => x.SoLuong) : 0) vé)</h1>
         </div>
-        <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass">
-            Đặt thêm vé mới
+        <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass" style="min-height: 44px;">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Mua thêm vé
         </a>
     </div>
+
+    @if (veVuaGo != null && veVuaGo.Ve != null)
+    {
+        string gheVuaGo = SoDoCho.LayMaCho(veVuaGo.Ve.ThongTinChoNgoi);
+        <div class="alert alert-secondary d-flex flex-wrap align-items-center justify-content-between gap-2" role="status" data-vth-hoan-tac>
+            <span>Đã gỡ vé <strong>@(string.IsNullOrEmpty(gheVuaGo) ? veVuaGo.Ve.LoaiDichVu : gheVuaGo)</strong> khỏi giỏ.</span>
+            <form action="@Url.Action("HoanTacXoa", "Cart")" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-gradient-brass btn-sm" style="min-height: 44px;">
+                    <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Hoàn tác
+                </button>
+            </form>
+        </div>
+    }
 
     @if (TempData["LoiVoucher"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             @TempData["LoiVoucher"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
         </div>
     }
     @if (TempData["ThanhCongVoucher"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             @TempData["ThanhCongVoucher"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(thongBaoGia))
+    {
+        <div class="alert alert-warning" role="alert">
+            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>@thongBaoGia
         </div>
     }
 
@@ -36,12 +90,12 @@
     {
         <div class="card-vth p-5 text-center reveal">
             <img src="@Url.Content("~/Content/img/Logo.jpg")" alt="Viet Travel Hub" class="brand-crest-img mx-auto mb-3" style="width: 68px; height: 68px;" />
-            <h4 class="text-white fw-bold mb-2">Giỏ vé hiện đang trống</h4>
+            <h2 class="h4 text-white fw-bold mb-2">Giỏ vé hiện đang trống</h2>
             <p class="text-secondary small mb-4">Hãy chọn chuyến bay, tàu hỏa hoặc xe khách Limousine phù hợp và nhấn Chọn Ghế để giữ chỗ ngay.</p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
-                <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-primary">Vé Máy Bay</a>
-                <a href="@Url.Action("Index", "TauHoa")" class="btn btn-gradient-success">Vé Tàu Hỏa</a>
-                <a href="@Url.Action("Index", "XeKhach")" class="btn btn-gradient-brass">Vé Xe Khách</a>
+                <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-primary" style="min-height: 44px;">Vé Máy Bay</a>
+                <a href="@Url.Action("Index", "TauHoa")" class="btn btn-gradient-success" style="min-height: 44px;">Vé Tàu Hỏa</a>
+                <a href="@Url.Action("Index", "XeKhach")" class="btn btn-gradient-brass" style="min-height: 44px;">Vé Xe Khách</a>
             </div>
         </div>
     }
@@ -50,23 +104,30 @@
         <div class="row g-4">
             <div class="col-lg-8">
                 <div class="card-vth p-4 mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
-                        <h5 class="text-white fw-bold mb-0">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                        <h2 class="h5 text-white fw-bold mb-0">
                             Danh Sách Vé Đã Chọn
-                        </h5>
-                        <form action="@Url.Action("XoaHet", "Cart")" method="post" onsubmit="return confirm('Xóa toàn bộ vé khỏi giỏ?');" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-outline-danger btn-sm">
-                                Xóa toàn bộ giỏ
-                            </button>
-                        </form>
+                        </h2>
+                        <div class="d-flex gap-2">
+                            <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass btn-sm" style="min-height: 44px;">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Mua thêm vé
+                            </a>
+                            <form action="@Url.Action("XoaHet", "Cart")" method="post" onsubmit="return confirm('Xóa toàn bộ vé khỏi giỏ?');" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm" style="min-height: 44px;">
+                                    Xóa toàn bộ giỏ
+                                </button>
+                            </form>
+                        </div>
                     </div>
 
                     <div class="d-flex flex-column gap-3">
                         @foreach (var item in Model.Items)
                         {
-                            bool laXe = !string.IsNullOrEmpty(item.LoaiPT) && item.LoaiPT.ToLower().Contains("xe");
-                            bool laTau = !string.IsNullOrEmpty(item.LoaiPT) && item.LoaiPT.ToLower().Contains("tàu");
+                            bool laXe = !string.IsNullOrEmpty(item.LoaiPT) && (item.LoaiPT.ToLower().Contains("xe") || item.LoaiPT.ToLower().Contains("bus"));
+                            bool laTau = !string.IsNullOrEmpty(item.LoaiPT) && (item.LoaiPT.ToLower().Contains("tàu") || item.LoaiPT.ToLower().Contains("train"));
+                            DateTime ngayHienThi = item.NgayDi != default(DateTime) ? item.NgayDi : DateTime.Today;
+                            string maCho = SoDoCho.LayMaCho(item.ThongTinChoNgoi);
                             <div class="p-3 rounded-4 border border-secondary border-opacity-25" style="background: #161d2b;">
                                 <div class="row align-items-center g-3">
                                     <div class="col-md-7 d-flex align-items-center gap-3">
@@ -77,21 +138,13 @@
                                         <div>
                                             <span class="badge-type @(laXe ? "badge-bus" : (laTau ? "badge-train" : "badge-flight")) mb-1">@item.LoaiPT</span>
                                             <div class="text-white fw-bold">@item.LoaiDichVu</div>
-                                            <div class="small text-info fw-semibold">@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachTuyen(item.TuyenDuong)</div>
-                                            <div class="small text-secondary mt-1">@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachMoTaCho(item.ThongTinChoNgoi)</div>
+                                            <div class="small text-info fw-semibold">@SoDoCho.LamSachTuyen(item.TuyenDuong)</div>
+                                            <div class="small text-secondary mt-1">@SoDoCho.LamSachMoTaCho(item.ThongTinChoNgoi)</div>
                                         </div>
                                     </div>
 
                                     <div class="col-md-5 d-flex align-items-center justify-content-md-end justify-content-between gap-3">
                                         <div class="d-flex flex-wrap align-items-center gap-2">
-                                            @if (item.SoLuong > 1)
-                                            {
-                                                <form action="@Url.Action("Giam", "Cart")" method="post" class="d-inline">
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="id" value="@item.Id" />
-                                                    <button type="submit" class="btn btn-glass btn-sm" title="Giảm 1 ghế cuối">-</button>
-                                                </form>
-                                            }
                                             <span class="badge-type badge-train">
                                                 @item.SoLuong ghế - Cố định
                                             </span>
@@ -99,12 +152,13 @@
                                             {
                                                 <button type="button"
                                                         class="btn btn-glass btn-sm text-info"
+                                                        style="min-height: 44px;"
                                                         data-seatmap="true"
                                                         data-loai="@(laXe ? "bus" : (laTau ? "train" : "flight"))"
                                                         data-id="@item.MaChuyenDi.Value"
                                                         data-ten="@item.LoaiDichVu"
-                                                        data-tuyen="@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachTuyen(item.TuyenDuong)"
-                                                        data-ngay="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                                        data-tuyen="@SoDoCho.LamSachTuyen(item.TuyenDuong)"
+                                                        data-ngay="@ngayHienThi.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
                                                         data-gia="@Convert.ToInt64(item.DonGia)">
                                                     Chọn thêm ghế
                                                 </button>
@@ -115,7 +169,10 @@
                                             <form action="@Url.Action("XoaVe", "Cart")" method="post" class="d-inline">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@item.Id" />
-                                                <button type="submit" class="btn btn-link p-0 small text-danger text-decoration-none">
+                                                <button type="submit"
+                                                        class="btn btn-link p-0 small text-danger text-decoration-none"
+                                                        style="min-height: 44px;"
+                                                        aria-label="Gỡ vé chỗ @maCho khỏi giỏ">
                                                     Gỡ vé
                                                 </button>
                                             </form>
@@ -128,16 +185,17 @@
                 </div>
 
                 <div class="card-vth p-4 mb-4">
-                    <h5 class="text-white fw-bold mb-3">
+                    <h2 class="h5 text-white fw-bold mb-3">
                         Mã Khuyến Mãi &amp; Ưu Đãi
-                    </h5>
+                    </h2>
                     <form action="@Url.Action("ApDungVoucher", "Cart")" method="post" id="formVoucher" class="row g-2 mb-3">
                         @Html.AntiForgeryToken()
                         <div class="col-sm-8">
-                            <input type="text" name="code" id="voucherInput" value="@Model.MaKhuyenMai" class="form-control form-control-vth" maxlength="50" placeholder="Nhập mã ưu đãi (HE2026, MOMO5, CHAOBANMOI)..." />
+                            <label for="voucherInput" class="visually-hidden">Mã khuyến mãi</label>
+                            <input type="text" name="code" id="voucherInput" value="@Model.MaKhuyenMai" class="form-control form-control-vth" maxlength="50" placeholder="Nhập mã ưu đãi (HE2026, CHAOBANMOI)..." />
                         </div>
                         <div class="col-sm-4">
-                            <button type="submit" class="btn btn-gradient-brass w-100 h-100">
+                            <button type="submit" class="btn btn-gradient-brass w-100 h-100" style="min-height: 44px;">
                                 Áp Dụng Mã
                             </button>
                         </div>
@@ -153,7 +211,8 @@
                                     : "Giảm " + km.SoTienGiamToiDa.ToString("N0") + " đ";
                                 <button type="button"
                                         class="filter-chip"
-                                        onclick="chonVoucherNhanh('@km.CodeKM')"
+                                        data-voucher-code="@km.CodeKM"
+                                        onclick="chonVoucherNhanh(this.getAttribute('data-voucher-code'))"
                                         title="Nhấn để áp dụng mã @km.CodeKM">
                                     <span class="text-warning fw-bold">@km.CodeKM</span>
                                     <span class="text-secondary">- @km.TenKM (@giamTxt)</span>
@@ -164,22 +223,57 @@
                 </div>
 
                 <div class="card-vth p-4">
-                    <h5 class="text-white fw-bold mb-3">
+                    <h2 class="h5 text-white fw-bold mb-3">
                         Thông Tin Hành Khách Nhận Vé
-                    </h5>
-                    <form action="@Url.Action("ThanhToan", "Cart")" method="post" id="formCheckout">
+                    </h2>
+
+                    <div id="vthLoiTomTat" tabindex="-1">
+                        @if (coLoiServer)
+                        {
+                            <div class="alert alert-danger mb-3" role="alert">
+                                <div class="fw-bold small mb-1">Vui lòng kiểm tra lại thông tin:</div>
+                                <ul class="mb-0 small ps-3">
+                                    @foreach (var kv in loiForm)
+                                    {
+                                        if (string.IsNullOrEmpty(kv.Key))
+                                        {
+                                            <li>@kv.Value</li>
+                                        }
+                                        else
+                                        {
+                                            <li><a href="#@kv.Key" class="link-light">@kv.Value</a></li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+
+                    @if (user == null)
+                    {
+                        <div class="alert alert-warning py-2 small d-flex gap-2 align-items-start mb-3" role="note">
+                            <i class="bi bi-info-circle mt-1" aria-hidden="true"></i>
+                            <div>
+                                Bạn đang đặt vé không đăng nhập. Bạn vẫn thanh toán và nhận vé bình thường, nhưng <strong>chỉ tài khoản đã đăng nhập mới tự huỷ đơn hoặc yêu cầu hoàn tiền</strong>.
+                                <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Index", "Cart") })" class="alert-link">Đăng nhập</a>
+                            </div>
+                        </div>
+                    }
+
+                    <form action="@Url.Action("DatCho", "Cart")" method="post" id="formCheckout" novalidate>
                         @Html.AntiForgeryToken()
-                        <div class="mb-4">
-                            <div class="form-label-vth mb-2">Chọn Phương Thức Thanh Toán</div>
-                            <div class="row g-2">
-                                @{
-                                    string selectedPtttCode = pptts.Where(p => p.MaPTTT == Model.MaPTTT).Select(p => p.MaDinhDanh).FirstOrDefault() ?? "bank";
-                                }
+                        <input type="hidden" name="MaGuiForm" value="@maGuiForm" />
+                        <input type="hidden" name="TongHienThi" id="TongHienThi" value="@Math.Round(Model.TongThanhToan, 0, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture)" />
+
+                        <div class="mb-4" id="vthPtttGroup">
+                            <div class="form-label-vth mb-2">Chọn Phương Thức Thanh Toán (qua cổng VNPAY)</div>
+                            <p class="small text-secondary mb-2">Bạn sẽ được chuyển sang trang VNPAY an toàn và quay lại sau khi thanh toán.</p>
+                            <div class="row g-2" role="radiogroup" aria-label="Phương thức thanh toán">
                                 @foreach (var pt in pptts)
                                 {
-                                    bool isSelected = Model.MaPTTT == pt.MaPTTT;
+                                    bool isSelected = selectedPtttId == pt.MaPTTT;
                                     <div class="col-md-6">
-                                        <label class="seat-class-card d-flex align-items-center gap-3 @(isSelected ? "selected" : "")" style="cursor: pointer;">
+                                        <label class="seat-class-card d-flex align-items-center gap-3 @(isSelected ? "selected" : "")" style="cursor: pointer; min-height: 44px;">
                                             <input type="radio" name="MaPTTT" value="@pt.MaPTTT" data-code="@pt.MaDinhDanh" @(isSelected ? "checked" : "") class="form-check-input mt-0 flex-shrink-0" onchange="capNhatThePTTT(this)" />
                                             @if (!string.IsNullOrEmpty(pt.HinhAnh))
                                             {
@@ -192,54 +286,105 @@
                                             }
                                             <div>
                                                 <div class="text-white fw-bold small">@pt.TenPTTT</div>
-                                                <div class="text-secondary" style="font-size: 0.74rem;">@(pt.TyLeGiam > 0 ? "Ưu đãi trực tiếp " + (pt.TyLeGiam * 100).ToString("0.#") + "%" : "Thanh toán an toàn, bảo mật")</div>
+                                                <div class="text-secondary" style="font-size: 0.74rem;">@(pt.TyLeGiam > 0 ? "Ưu đãi trực tiếp " + (pt.TyLeGiam * 100).ToString("0.#") + "%" : "Thanh toán an toàn qua VNPAY")</div>
                                             </div>
                                         </label>
                                     </div>
                                 }
                             </div>
-                            <div id="qrPaymentBox" class="mt-3 p-3 rounded-3 d-flex flex-column flex-sm-row align-items-center gap-3 @(selectedPtttCode == "bank" ? "" : "d-none")" style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.25);">
-                                <div class="bg-white p-2 rounded-3 flex-shrink-0" style="width: 112px; height: 112px;">
-                                    <img src="@Url.Content("~/Content/img/QR.jpg")" alt="Mã QR thanh toán chuyển khoản" class="w-100 h-100" style="object-fit: contain;" />
-                                </div>
-                                <div class="small text-secondary text-center text-sm-start">
-                                    <div class="text-white fw-bold mb-1 d-flex align-items-center justify-content-center justify-content-sm-start gap-2">
-                                        <span class="pay-badge-icon" style="width: 22px; height: 22px; border-radius: 5px;">
-                                            <img src="@Url.Content("~/Content/img/Vi-VNPay.jpg")" alt="VNPAY QR" />
-                                        </span>
-                                        <span>Mã QR Thanh Toán Chuyển Khoản / VNPAY</span>
-                                    </div>
-                                    <div class="mb-1">Mở ứng dụng Ngân hàng hoặc VNPAY và quét mã QR bên cạnh để thanh toán nhanh 24/7.</div>
-                                    <div>Số tiền thanh toán: <strong class="text-brass" id="qrPayAmount">@Model.TongThanhToan.ToString("N0") đ</strong></div>
-                                </div>
-                            </div>
+                            <div id="MaPTTT-err" class="text-danger small mt-1">@layLoi("MaPTTT")</div>
                         </div>
 
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
-                                <label class="form-label-vth">Họ tên hành khách <span class="text-danger">*</span></label>
-                                <input type="text" name="HoTen" value="@(user != null ? user.HoTen : "")" class="form-control form-control-vth" placeholder="Nguyễn Văn A" maxlength="100" required minlength="2" />
+                                <label class="form-label-vth" for="HoTen">Họ tên hành khách <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input type="text"
+                                       id="HoTen"
+                                       name="HoTen"
+                                       autocomplete="name"
+                                       value="@valHoTen"
+                                       class="form-control form-control-vth @(!string.IsNullOrEmpty(layLoi("HoTen")) ? "is-invalid" : "")"
+                                       placeholder="Nguyễn Văn A"
+                                       maxlength="100"
+                                       required
+                                       aria-describedby="HoTen-err" />
+                                <div id="HoTen-err" class="invalid-feedback d-block">@layLoi("HoTen")</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label-vth">Số điện thoại nhận mã vé <span class="text-danger">*</span></label>
-                                <input type="tel" name="SoDienThoai" value="@(user != null ? user.SoDienThoai : "")" class="form-control form-control-vth" placeholder="0901234567" maxlength="15" required pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlPhonePattern" title="Số điện thoại hợp lệ tại Việt Nam (đầu số di động 10 số hoặc cố định 02x)" />
+                                <label class="form-label-vth" for="SoDienThoai">Số điện thoại nhận mã vé <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input type="tel"
+                                       id="SoDienThoai"
+                                       name="SoDienThoai"
+                                       autocomplete="tel"
+                                       inputmode="tel"
+                                       value="@valSdt"
+                                       class="form-control form-control-vth @(!string.IsNullOrEmpty(layLoi("SoDienThoai")) ? "is-invalid" : "")"
+                                       placeholder="0901234567"
+                                       maxlength="15"
+                                       required
+                                       data-pattern="@VnValidation.HtmlPhonePattern"
+                                       aria-describedby="SoDienThoai-err" />
+                                <div id="SoDienThoai-err" class="invalid-feedback d-block">@layLoi("SoDienThoai")</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label-vth">Email nhận vé điện tử <span class="text-danger">*</span></label>
-                                <input type="email" name="Email" value="@(user != null ? user.Email : "")" class="form-control form-control-vth" placeholder="email@domain.com" maxlength="100" required />
+                                <label class="form-label-vth" for="Email">Email nhận vé điện tử <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input type="email"
+                                       id="Email"
+                                       name="Email"
+                                       autocomplete="email"
+                                       value="@valEmail"
+                                       class="form-control form-control-vth @(!string.IsNullOrEmpty(layLoi("Email")) ? "is-invalid" : "")"
+                                       placeholder="email@domain.com"
+                                       maxlength="100"
+                                       required
+                                       aria-describedby="Email-err" />
+                                <div id="Email-err" class="invalid-feedback d-block">@layLoi("Email")</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label-vth">Số CCCD / Hộ chiếu <span class="text-danger">*</span></label>
-                                <input type="text" name="CCCD" value="@(user != null ? user.CCCD : "")" class="form-control form-control-vth" placeholder="12 chữ số CCCD" maxlength="12" required pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlCccdPattern" title="CCCD 12 số đúng mã tỉnh thành (001-096) & năm sinh hoặc CMND 9 số" />
+                                <label class="form-label-vth" for="CCCD">Số CCCD / CMND <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input type="text"
+                                       id="CCCD"
+                                       name="CCCD"
+                                       autocomplete="off"
+                                       inputmode="numeric"
+                                       value="@valCccd"
+                                       class="form-control form-control-vth @(!string.IsNullOrEmpty(layLoi("CCCD")) ? "is-invalid" : "")"
+                                       placeholder="12 chữ số CCCD"
+                                       maxlength="12"
+                                       required
+                                       data-pattern="@VnValidation.HtmlCccdPattern"
+                                       aria-describedby="CCCD-err" />
+                                <div id="CCCD-err" class="invalid-feedback d-block">@layLoi("CCCD")</div>
                             </div>
                             <div class="col-12">
-                                <label class="form-label-vth">Ghi chú thêm (không bắt buộc)</label>
-                                <textarea name="GhiChu" rows="2" class="form-control form-control-vth" maxlength="255" placeholder="Ví dụ: Yêu cầu hỗ trợ điểm đón hoặc suất ăn..."></textarea>
+                                <label class="form-label-vth" for="GhiChu">Ghi chú thêm (không bắt buộc)</label>
+                                <textarea id="GhiChu" name="GhiChu" rows="2" class="form-control form-control-vth" maxlength="255" placeholder="Ví dụ: Yêu cầu hỗ trợ điểm đón hoặc suất ăn...">@valGhiChu</textarea>
                             </div>
                         </div>
 
-                        <button type="submit" class="btn btn-gradient-success w-100 py-3 fw-bold fs-6">
-                            <span id="btnThanhToanText">Xác Nhận Thanh Toán - @Model.TongThanhToan.ToString("N0") đ</span>
+                        <div class="form-check mb-4">
+                            <input class="form-check-input @(!string.IsNullOrEmpty(layLoi("DongYDieuKhoan")) ? "is-invalid" : "")"
+                                   type="checkbox"
+                                   id="DongYDieuKhoan"
+                                   name="DongYDieuKhoan"
+                                   value="true"
+                                   @(valDongY ? "checked" : "")
+                                   aria-describedby="DongYDieuKhoan-err" />
+                            <label class="form-check-label small text-light" for="DongYDieuKhoan">
+                                Tôi đồng ý điều khoản và
+                                <button type="button"
+                                        class="btn btn-link p-0 small text-info align-baseline text-decoration-underline"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalChinhSachHoan">
+                                    chính sách huỷ, hoàn vé
+                                </button>.
+                            </label>
+                            <div id="DongYDieuKhoan-err" class="invalid-feedback d-block">@layLoi("DongYDieuKhoan")</div>
+                        </div>
+
+                        <button type="submit" id="btnDatCho" class="btn btn-gradient-success w-100 py-3 fw-bold fs-6" style="min-height: 44px;">
+                            <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
+                            <span id="btnThanhToanText">Đặt chỗ và thanh toán @Model.TongThanhToan.ToString("N0") đ</span>
                         </button>
                     </form>
                 </div>
@@ -247,9 +392,9 @@
 
             <div class="col-lg-4">
                 <div class="card-vth p-4 position-sticky" style="top: 90px;">
-                    <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <h2 class="h5 text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
                         Tóm Tắt Thanh Toán
-                    </h5>
+                    </h2>
                     <div class="d-flex justify-content-between mb-2 small text-secondary">
                         <span>Tạm tính (@Model.Items.Sum(x => x.SoLuong) vé)</span>
                         <span class="text-white fw-semibold" id="cartTamTinh">@Model.TamTinh.ToString("N0") đ</span>
@@ -259,7 +404,7 @@
                         <span class="text-success fw-semibold" id="cartGiamVoucher">-@Model.GiamGiaVoucher.ToString("N0") đ</span>
                     </div>
                     <div class="d-flex justify-content-between mb-3 small text-secondary">
-                        <span>Chiết khấu ví thanh toán</span>
+                        <span>Chiết khấu phương thức</span>
                         <span class="text-info fw-semibold" id="cartGiamPTTT">-@Model.GiamGiaPTTT.ToString("N0") đ</span>
                     </div>
 
@@ -271,13 +416,101 @@
                     </div>
 
                     <div class="p-3 rounded-3 small text-secondary" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);">
-                        Vé điện tử và hóa đơn sẽ được phát hành ngay lập tức sau khi xác nhận thanh toán.
+                        <i class="bi bi-hourglass-split text-success me-1" aria-hidden="true"></i>
+                        Ghế được giữ <strong>@giuChoPhut phút</strong> sau khi đặt chỗ để bạn hoàn tất thanh toán qua VNPAY.
                     </div>
                 </div>
             </div>
         </div>
     }
 </div>
+
+<div class="modal fade" id="modalChinhSachHoan" tabindex="-1" aria-labelledby="modalChinhSachTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content vth-modal-dark">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h2 class="modal-title fs-5 fw-bold text-white" id="modalChinhSachTitle">Chính sách huỷ và hoàn vé</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body small text-light">
+                <ul class="mb-3">
+                    <li>Đơn chưa thanh toán: huỷ miễn phí bất cứ lúc nào. Hết @giuChoPhut phút giữ chỗ thì đơn tự huỷ và nhả ghế.</li>
+                    <li>Đơn đã thanh toán: gửi yêu cầu hoàn tiền trước giờ khởi hành sớm nhất trong đơn (chỉ tài khoản đã đăng nhập).</li>
+                    <li>Số tiền hoàn tính trên số tiền thực trả của từng vé (đã trừ phần giảm giá) theo thời gian còn lại trước giờ khởi hành.</li>
+                </ul>
+                <div class="table-responsive">
+                    <table class="table table-dark table-sm align-middle mb-0">
+                        <thead>
+                            <tr class="text-secondary">
+                                <th>Loại phương tiện</th>
+                                <th>Giờ tối thiểu trước khởi hành</th>
+                                <th class="text-end">Tỷ lệ hoàn</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cs in chinhSachHoan)
+                            {
+                                string tenLoai = cs.tblLoaiPhuongTien != null ? cs.tblLoaiPhuongTien.TenLoaiPT : ("Loại " + cs.MaLoaiPT);
+                                <tr>
+                                    <td class="text-white">@tenLoai</td>
+                                    <td>Từ @cs.SoGioToiThieu giờ trở lên</td>
+                                    <td class="text-end fw-bold text-brass">@((cs.TyLeHoan * 100).ToString("0"))%</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary border-opacity-25">
+                <button type="button" class="btn btn-gradient-brass" data-bs-dismiss="modal" style="min-height: 44px;">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .vth-steps {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .vth-step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #9aa5b5;
+        font-size: 14px;
+    }
+    .vth-step-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-weight: 700;
+        font-size: 13px;
+    }
+    .vth-step.done .vth-step-dot {
+        background: #10b981;
+        border-color: #10b981;
+        color: #06281d;
+    }
+    .vth-step.cur {
+        color: #f3f5f8;
+    }
+    .vth-step.cur .vth-step-dot {
+        background: #e5a00d;
+        border-color: #e5a00d;
+        color: #111;
+    }
+    .vth-step-sep {
+        width: 24px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+</style>
 
 @section scripts {
     <script>
@@ -305,10 +538,6 @@
             if (!radio) {
                 return;
             }
-            var qrBox = document.getElementById('qrPaymentBox');
-            if (qrBox) {
-                qrBox.classList.toggle('d-none', radio.getAttribute('data-code') !== 'bank');
-            }
             var body = new URLSearchParams();
             body.append('maPTTT', radio.value);
             var csrf = document.querySelector('#formCheckout input[name="__RequestVerificationToken"]');
@@ -332,14 +561,15 @@
                     var elP = document.getElementById('cartGiamPTTT');
                     var elTong = document.getElementById('cartTongThanhToan');
                     var elBtn = document.getElementById('btnThanhToanText');
-                    var elQrAmt = document.getElementById('qrPayAmount');
+                    var elHiddenTong = document.getElementById('TongHienThi');
                     if (elTam) elTam.textContent = dinhDangVnd(res.tamTinh);
                     if (elV) elV.textContent = '-' + dinhDangVnd(res.giamVoucher);
                     if (elP) elP.textContent = '-' + dinhDangVnd(res.giamPTTT);
                     if (elTong) elTong.textContent = dinhDangVnd(res.tongThanhToan);
-                    if (elBtn) elBtn.textContent = 'Xác Nhận Thanh Toán - ' + dinhDangVnd(res.tongThanhToan);
-                    if (elQrAmt) elQrAmt.textContent = dinhDangVnd(res.tongThanhToan);
+                    if (elBtn) elBtn.textContent = 'Đặt chỗ và thanh toán ' + dinhDangVnd(res.tongThanhToan);
+                    if (elHiddenTong) elHiddenTong.value = String(Math.round(res.tongThanhToan || 0));
                 });
         }
     </script>
+    <script src="@Url.Content("~/Scripts/thanhtoan.js?v=20261214b")"></script>
 }

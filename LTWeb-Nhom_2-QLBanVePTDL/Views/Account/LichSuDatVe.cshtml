@@ -1,6 +1,16 @@
 @model List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon>
+@using System.Globalization
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
 @{
     ViewBag.Title = "Lịch Sử Đặt Vé - Viet Travel Hub";
+    var danhSach = Model ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon>();
+    int tongDon = danhSach.Count;
+    int soCho = danhSach.Count(h => h.MaTinhTrang == TinhTrangDon.ChoThanhToan);
+    int soDaTra = danhSach.Count(h => h.MaTinhTrang == TinhTrangDon.DaThanhToan);
+    int soChoHoan = danhSach.Count(h => h.MaTinhTrang == TinhTrangDon.ChoDuyetHoan);
+    int soDaHoan = danhSach.Count(h => h.MaTinhTrang == TinhTrangDon.DaHoanTien);
+    int soDaHuy = danhSach.Count(h => h.MaTinhTrang == TinhTrangDon.DaHuy);
+    DateTime now = DateTime.Now;
 }
 
 <div class="container-xxl py-4">
@@ -10,14 +20,16 @@
         <div class="position-relative z-2 w-100 d-flex flex-wrap justify-content-between align-items-end gap-3">
             <div>
                 <span class="vth-eyebrow mb-2">Quản Lý Giao Dịch</span>
-                <h2 class="text-white fw-bold mb-1">Lịch Sử Đặt Vé &amp; Chuyến Đi</h2>
-                <p class="text-light opacity-75 small mb-0">Theo dõi trạng thái đơn hàng, tải phiếu hóa đơn điện tử hoặc hủy đơn trước giờ khởi hành.</p>
+                <h1 class="h2 text-white fw-bold mb-1">Lịch Sử Đặt Vé &amp; Chuyến Đi</h1>
+                <p class="text-light opacity-75 small mb-0">Theo dõi trạng thái đơn hàng, tiếp tục thanh toán, xem mã QR vé hoặc huỷ đơn chưa thanh toán.</p>
             </div>
-            <div class="segmented-pills">
-                <button type="button" class="segmented-pill-item active" onclick="locDonHang(this, 'all')">Tất cả (@(Model != null ? Model.Count : 0))</button>
-                <button type="button" class="segmented-pill-item" onclick="locDonHang(this, '1')">Đã thanh toán</button>
-                <button type="button" class="segmented-pill-item" onclick="locDonHang(this, '2')">Chờ xác nhận</button>
-                <button type="button" class="segmented-pill-item" onclick="locDonHang(this, '3')">Đã hủy</button>
+            <div class="segmented-pills d-flex flex-wrap gap-1" role="group" aria-label="Lọc đơn theo trạng thái">
+                <button type="button" class="segmented-pill-item active" aria-pressed="true" onclick="locDonHang(this, 'all')" style="min-height: 44px;">Tất cả (@tongDon)</button>
+                <button type="button" class="segmented-pill-item" aria-pressed="false" onclick="locDonHang(this, '2')" style="min-height: 44px;">Chờ thanh toán (@soCho)</button>
+                <button type="button" class="segmented-pill-item" aria-pressed="false" onclick="locDonHang(this, '1')" style="min-height: 44px;">Đã thanh toán (@soDaTra)</button>
+                <button type="button" class="segmented-pill-item" aria-pressed="false" onclick="locDonHang(this, '5')" style="min-height: 44px;">Chờ duyệt hoàn (@soChoHoan)</button>
+                <button type="button" class="segmented-pill-item" aria-pressed="false" onclick="locDonHang(this, '4')" style="min-height: 44px;">Đã hoàn tiền (@soDaHoan)</button>
+                <button type="button" class="segmented-pill-item" aria-pressed="false" onclick="locDonHang(this, '3')" style="min-height: 44px;">Đã huỷ (@soDaHuy)</button>
             </div>
         </div>
     </div>
@@ -25,32 +37,83 @@
     @if (TempData["ThongBao"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["ThongBao"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <i class="bi bi-check-circle me-2" aria-hidden="true"></i>@TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>@TempData["Loi"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
         </div>
     }
 
-    @if (Model == null || !Model.Any())
+    @if (!danhSach.Any())
     {
         <div class="card-vth p-5 text-center reveal">
-            <h4 class="text-white fw-bold mt-2 mb-2">Bạn chưa có đơn đặt vé nào</h4>
+            <h2 class="h4 text-white fw-bold mt-2 mb-2">Bạn chưa có đơn đặt vé nào</h2>
             <p class="text-secondary small mb-4">Khám phá các tuyến máy bay, tàu hỏa và xe Limousine chất lượng cao ngay hôm nay.</p>
-            <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-brass">Tìm chuyến đi ngay</a>
+            <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-brass" style="min-height: 44px;">Tìm chuyến đi ngay</a>
         </div>
     }
     else
     {
         <div class="d-flex flex-column gap-4" id="orderHistoryList">
-            @foreach (var hd in Model)
+            @foreach (var hd in danhSach)
             {
                 string statusText = hd.tblTinhTrang != null ? hd.tblTinhTrang.TenTinhTrang : "Đang xử lý";
-                string badgeClass = hd.MaTinhTrang == 1 ? "bg-success" : (hd.MaTinhTrang == 3 ? "bg-danger" : "bg-warning text-dark");
-                <div class="card-vth p-4 order-history-card reveal" data-status="@hd.MaTinhTrang">
+                string statusIcon = "bi-hourglass-split";
+                string badgeClass = "vth-st-pending";
+                if (hd.MaTinhTrang == TinhTrangDon.DaThanhToan)
+                {
+                    statusIcon = "bi-check-circle-fill";
+                    badgeClass = "vth-st-paid";
+                }
+                else if (hd.MaTinhTrang == TinhTrangDon.DaHuy)
+                {
+                    statusIcon = "bi-x-circle-fill";
+                    badgeClass = "vth-st-cancelled";
+                }
+                else if (hd.MaTinhTrang == TinhTrangDon.DaHoanTien)
+                {
+                    statusIcon = "bi-cash-coin";
+                    badgeClass = "vth-st-refunded";
+                }
+                else if (hd.MaTinhTrang == TinhTrangDon.ChoDuyetHoan)
+                {
+                    statusIcon = "bi-arrow-counterclockwise";
+                    badgeClass = "vth-st-refund-pending";
+                }
+
+                var danhSachGhe = hd.tblChiTietHoaDons
+                    .Select(ct => SoDoCho.LayMaCho(ct.ThongTinChoNgoi))
+                    .Where(g => !string.IsNullOrWhiteSpace(g))
+                    .ToList();
+
+                decimal tongDaHoan = hd.tblGiaoDichThanhToans
+                    .Where(g => g.LoaiGD == "REFUND" && g.TrangThai == "THANH_CONG")
+                    .Sum(g => g.SoTien);
+
+                var yeuCauHoan = hd.tblYeuCauHoanTiens.OrderByDescending(y => y.ThoiDiemGui).FirstOrDefault();
+                string lyDoKhongHoan = hd.MaTinhTrang == TinhTrangDon.DaThanhToan
+                    ? HoanTienService.LyDoKhongDuDieuKien(hd, true, now)
+                    : null;
+
+                DateTime? khoiHanhSomNhat = hd.tblChiTietHoaDons
+                    .Where(ct => ct.NgayKhoiHanh.HasValue)
+                    .Select(ct => ct.NgayKhoiHanh)
+                    .OrderBy(d => d)
+                    .FirstOrDefault();
+
+                <article class="card-vth p-4 order-history-card reveal" data-status="@hd.MaTinhTrang">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
                         <div>
                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                 <span class="text-info fw-bold fs-5">#@hd.MaDonHang</span>
-                                <span class="badge @badgeClass">@statusText</span>
+                                <span class="vth-badge-st @badgeClass">
+                                    <i class="bi @statusIcon" aria-hidden="true"></i>@statusText
+                                </span>
                             </div>
                             <div class="small text-secondary mt-1">
                                 Đặt lúc: @hd.NgayDat.ToString("dd/MM/yyyy HH:mm") - @(hd.tblPhuongThucThanhToan != null ? hd.tblPhuongThucThanhToan.TenPTTT : "Thanh toán trực tuyến")
@@ -67,8 +130,14 @@
                         {
                             <div class="p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
                                 <div>
-                                    <div class="text-white fw-semibold">@ct.LoaiDichVu <span class="text-info">(@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachTuyen(ct.TuyenDuong))</span></div>
-                                    <div class="small text-secondary">@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachMoTaCho(ct.ThongTinChoNgoi)</div>
+                                    <div class="text-white fw-semibold">@ct.LoaiDichVu <span class="text-info">(@SoDoCho.LamSachTuyen(ct.TuyenDuong))</span></div>
+                                    <div class="small text-secondary">
+                                        @if (ct.NgayKhoiHanh.HasValue)
+                                        {
+                                            <span>@ct.NgayKhoiHanh.Value.ToString("dd/MM/yyyy HH:mm") · </span>
+                                        }
+                                        @SoDoCho.LamSachMoTaCho(ct.ThongTinChoNgoi)
+                                    </div>
                                 </div>
                                 <div class="text-end">
                                     <span class="small text-secondary me-2">SL: @ct.SoLuong</span>
@@ -78,43 +147,168 @@
                         }
                     </div>
 
+                    @if (hd.MaTinhTrang == TinhTrangDon.ChoThanhToan && hd.HanThanhToan.HasValue)
+                    {
+                        double diff = (hd.HanThanhToan.Value - now).TotalSeconds;
+                        int giayCon = diff > 0 ? (int)Math.Ceiling(diff) : 0;
+                        string chuoiMmSs = string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}", giayCon / 60, giayCon % 60);
+                        <div class="alert alert-warning py-2 small mb-3" data-vth-dem-nguoc-khung>
+                            <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>
+                            Giữ chỗ còn
+                            <strong role="timer" aria-label="Thời gian giữ chỗ còn lại" data-dem-nguoc="@giayCon">@chuoiMmSs</strong>.
+                            Thanh toán trước <strong>@hd.HanThanhToan.Value.ToString("dd/MM/yyyy HH:mm")</strong>.
+                        </div>
+                    }
+                    else if (hd.MaTinhTrang == TinhTrangDon.DaHuy && !string.IsNullOrWhiteSpace(hd.LyDoHuy))
+                    {
+                        <div class="small text-danger mb-3">
+                            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Lý do huỷ: @hd.LyDoHuy
+                        </div>
+                    }
+                    else if (hd.MaTinhTrang == TinhTrangDon.DaHoanTien)
+                    {
+                        <div class="small text-light mb-3">
+                            <i class="bi bi-cash-coin text-success me-1" aria-hidden="true"></i>
+                            Đã hoàn tiền@(tongDaHoan > 0 ? ": " + tongDaHoan.ToString("N0") + " đ" : "").
+                            @if (!string.IsNullOrWhiteSpace(hd.LyDoHuy))
+                            {
+                                <span class="text-secondary">(@hd.LyDoHuy)</span>
+                            }
+                        </div>
+                    }
+                    else if (hd.MaTinhTrang == TinhTrangDon.ChoDuyetHoan)
+                    {
+                        <div class="small text-info mb-3">
+                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
+                            Đang chờ duyệt hoàn@(yeuCauHoan != null ? " " + yeuCauHoan.SoTienHoan.ToString("N0") + " đ (gửi " + yeuCauHoan.ThoiDiemGui.ToString("dd/MM/yyyy HH:mm") + ")" : " tiền").
+                        </div>
+                    }
+                    else if (hd.MaTinhTrang == TinhTrangDon.DaThanhToan && yeuCauHoan != null && yeuCauHoan.TrangThai == HoanTienService.TrangThaiTuChoi)
+                    {
+                        <div class="small text-warning mb-3">
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Yêu cầu hoàn bị từ chối: @yeuCauHoan.LyDoTuChoi
+                        </div>
+                    }
+                    else if (hd.MaTinhTrang == TinhTrangDon.DaThanhToan && khoiHanhSomNhat.HasValue && khoiHanhSomNhat.Value < now)
+                    {
+                        <div class="small text-secondary mb-3">
+                            <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Chuyến đã khởi hành, không yêu cầu hoàn tiền được.
+                        </div>
+                    }
+                    else if (lyDoKhongHoan != null)
+                    {
+                        <div class="small text-secondary mb-3">
+                            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>@lyDoKhongHoan
+                        </div>
+                    }
+
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
                         <div class="small text-secondary">
                             Hành khách: <strong class="text-white">@hd.HoTenNguoiDat</strong> - SĐT: @hd.SoDienThoai
                         </div>
-                        <div class="d-flex gap-2">
-                            <a href="@Url.Action("ChiTiet", "HoaDon", new { maDon = hd.MaDonHang })" class="btn btn-glass btn-sm">
-                                Xem Hóa Đơn
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="@Url.Action("ChiTiet", "HoaDon", new { maDon = hd.MaDonHang })" class="btn btn-glass btn-sm" style="min-height: 44px; display: inline-flex; align-items: center;">
+                                <i class="bi bi-receipt me-1" aria-hidden="true"></i>Xem Hóa Đơn
                             </a>
-                            @if (hd.MaTinhTrang == 1 || hd.MaTinhTrang == 2)
+                            @if (hd.MaTinhTrang == TinhTrangDon.DaThanhToan && lyDoKhongHoan == null)
                             {
-                                <form action="@Url.Action("HuyVe", "Account")" method="post" onsubmit="return confirm('Xác nhận hủy đơn hàng @hd.MaDonHang và giải phóng chỗ đã đặt?');" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="maDon" value="@hd.MaDonHang" />
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">
-                                        Hủy Đơn
-                                    </button>
-                                </form>
+                                <a href="@Url.Action("YeuCauHoan", "ThanhToan", new { maDon = hd.MaDonHang })" class="btn btn-glass btn-sm" style="min-height: 44px; display: inline-flex; align-items: center;">
+                                    <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Yêu cầu hoàn tiền
+                                </a>
+                            }
+                            else if (hd.MaTinhTrang == TinhTrangDon.ChoThanhToan)
+                            {
+                                <a href="@Url.Action("DonCho", "ThanhToan", new { maDon = hd.MaDonHang })" class="btn btn-gradient-brass btn-sm" style="min-height: 44px; display: inline-flex; align-items: center;">
+                                    <i class="bi bi-credit-card me-1" aria-hidden="true"></i>Thanh toán tiếp
+                                </a>
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalHuyDon-@hd.MaDonHang"
+                                        style="min-height: 44px;">
+                                    <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Huỷ đơn
+                                </button>
                             }
                         </div>
                     </div>
-                </div>
+                </article>
+
+                if (hd.MaTinhTrang == TinhTrangDon.ChoThanhToan)
+                {
+                    @Html.Partial("_HuyDonModal", new HuyDonModalModel
+                    {
+                        MaDonHang = hd.MaDonHang,
+                        DanhSachGhe = danhSachGhe
+                    })
+                }
             }
+        </div>
+        <div id="orderHistoryEmptyFilter" class="card-vth p-4 text-center text-secondary small d-none">
+            Không có đơn hàng nào ở trạng thái này.
         </div>
     }
 </div>
+
+<style>
+    .vth-badge-st {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 999px;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+    }
+    .vth-st-paid {
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .vth-st-pending {
+        background: rgba(251, 191, 36, 0.15);
+        color: #fcd34d;
+        border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+    .vth-st-cancelled {
+        background: rgba(248, 113, 113, 0.12);
+        color: #fca5a5;
+        border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+    .vth-st-refunded {
+        background: rgba(163, 173, 189, 0.15);
+        color: #d1d7e0;
+        border: 1px solid rgba(163, 173, 189, 0.4);
+    }
+    .vth-st-refund-pending {
+        background: rgba(56, 189, 248, 0.15);
+        color: #7dd3fc;
+        border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+</style>
 
 @section scripts {
     <script>
         function locDonHang(btn, statusVal) {
             document.querySelectorAll('.segmented-pill-item').forEach(function (el) {
                 el.classList.remove('active');
+                el.setAttribute('aria-pressed', 'false');
             });
-            if (btn) btn.classList.add('active');
+            if (btn) {
+                btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
+            }
+            var soHien = 0;
             document.querySelectorAll('.order-history-card').forEach(function (card) {
                 var s = card.getAttribute('data-status');
-                card.style.display = (statusVal === 'all' || s === statusVal) ? '' : 'none';
+                var hien = (statusVal === 'all' || s === statusVal);
+                card.style.display = hien ? '' : 'none';
+                if (hien) soHien++;
             });
+            var emptyBox = document.getElementById('orderHistoryEmptyFilter');
+            if (emptyBox) {
+                emptyBox.classList.toggle('d-none', soHien > 0);
+            }
         }
     </script>
+    <script src="@Url.Content("~/Scripts/thanhtoan.js?v=20261214b")"></script>
 }

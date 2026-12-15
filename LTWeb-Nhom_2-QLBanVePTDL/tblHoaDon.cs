@@ -18,6 +18,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public tblHoaDon()
         {
             this.tblChiTietHoaDons = new HashSet<tblChiTietHoaDon>();
+            this.tblGiaoDichThanhToans = new HashSet<tblGiaoDichThanhToan>();
+            this.tblYeuCauHoanTiens = new HashSet<tblYeuCauHoanTien>();
         }
     
         public int MaHD { get; set; }
@@ -36,11 +38,20 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public int MaPTTT { get; set; }
         public int MaTinhTrang { get; set; }
         public string GhiChu { get; set; }
+        public Nullable<System.DateTime> HanThanhToan { get; set; }
+        public string LyDoHuy { get; set; }
+        public string MaTruyCap { get; set; }
+        public Nullable<int> MaKM { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<tblChiTietHoaDon> tblChiTietHoaDons { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<tblGiaoDichThanhToan> tblGiaoDichThanhToans { get; set; }
+        public virtual tblKhuyenMai tblKhuyenMai { get; set; }
         public virtual tblNguoiDung tblNguoiDung { get; set; }
         public virtual tblPhuongThucThanhToan tblPhuongThucThanhToan { get; set; }
         public virtual tblTinhTrang tblTinhTrang { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<tblYeuCauHoanTien> tblYeuCauHoanTiens { get; set; }
     }
 }

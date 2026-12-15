@@ -1,13 +1,4 @@
-@view-transition {
-    navigation: auto;
-}
-
-.navbar-vth {
-    view-transition-name: vth-navbar;
-}
-
 .vth-progress {
-    view-transition-name: vth-progress;
     position: fixed;
     top: 0;
     left: 0;
@@ -27,12 +18,7 @@
 }
 
 .vth-main {
-    view-transition-name: vth-main;
     flex: 1 0 auto;
-}
-
-html:not(.vth-vt-active) .vth-main {
-    animation: vthPageIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .vth-main.is-leaving {
@@ -737,9 +723,7 @@ html:not(.vth-vt-active) .vth-main {
     gap: 12px;
     padding: 12px 16px;
     border-radius: 14px;
-    background: rgba(15, 20, 30, 0.95);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(15, 20, 30, 0.96);
     border: 1px solid rgba(245, 158, 11, 0.35);
     color: #f8fafc;
     box-shadow: 0 22px 46px rgba(0, 0, 0, 0.62);
@@ -993,9 +977,7 @@ html:not(.vth-vt-active) .vth-main {
 .hero-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(85px);
-    opacity: 0.34;
-    animation: vthOrbFloat 14s ease-in-out infinite alternate;
+    opacity: 0.28;
 }
 
 .hero-orb-cyan {
@@ -1044,12 +1026,10 @@ html:not(.vth-vt-active) .vth-main {
 
 .hero-arc-line {
     stroke-dashoffset: 0;
-    animation: vthArcDash 26s linear infinite;
 }
 
 .hero-arc-line.is-delayed {
-    animation-direction: reverse;
-    animation-duration: 34s;
+    opacity: 0.85;
 }
 
 @keyframes vthArcDash {
@@ -1103,9 +1083,7 @@ html:not(.vth-vt-active) .vth-main {
     gap: 0.65rem;
     padding: 0.78rem 0.85rem;
     border-radius: 14px;
-    background: rgba(15, 22, 36, 0.62);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(15, 22, 36, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.09);
     transition: transform 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
 }
@@ -1171,9 +1149,7 @@ html:not(.vth-vt-active) .vth-main {
     gap: 0.9rem;
     padding: 0.85rem 1.05rem;
     border-radius: 16px;
-    background: rgba(15, 22, 36, 0.82);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(15, 22, 36, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 18px 38px -14px rgba(0, 0, 0, 0.65);
     transition: transform 0.28s ease, border-color 0.28s ease, opacity 0.22s ease;
@@ -1253,10 +1229,8 @@ html:not(.vth-vt-active) .vth-main {
     gap: 0.7rem;
     padding: 0.72rem 0.85rem;
     border-radius: 14px;
-    background: rgba(15, 21, 33, 0.72);
+    background: rgba(15, 21, 33, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
@@ -2105,8 +2079,6 @@ html:not(.vth-vt-active) .vth-main {
     background: rgba(15, 21, 32, 0.98);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 158, 11, 0.12);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     opacity: 0;
     visibility: hidden;
     transform: translateY(8px) scale(0.98);

@@ -1,5 +1,6 @@
 @{
-    string currentAction = ViewContext.RouteData.Values["action"] != null ? ViewContext.RouteData.Values["action"].ToString() : "Index";
+    string currentController = ViewContext.RouteData.Values["controller"] != null ? ViewContext.RouteData.Values["controller"].ToString() : "Admin";
+    string currentAction = currentController == "Admin" && ViewContext.RouteData.Values["action"] != null ? ViewContext.RouteData.Values["action"].ToString() : "";
     var user = Session["TaiKhoan"] as LTWeb_Nhom_2_QLBanVePTDL.tblNguoiDung;
 }
 
@@ -50,6 +51,12 @@
             </a>
             <a href="@Url.Action("HoaDon_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("HoaDon") ? "active" : "")">
                 Hóa Đơn &amp; Vé
+            </a>
+            <a href="@Url.Action("Index", "HoanTien")" class="segmented-pill-item @(currentController == "HoanTien" ? "active" : "")">
+                Duyệt Hoàn Tiền
+            </a>
+            <a href="@Url.Action("Index", "SoatVe")" class="segmented-pill-item @(currentController == "SoatVe" ? "active" : "")">
+                Soát Vé
             </a>
             <a href="@Url.Action("KhuyenMai_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("KhuyenMai") ? "active" : "")">
                 Khuyến Mãi

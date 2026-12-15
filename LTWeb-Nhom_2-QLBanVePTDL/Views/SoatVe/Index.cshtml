@@ -1,0 +1,143 @@
+@model List<LTWeb_Nhom_2_QLBanVePTDL.Models.HanhKhachSoat>
+@using LTWeb_Nhom_2_QLBanVePTDL
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
+@{
+    ViewBag.Title = "Soát Vé - Viet Travel Hub";
+    var chuyenDis = ViewBag.ChuyenDis as List<tblChuyenDi> ?? new List<tblChuyenDi>();
+    int? maChuyenDi = ViewBag.MaChuyenDi as int?;
+    DateTime ngay = (DateTime)ViewBag.Ngay;
+    string ngayIso = ngay.ToString("yyyy-MM-dd");
+    tblChuyenDi chuyen = ViewBag.ChuyenDangSoat as tblChuyenDi;
+    bool laQuanTri = ViewBag.LaQuanTri != null && (bool)ViewBag.LaQuanTri;
+}
+
+@Html.Partial("_AdminNav")
+
+<div class="container-xxl pb-5">
+    <div class="mb-4">
+        <h3 class="text-white fw-bold mb-1">Soát Vé</h3>
+        <p class="text-secondary small mb-0">Chọn chuyến và ngày đang soát. Vé hợp lệ khi đơn đã thanh toán, đúng chuyến, đúng ngày và trong khung @SoatVeService.SoGioMoSoat giờ trước giờ khởi hành.</p>
+    </div>
+
+    <form method="get" action="@Url.Action("Index", "SoatVe")" class="card-vth p-3 mb-4 d-flex flex-wrap align-items-end gap-3">
+        <div style="min-width: 260px; flex: 1 1 320px;">
+            <label class="form-label-vth" for="maChuyenDi">Chuyến</label>
+            <select id="maChuyenDi" name="maChuyenDi" class="form-select form-control-vth" required style="min-height: 44px;">
+                <option value="">Chọn chuyến...</option>
+                @foreach (var nhom in chuyenDis.GroupBy(c => c.tblLoaiPhuongTien != null ? c.tblLoaiPhuongTien.TenLoaiPT : "Khác"))
+                {
+                    <optgroup label="@nhom.Key">
+                        @foreach (var c in nhom)
+                        {
+                            <option value="@c.MaChuyenDi" @(maChuyenDi == c.MaChuyenDi ? "selected" : "")>@c.SoHieuChuyen · @c.MaDiemDi → @c.MaDiemDen · @c.GioKhoiHanh</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label-vth" for="ngay">Ngày</label>
+            <input type="date" id="ngay" name="ngay" value="@ngayIso" class="form-control form-control-vth" required style="min-height: 44px;" />
+        </div>
+        <button type="submit" class="btn btn-gradient-brass" style="min-height: 44px;">Soát chuyến này</button>
+    </form>
+
+    @if (chuyen == null)
+    {
+        <div class="card-vth p-5 text-center">
+            <i class="bi bi-qr-code-scan fs-1 text-secondary" aria-hidden="true"></i>
+            <p class="text-secondary mt-2 mb-0">Chọn chuyến và ngày để bắt đầu soát vé.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <section class="card-vth p-4 mb-4" aria-labelledby="hQuet">
+                    <h2 class="h5 text-white fw-bold mb-1" id="hQuet">Quét vé chuyến @chuyen.SoHieuChuyen</h2>
+                    <p class="small text-secondary">@chuyen.MaDiemDi → @chuyen.MaDiemDen · khởi hành @chuyen.GioKhoiHanh ngày @ngay.ToString("dd/MM/yyyy")</p>
+
+                    <div class="vth-camera mb-2" hidden id="khungCamera">
+                        <video id="videoSoat" playsinline muted aria-label="Hình từ camera để quét mã QR vé"></video>
+                        <canvas id="canvasSoat" hidden></canvas>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <button type="button" class="btn btn-gradient-brass" id="btnBatCamera" style="min-height: 44px;">
+                            <i class="bi bi-camera-video me-1" aria-hidden="true"></i>Bật camera
+                        </button>
+                        <button type="button" class="btn btn-glass" id="btnTatCamera" hidden style="min-height: 44px;">
+                            <i class="bi bi-camera-video-off me-1" aria-hidden="true"></i>Tắt camera
+                        </button>
+                    </div>
+                    <p class="small text-secondary mb-3" id="trangThaiCamera" aria-live="polite"></p>
+
+                    <form id="formKiemVe" action="@Url.Action("KiemVe", "SoatVe")" method="post"
+                          data-ds-url="@Url.Action("DanhSach", "SoatVe", new { maChuyenDi = chuyen.MaChuyenDi, ngay = ngayIso })">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="maChuyenDi" value="@chuyen.MaChuyenDi" />
+                        <input type="hidden" name="ngay" value="@ngayIso" />
+                        <label class="form-label-vth" for="maVe">Nhập mã vé</label>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="maVe" name="maVe" class="form-control form-control-vth" autocomplete="off" spellcheck="false"
+                                   maxlength="64" required style="min-height: 44px;" aria-describedby="maVe-note" />
+                            <button type="submit" class="btn btn-glass text-nowrap" style="min-height: 44px;">Kiểm vé</button>
+                        </div>
+                        <div class="small text-secondary mt-1" id="maVe-note">Dùng khi camera hỏng hoặc bị từ chối quyền. Mã vé in dưới QR trên hoá đơn.</div>
+                        @if (laQuanTri)
+                        {
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="checkbox" id="boQuaKhungGio" name="boQuaKhungGio" value="true" aria-describedby="boQua-note" />
+                                <label class="form-check-label small text-light" for="boQuaKhungGio">Cho phép soát ngoài khung giờ</label>
+                                <div class="small text-secondary" id="boQua-note">Chỉ Quản trị viên. Lần check-in ghi lại người soát và thời điểm.</div>
+                            </div>
+                        }
+                    </form>
+                </section>
+
+                <div id="ketQuaHopLe" role="status" class="mb-3"></div>
+                <div id="ketQuaLoi" role="alert" class="mb-3"></div>
+            </div>
+
+            <div class="col-lg-6">
+                <section class="card-vth p-4" aria-labelledby="hHanhKhach">
+                    <h2 class="h5 text-white fw-bold mb-3" id="hHanhKhach">Hành khách</h2>
+                    <div id="dsHanhKhach">
+                        @Html.Partial("_DanhSachHanhKhach", Model)
+                    </div>
+                </section>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .vth-camera video {
+        width: 100%;
+        max-height: 360px;
+        border-radius: 12px;
+        background: #000;
+        object-fit: cover;
+    }
+    .vth-kq {
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+    .vth-kq-ok {
+        background: rgba(16, 185, 129, 0.16);
+        border: 1px solid rgba(16, 185, 129, 0.5);
+        color: #d1fae5;
+    }
+    .vth-kq-loi {
+        background: rgba(248, 113, 113, 0.14);
+        border: 1px solid rgba(248, 113, 113, 0.5);
+        color: #fee2e2;
+    }
+</style>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/jsQR.js")"></script>
+    <script src="@Url.Content("~/Scripts/soatve.js?v=20261215")"></script>
+}

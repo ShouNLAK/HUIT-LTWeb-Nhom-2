@@ -1,0 +1,65 @@
+@model List<LTWeb_Nhom_2_QLBanVePTDL.Models.HanhKhachSoat>
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
+@{
+    int tong = Model.Count;
+    int daCheckIn = Model.Count(h => h.ThoiDiemCheckIn.HasValue);
+    int chuaToi = tong - daCheckIn;
+}
+
+<div class="d-flex flex-wrap gap-3 mb-3 small">
+    <div><span class="text-secondary">Tổng vé:</span> <strong class="text-white">@tong</strong></div>
+    <div><span class="text-secondary">Đã check-in:</span> <strong class="text-success">@daCheckIn</strong></div>
+    <div><span class="text-secondary">Chưa tới:</span> <strong class="text-warning">@chuaToi</strong></div>
+</div>
+
+@if (tong == 0)
+{
+    <p class="small text-secondary mb-0">Chuyến này chưa có vé nào trong ngày đang chọn.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-dark table-sm align-middle mb-0 small" style="background: transparent;">
+            <thead>
+                <tr class="text-secondary border-bottom border-secondary">
+                    <th scope="col">Ghế</th>
+                    <th scope="col">Người đặt</th>
+                    <th scope="col">Đơn</th>
+                    <th scope="col">Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hk in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-brass">@hk.SoGhe</td>
+                        <td>@hk.HoTen</td>
+                        <td><code>@hk.MaDonHang</code></td>
+                        <td>
+                            @if (hk.ThoiDiemCheckIn.HasValue)
+                            {
+                                bool ngoaiKhung = hk.NgayKhoiHanh.HasValue
+                                    && (hk.ThoiDiemCheckIn.Value < hk.NgayKhoiHanh.Value.AddHours(-SoatVeService.SoGioMoSoat)
+                                        || hk.ThoiDiemCheckIn.Value > hk.NgayKhoiHanh.Value);
+                                <span class="text-success"><i class="bi bi-check2-circle" aria-hidden="true"></i> Đã check-in @hk.ThoiDiemCheckIn.Value.ToString("HH:mm")</span>
+                                <span class="text-secondary">@(string.IsNullOrEmpty(hk.NguoiCheckIn) ? "" : "· " + hk.NguoiCheckIn)</span>
+                                if (ngoaiKhung)
+                                {
+                                    <span class="text-warning">· ngoài khung giờ</span>
+                                }
+                            }
+                            else if (hk.MaTinhTrang == TinhTrangDon.ChoDuyetHoan)
+                            {
+                                <span class="text-info"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Chờ hoàn tiền, không soát</span>
+                            }
+                            else
+                            {
+                                <span class="text-warning"><i class="bi bi-hourglass" aria-hidden="true"></i> Chưa tới</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

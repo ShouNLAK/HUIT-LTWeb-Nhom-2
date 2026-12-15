@@ -5,6 +5,8 @@ VisualStudioVersion = 18.12.12405.243 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LTWeb-Nhom_2-QLBanVePTDL", "LTWeb-Nhom_2-QLBanVePTDL\LTWeb-Nhom_2-QLBanVePTDL.csproj", "{72ABAE95-2BA8-4364-9E3C-0217E84A4CEE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LTWeb-Nhom_2-QLBanVePTDL.Tests", "LTWeb-Nhom_2-QLBanVePTDL.Tests\LTWeb-Nhom_2-QLBanVePTDL.Tests.csproj", "{A3B1C2D4-5E6F-4A7B-8C9D-0E1F2A3B4C5D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{72ABAE95-2BA8-4364-9E3C-0217E84A4CEE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{72ABAE95-2BA8-4364-9E3C-0217E84A4CEE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{72ABAE95-2BA8-4364-9E3C-0217E84A4CEE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3B1C2D4-5E6F-4A7B-8C9D-0E1F2A3B4C5D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3B1C2D4-5E6F-4A7B-8C9D-0E1F2A3B4C5D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3B1C2D4-5E6F-4A7B-8C9D-0E1F2A3B4C5D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3B1C2D4-5E6F-4A7B-8C9D-0E1F2A3B4C5D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

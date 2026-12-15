@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
 using LTWeb_Nhom_2_QLBanVePTDL.Models;
@@ -13,13 +14,13 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         public ActionResult Index()
         {
             DateTime now = DateTime.Now;
-            ViewBag.DiaDiems = db.tblDiaDiems.ToList();
-            ViewBag.ChuyenBayNoiBat = db.tblChuyenDis.Where(c => c.MaLoaiPT == 1 && c.TrangThai).OrderBy(c => c.MaChuyenDi).Take(6).ToList();
-            ViewBag.ChuyenTauNoiBat = db.tblChuyenDis.Where(c => c.MaLoaiPT == 2 && c.TrangThai).OrderBy(c => c.MaChuyenDi).Take(4).ToList();
-            ViewBag.ChuyenXeNoiBat = db.tblChuyenDis.Where(c => c.MaLoaiPT == 3 && c.TrangThai).OrderBy(c => c.MaChuyenDi).Take(4).ToList();
-            ViewBag.KhuyenMais = db.tblKhuyenMais.Where(k => k.TrangThai && k.NgayBatDau <= now && k.NgayKetThuc >= now).OrderBy(k => k.NgayKetThuc).ToList();
-            ViewBag.TinTucs = db.tblTinTucs.OrderByDescending(t => t.NgayDang).Take(3).ToList();
-            ViewBag.HangVanChuyen = db.tblHangVanChuyens.OrderBy(h => h.MaLoaiPT).ThenBy(h => h.MaHang).ToList();
+            ViewBag.DiaDiems = db.tblDiaDiems.AsNoTracking().ToList();
+            ViewBag.ChuyenBayNoiBat = db.tblChuyenDis.AsNoTracking().Include(c => c.tblHangVanChuyen).Where(c => c.MaLoaiPT == 1 && c.TrangThai).OrderBy(c => c.MaChuyenDi).Take(6).ToList();
+            ViewBag.ChuyenTauNoiBat = db.tblChuyenDis.AsNoTracking().Include(c => c.tblHangVanChuyen).Where(c => c.MaLoaiPT == 2 && c.TrangThai).OrderBy(c => c.MaChuyenDi).Take(4).ToList();
+            ViewBag.ChuyenXeNoiBat = db.tblChuyenDis.AsNoTracking().Include(c => c.tblHangVanChuyen).Where(c => c.MaLoaiPT == 3 && c.TrangThai).OrderBy(c => c.MaChuyenDi).Take(4).ToList();
+            ViewBag.KhuyenMais = db.tblKhuyenMais.AsNoTracking().Where(k => k.TrangThai && k.NgayBatDau <= now && k.NgayKetThuc >= now).OrderBy(k => k.NgayKetThuc).ToList();
+            ViewBag.TinTucs = db.tblTinTucs.AsNoTracking().OrderByDescending(t => t.NgayDang).Take(3).ToList();
+            ViewBag.HangVanChuyen = db.tblHangVanChuyens.AsNoTracking().OrderBy(h => h.MaLoaiPT).ThenBy(h => h.MaHang).ToList();
             ViewBag.TongTuyen = db.tblTuyenDuongs.Count();
             ViewBag.TongChuyen = db.tblChuyenDis.Count();
             ViewBag.TongKhach = db.tblNguoiDungs.Count(u => u.MaVaiTro == 3);

@@ -1,4 +1,5 @@
 using System;
+using System.Data.Entity;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web.Mvc;
@@ -66,6 +67,9 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 }
 
                 Session.Remove("RecentOrders");
+                Session.Remove("DonVuaDat");
+                Session.Remove("DonVuaDatToken");
+                Session.Remove("VeVuaGo");
                 Session["TaiKhoan"] = user;
                 Session["HoTen"] = user.HoTen;
                 Session["VaiTro"] = user.MaVaiTro;
@@ -329,7 +333,35 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 return RedirectToAction("Login", new { returnUrl = Url.Action("LichSuDatVe") });
             }
 
+            DonHangService.XuLyDonHetHan(db);
+
+            VnpayClient client = VnpayClient.TuCauHinh();
+            if (client != null)
+            {
+                string ip = Request != null ? Request.UserHostAddress : null;
+                if (string.IsNullOrWhiteSpace(ip) || string.Equals(ip.Trim(), "::1", StringComparison.Ordinal))
+                {
+                    ip = "127.0.0.1";
+                }
+                var svc = new ThanhToanService(db, client, ip.Trim());
+                var donCanKiems = db.tblHoaDons
+                    .Where(h => h.MaND == current.MaND
+                        && (h.MaTinhTrang == TinhTrangDon.ChoThanhToan
+                            || (h.MaTinhTrang == TinhTrangDon.DaHuy
+                                && h.tblGiaoDichThanhToans.Any(g => g.LoaiGD == "PAY" && g.TrangThai == "THANH_CONG"))))
+                    .ToList();
+                foreach (var hd in donCanKiems)
+                {
+                    svc.KiemLaiDon(hd, false);
+                }
+            }
+
             var orders = db.tblHoaDons
+                .Include(h => h.tblChiTietHoaDons)
+                .Include(h => h.tblTinhTrang)
+                .Include(h => h.tblPhuongThucThanhToan)
+                .Include(h => h.tblGiaoDichThanhToans)
+                .Include(h => h.tblYeuCauHoanTiens)
                 .Where(h => h.MaND == current.MaND)
                 .OrderByDescending(h => h.NgayDat)
                 .ToList();
@@ -348,46 +380,34 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             }
 
             string ma = (maDon ?? "").Trim();
-            using (var trans = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
+            var hd = db.tblHoaDons.FirstOrDefault(h => h.MaDonHang == ma);
+            if (hd == null || !DonHangService.LaChuDon(db, hd, current))
             {
-                try
-                {
-                    var hd = db.tblHoaDons.FirstOrDefault(h => h.MaDonHang == ma && h.MaND == current.MaND);
-                    if (hd != null && (hd.MaTinhTrang == 1 || hd.MaTinhTrang == 2))
-                    {
-                        hd.MaTinhTrang = 3;
-                        foreach (var ct in hd.tblChiTietHoaDons)
-                        {
-                            if (!ct.MaChuyenDi.HasValue) continue;
-                            string soCho = SoDoCho.LayMaCho(ct.ThongTinChoNgoi);
-                            int maChuyen = ct.MaChuyenDi.Value;
-                            var ghe = db.tblGhes.FirstOrDefault(g => g.MaChuyenDi == maChuyen && g.SoGhe == soCho);
-                            if (ghe != null && ghe.DaDat)
-                            {
-                                ghe.DaDat = false;
-                                var chuyen = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == maChuyen);
-                                if (chuyen != null)
-                                {
-                                    chuyen.SoChoTrong += ct.SoLuong;
-                                }
-                            }
-                        }
-                        db.SaveChanges();
-                        trans.Commit();
-                        TempData["ThongBao"] = $"Đã hủy đơn hàng {ma} thành công.";
-                    }
-                    else
-                    {
-                        trans.Rollback();
-                    }
-                }
-                catch (Exception)
-                {
-                    trans.Rollback();
-                    TempData["Loi"] = "Không thể hủy đơn hàng lúc này, vui lòng thử lại.";
-                }
+                TempData["Loi"] = "Không tìm thấy đơn hàng hoặc bạn không có quyền huỷ đơn này.";
+                return RedirectToAction("LichSuDatVe");
             }
 
+            VnpayClient client = VnpayClient.TuCauHinh();
+            if (client != null && hd.MaTinhTrang == TinhTrangDon.ChoThanhToan)
+            {
+                new ThanhToanService(db, client, "127.0.0.1").KiemLaiDon(hd, false);
+                db.Entry(hd).Reload();
+            }
+
+            if (hd.MaTinhTrang == TinhTrangDon.DaThanhToan)
+            {
+                TempData["Loi"] = "Đơn đã thanh toán không huỷ trực tiếp được. Dùng nút Yêu cầu hoàn tiền ở hoá đơn.";
+                return RedirectToAction("LichSuDatVe");
+            }
+
+            if (hd.MaTinhTrang != TinhTrangDon.ChoThanhToan ||
+                !DonHangService.ChuyenTrangThai(db, hd.MaHD, TinhTrangDon.ChoThanhToan, TinhTrangDon.DaHuy, "Khách huỷ đơn"))
+            {
+                TempData["Loi"] = "Đơn đã thay đổi trạng thái, vui lòng tải lại.";
+                return RedirectToAction("LichSuDatVe");
+            }
+
+            TempData["ThongBao"] = $"Đã hủy đơn hàng {ma} thành công.";
             return RedirectToAction("LichSuDatVe");
         }
 

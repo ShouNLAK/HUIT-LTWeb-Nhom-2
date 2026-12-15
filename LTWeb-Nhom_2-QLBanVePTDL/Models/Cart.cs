@@ -35,12 +35,12 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
         {
             get
             {
-                decimal tyLe = TyLeGiamPTTT > 0 ? TyLeGiamPTTT : (MaPTTT == 2 ? 0.05m : 0m);
+                decimal tyLe = TyLeGiamPTTT > 0 ? TyLeGiamPTTT : 0m;
                 if (tyLe <= 0)
                 {
                     return 0;
                 }
-                return Math.Round(TamTinh * tyLe);
+                return Math.Round(TamTinh * tyLe, 0, MidpointRounding.AwayFromZero);
             }
         }
 
@@ -73,7 +73,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
                 {
                     giam = TamTinh;
                 }
-                return Math.Round(giam);
+                return Math.Round(giam, 0, MidpointRounding.AwayFromZero);
             }
         }
 

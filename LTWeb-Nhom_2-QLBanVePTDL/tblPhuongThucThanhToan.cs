@@ -25,6 +25,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public string TenPTTT { get; set; }
         public string HinhAnh { get; set; }
         public decimal TyLeGiam { get; set; }
+        public bool TrangThai { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<tblHoaDon> tblHoaDons { get; set; }

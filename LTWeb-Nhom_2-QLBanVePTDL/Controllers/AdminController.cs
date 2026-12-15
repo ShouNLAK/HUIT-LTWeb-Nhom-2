@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -946,6 +947,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         public ActionResult HoaDon_Index(int? tinhTrang, string tuKhoa)
         {
             if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            DonHangService.XuLyDonHetHan(db);
             var query = db.tblHoaDons.AsQueryable();
 
             if (tinhTrang.HasValue && tinhTrang.Value > 0)
@@ -969,104 +971,46 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         {
             if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
             if (!id.HasValue) return RedirectToAction("HoaDon_Index");
-            var hd = db.tblHoaDons.FirstOrDefault(h => h.MaHD == id.Value);
+            var hd = db.tblHoaDons
+                .Include(h => h.tblGiaoDichThanhToans)
+                .Include(h => h.tblYeuCauHoanTiens.Select(y => y.tblNguoiDung))
+                .FirstOrDefault(h => h.MaHD == id.Value);
             if (hd == null) return RedirectToAction("HoaDon_Index");
-            ViewBag.TinhTrangs = db.tblTinhTrangs.ToList();
             return View(hd);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult HoaDon_CapNhatTrangThai(int id, int maTinhTrangMoi)
+        public ActionResult HoaDon_HuyHo(int id, string lyDoHuy)
         {
             if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
-            using (var trans = db.Database.BeginTransaction(IsolationLevel.Serializable))
-            {
-                try
-                {
-                    var hd = db.tblHoaDons.FirstOrDefault(h => h.MaHD == id);
-                    if (hd != null && db.tblTinhTrangs.Any(t => t.MaTinhTrang == maTinhTrangMoi))
-                    {
-                        int trangThaiCu = hd.MaTinhTrang;
-                        bool giuChoCu = trangThaiCu == 1 || trangThaiCu == 2;
-                        bool giuChoMoi = maTinhTrangMoi == 1 || maTinhTrangMoi == 2;
-                        var touchedIds = new HashSet<int>();
-                        if (giuChoCu && !giuChoMoi)
-                        {
-                            foreach (var ct in hd.tblChiTietHoaDons)
-                            {
-                                if (!ct.MaChuyenDi.HasValue) continue;
-                                int maChuyen = ct.MaChuyenDi.Value;
-                                string soCho = SoDoCho.LayMaCho(ct.ThongTinChoNgoi);
-                                var ghe = db.tblGhes.FirstOrDefault(g => g.MaChuyenDi == maChuyen && g.SoGhe == soCho);
-                                if (ghe != null && ghe.DaDat)
-                                {
-                                    ghe.DaDat = false;
-                                    touchedIds.Add(maChuyen);
-                                }
-                            }
-                        }
-                        else if (!giuChoCu && giuChoMoi)
-                        {
-                            var seenSeats = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                            foreach (var ct in hd.tblChiTietHoaDons)
-                            {
-                                if (!ct.MaChuyenDi.HasValue) continue;
-                                int maChuyen = ct.MaChuyenDi.Value;
-                                string soCho = SoDoCho.LayMaCho(ct.ThongTinChoNgoi);
-                                var chuyen = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == maChuyen);
-                                int conTrong = chuyen == null ? 0 : SoDoCho.TinhSoChoTrongThucTe(
-                                    chuyen,
-                                    db.tblGhes.Where(g => g.MaChuyenDi == maChuyen && g.DaDat).Select(g => g.SoGhe).ToList());
-                                int daGiuTrongPhien = seenSeats.Count(k => k.StartsWith(maChuyen + ":"));
-                                if (chuyen == null || (conTrong - daGiuTrongPhien) < ct.SoLuong)
-                                {
-                                    trans.Rollback();
-                                    TempData["Loi"] = $"Không thể mở lại đơn {hd.MaDonHang} vì chuyến đi đã hết chỗ trống.";
-                                    return RedirectToAction("HoaDon_Details", new { id = id });
-                                }
-                                string seatKey = $"{maChuyen}:{soCho}";
-                                var ghe = db.tblGhes.FirstOrDefault(g => g.MaChuyenDi == maChuyen && g.SoGhe == soCho);
-                                if (!seenSeats.Add(seatKey) || (ghe != null && ghe.DaDat))
-                                {
-                                    trans.Rollback();
-                                    TempData["Loi"] = $"Không thể mở lại đơn {hd.MaDonHang} vì ghế {soCho} đã được khách khác đặt.";
-                                    return RedirectToAction("HoaDon_Details", new { id = id });
-                                }
-                                ThongTinCho ttCho = SoDoCho.Tinh(chuyen, soCho);
-                                if (ghe == null)
-                                {
-                                    db.tblGhes.Add(new tblGhe { MaChuyenDi = maChuyen, SoGhe = soCho, MaHangVe = ttCho.HopLe ? ttCho.MaHangVe : 1, DaDat = true });
-                                }
-                                else
-                                {
-                                    ghe.DaDat = true;
-                                }
-                                touchedIds.Add(maChuyen);
-                            }
-                        }
 
-                        hd.MaTinhTrang = maTinhTrangMoi;
-                        db.SaveChanges();
-                        if (touchedIds.Count > 0)
-                        {
-                            var touched = db.tblChuyenDis.Where(c => touchedIds.Contains(c.MaChuyenDi)).ToList();
-                            SoDoCho.DongBoDanhSach(db, touched);
-                            db.SaveChanges();
-                        }
-                        trans.Commit();
-                        TempData["ThongBao"] = $"Đã cập nhật trạng thái đơn {hd.MaDonHang}!";
-                    }
-                    else
-                    {
-                        trans.Rollback();
-                    }
-                }
-                catch (Exception)
+            string lyDo = (lyDoHuy ?? "").Trim();
+            if (lyDo.Length == 0 || lyDo.Length > 255)
+            {
+                TempData["Loi"] = "Nhập lý do huỷ (tối đa 255 ký tự).";
+                return RedirectToAction("HoaDon_Details", new { id = id });
+            }
+
+            var hd = db.tblHoaDons.FirstOrDefault(h => h.MaHD == id);
+            if (hd == null) return RedirectToAction("HoaDon_Index");
+
+            if (hd.MaTinhTrang == TinhTrangDon.ChoThanhToan)
+            {
+                VnpayClient client = VnpayClient.TuCauHinh();
+                if (client != null)
                 {
-                    trans.Rollback();
-                    TempData["Loi"] = "Không thể cập nhật trạng thái đơn hàng.";
+                    new ThanhToanService(db, client, "127.0.0.1").KiemLaiDon(hd, false);
                 }
+            }
+
+            if (DonHangService.ChuyenTrangThai(db, hd.MaHD, TinhTrangDon.ChoThanhToan, TinhTrangDon.DaHuy, "Nhân viên huỷ hộ: " + lyDo))
+            {
+                TempData["ThongBao"] = $"Đã huỷ đơn {hd.MaDonHang} và nhả ghế.";
+            }
+            else
+            {
+                TempData["Loi"] = $"Đơn {hd.MaDonHang} không còn ở trạng thái chờ thanh toán nên không huỷ hộ được.";
             }
             return RedirectToAction("HoaDon_Details", new { id = id });
         }
@@ -1081,10 +1025,15 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 try
                 {
                     var hd = db.tblHoaDons.FirstOrDefault(h => h.MaHD == id);
-                    if (hd != null)
+                    if (hd != null && (hd.tblGiaoDichThanhToans.Any() || hd.tblYeuCauHoanTiens.Any()))
+                    {
+                        trans.Rollback();
+                        TempData["Loi"] = $"Không xoá được đơn {hd.MaDonHang} vì đã có giao dịch thanh toán hoặc yêu cầu hoàn tiền.";
+                    }
+                    else if (hd != null)
                     {
                         var touchedIds = new HashSet<int>();
-                        if (hd.MaTinhTrang == 1 || hd.MaTinhTrang == 2)
+                        if (TinhTrangDon.GiuGhe(hd.MaTinhTrang))
                         {
                             foreach (var ct in hd.tblChiTietHoaDons)
                             {

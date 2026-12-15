@@ -14,6 +14,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
         public string LoaiPT { get; set; }
         public string Logo { get; set; }
         public string ThoiGianThem { get; set; }
+        public DateTime NgayDi { get; set; }
 
         public decimal ThanhTien
         {

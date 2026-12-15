@@ -26,9 +26,11 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         }
     
         public virtual DbSet<tblChiTietHoaDon> tblChiTietHoaDons { get; set; }
+        public virtual DbSet<tblChinhSachHoan> tblChinhSachHoans { get; set; }
         public virtual DbSet<tblChuyenDi> tblChuyenDis { get; set; }
         public virtual DbSet<tblDiaDiem> tblDiaDiems { get; set; }
         public virtual DbSet<tblGhe> tblGhes { get; set; }
+        public virtual DbSet<tblGiaoDichThanhToan> tblGiaoDichThanhToans { get; set; }
         public virtual DbSet<tblHangVanChuyen> tblHangVanChuyens { get; set; }
         public virtual DbSet<tblHangVe> tblHangVes { get; set; }
         public virtual DbSet<tblHoaDon> tblHoaDons { get; set; }
@@ -41,5 +43,6 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public virtual DbSet<tblTinhTrang> tblTinhTrangs { get; set; }
         public virtual DbSet<tblTuyenDuong> tblTuyenDuongs { get; set; }
         public virtual DbSet<tblVaiTro> tblVaiTroes { get; set; }
+        public virtual DbSet<tblYeuCauHoanTien> tblYeuCauHoanTiens { get; set; }
     }
 }

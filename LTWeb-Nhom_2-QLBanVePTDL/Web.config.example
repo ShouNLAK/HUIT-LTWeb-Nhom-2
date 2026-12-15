@@ -3,15 +3,19 @@
   <configSections>
     <section name="entityFramework" type="System.Data.Entity.Internal.ConfigFile.EntityFrameworkSection, EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" requirePermission="false" />
   </configSections>
-  <appSettings>
+  <appSettings file="Vnpay.secret.config">
     <add key="webpages:Version" value="3.0.0.0" />
     <add key="webpages:Enabled" value="false" />
     <add key="ClientValidationEnabled" value="true" />
     <add key="UnobtrusiveJavaScriptEnabled" value="true" />
+    <add key="VnpUrl" value="https://sandbox.vnpayment.vn/paymentv2/vpcpay.html" />
+    <add key="VnpApiUrl" value="https://sandbox.vnpayment.vn/merchant_webapi/api/transaction" />
+    <add key="ThoiGianGiuChoPhut" value="15" />
   </appSettings>
   <system.web>
     <compilation debug="false" targetFramework="4.7.2" />
     <httpRuntime targetFramework="4.7.2" enableVersionHeader="false" />
+    <globalization fileEncoding="utf-8" requestEncoding="utf-8" responseEncoding="utf-8" />
     <httpCookies httpOnlyCookies="true" />
     <sessionState timeout="30" cookieSameSite="Lax" />
     <customErrors mode="RemoteOnly" defaultRedirect="~/Home/Error" />

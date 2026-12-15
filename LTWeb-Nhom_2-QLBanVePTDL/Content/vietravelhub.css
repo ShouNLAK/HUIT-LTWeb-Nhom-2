@@ -55,9 +55,9 @@ h1, h2, h3, h4, h5, .fw-display {
 }
 
 .navbar-vth {
-    background: rgba(11, 14, 20, 0.84);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: rgba(11, 14, 20, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     padding: 0.68rem 0;
     position: sticky;
@@ -170,9 +170,9 @@ h1, h2, h3, h4, h5, .fw-display {
 }
 
 .search-box {
-    background: rgba(16, 22, 34, 0.88);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+    background: rgba(16, 22, 34, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 22px;
     padding: 1.6rem;

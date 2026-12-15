@@ -1,10 +1,12 @@
 @model LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
 @{
     ViewBag.Title = "Chi Tiết Hóa Đơn #" + Model.MaDonHang + " - Viet Travel Hub";
-    var tinhTrangs = ViewBag.TinhTrangs as List<LTWeb_Nhom_2_QLBanVePTDL.tblTinhTrang> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblTinhTrang>();
+    var giaoDichs = Model.tblGiaoDichThanhToans.OrderBy(g => g.ThoiDiemTao).ThenBy(g => g.MaGD).ToList();
+    var yeuCaus = Model.tblYeuCauHoanTiens.OrderBy(y => y.ThoiDiemGui).ToList();
     string ttTen = Model.tblTinhTrang != null ? Model.tblTinhTrang.TenTinhTrang : "Đang xử lý";
     string ptTen = Model.tblPhuongThucThanhToan != null ? Model.tblPhuongThucThanhToan.TenPTTT : "Thanh toán trực tuyến";
-    string ttBadge = Model.MaTinhTrang == 1 ? "bg-success" : (Model.MaTinhTrang == 3 ? "bg-danger" : "bg-warning text-dark");
+    string ttBadge = Model.MaTinhTrang == 1 ? "bg-success" : (Model.MaTinhTrang == 3 ? "bg-danger" : (Model.MaTinhTrang == 4 ? "bg-secondary" : (Model.MaTinhTrang == 5 ? "bg-info text-dark" : "bg-warning text-dark")));
 }
 
 @Html.Partial("_AdminNav")
@@ -55,6 +57,7 @@
                                 <th>Chỗ Ngồi</th>
                                 <th class="text-center">SL</th>
                                 <th class="text-end">Thành Tiền</th>
+                                <th>Check-in</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -66,6 +69,16 @@
                                     <td class="text-secondary small">@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.LamSachMoTaCho(ct.ThongTinChoNgoi)</td>
                                     <td class="text-center text-white text-nowrap">@ct.SoLuong</td>
                                     <td class="text-end text-warning fw-bold text-nowrap">@ct.ThanhTien.ToString("N0") đ</td>
+                                    <td class="small text-nowrap">
+                                        @if (ct.ThoiDiemCheckIn.HasValue)
+                                        {
+                                            <span class="text-success"><i class="bi bi-check2-circle" aria-hidden="true"></i> @ct.ThoiDiemCheckIn.Value.ToString("HH:mm dd/MM")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-secondary">Chưa</span>
+                                        }
+                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -106,28 +119,95 @@
         <div class="col-lg-4">
             <div class="card-vth p-4 mb-4">
                 <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
-                    Cập Nhật Trạng Thái
+                    Xử Lý Đơn
                 </h5>
-                <form action="@Url.Action("HoaDon_CapNhatTrangThai", "Admin")" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@Model.MaHD" />
-                    <div class="mb-3">
-                        <label class="form-label-vth">Trạng thái xử lý đơn hàng</label>
-                        <select name="maTinhTrangMoi" class="form-select form-control-vth">
-                            @foreach (var tt in tinhTrangs)
-                            {
-                                <option value="@tt.MaTinhTrang" @(Model.MaTinhTrang == tt.MaTinhTrang ? "selected" : "")>@tt.TenTinhTrang</option>
-                            }
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-gradient-brass w-100">
-                        Lưu Trạng Thái Mới
-                    </button>
-                </form>
-                <div class="small text-secondary mt-3">
-                    Chuyển sang "Đã hủy" sẽ tự động hoàn lại chỗ ngồi về kho vé trống.
-                </div>
+                @if (Model.MaTinhTrang == TinhTrangDon.ChoThanhToan)
+                {
+                    <form action="@Url.Action("HoaDon_HuyHo", "Admin")" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.MaHD" />
+                        <label class="form-label-vth" for="lyDoHuy">Lý do huỷ hộ khách (khách sẽ thấy)</label>
+                        <textarea id="lyDoHuy" name="lyDoHuy" class="form-control form-control-vth mb-2" rows="3" maxlength="255" required aria-describedby="lyDoHuy-note"></textarea>
+                        <div id="lyDoHuy-note" class="small text-secondary mb-3">Hệ thống kiểm lại VNPAY trước khi huỷ. Ghế được nhả ngay sau khi huỷ.</div>
+                        <button type="submit" class="btn btn-outline-danger w-100" style="min-height: 44px;">
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Huỷ hộ đơn @Model.MaDonHang
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <p class="small text-secondary mb-2">
+                        Trạng thái đơn chỉ đổi qua thanh toán VNPAY và quy trình hoàn tiền. Nhân viên chỉ huỷ hộ được đơn đang chờ thanh toán.
+                    </p>
+                    if (Model.MaTinhTrang == TinhTrangDon.ChoDuyetHoan)
+                    {
+                        <a href="@Url.Action("Index", "HoanTien")" class="btn btn-gradient-brass w-100" style="min-height: 44px;">
+                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Tới trang duyệt hoàn tiền
+                        </a>
+                    }
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.LyDoHuy))
+                {
+                    <div class="small text-warning mt-3">Ghi chú trạng thái: @Model.LyDoHuy</div>
+                }
             </div>
+
+            <div class="card-vth p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    Giao Dịch VNPAY
+                </h5>
+                @if (giaoDichs.Count == 0)
+                {
+                    <p class="small text-secondary mb-0">Đơn chưa có giao dịch nào.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                        @foreach (var gd in giaoDichs)
+                        {
+                            <li style="overflow-wrap: anywhere;">
+                                <div class="text-white">
+                                    @(gd.LoaiGD == "REFUND" ? "Hoàn tiền" : "Thanh toán") · @gd.SoTien.ToString("N0") đ ·
+                                    <strong class="@(gd.TrangThai == "THANH_CONG" ? "text-success" : (gd.TrangThai == "THAT_BAI" ? "text-danger" : "text-warning"))">@gd.TrangThai</strong>
+                                </div>
+                                <div class="text-secondary">
+                                    @gd.ThoiDiemTao.ToString("dd/MM/yyyy HH:mm") · <code>@gd.MaThamChieu</code>
+                                    @if (!string.IsNullOrEmpty(gd.MaGDCong)) { <span>· Mã cổng @gd.MaGDCong</span> }
+                                    @if (!string.IsNullOrEmpty(gd.MaPhanHoi)) { <span>· Phản hồi @gd.MaPhanHoi</span> }
+                                </div>
+                                @if (gd.LoaiGD == "REFUND" && gd.TrangThai == "KHOI_TAO")
+                                {
+                                    <a href="@Url.Action("Index", "HoanTien")#hDoiSoat" class="text-warning">Chưa rõ VNPAY đã hoàn chưa: đối soát ở trang Duyệt hoàn tiền</a>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            @if (yeuCaus.Count > 0)
+            {
+                <div class="card-vth p-4 mb-4">
+                    <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                        Yêu Cầu Hoàn Tiền
+                    </h5>
+                    @foreach (var yc in yeuCaus)
+                    {
+                        <div class="small">
+                            <div class="text-white">Đề nghị hoàn <strong class="text-brass">@yc.SoTienHoan.ToString("N0") đ</strong> · <strong>@yc.TrangThai</strong></div>
+                            <div class="text-secondary">Gửi lúc @yc.ThoiDiemGui.ToString("dd/MM/yyyy HH:mm") · Lý do: @yc.LyDo</div>
+                            @if (yc.ThoiDiemXuLy.HasValue)
+                            {
+                                <div class="text-secondary">Xử lý lúc @yc.ThoiDiemXuLy.Value.ToString("dd/MM/yyyy HH:mm")@(yc.tblNguoiDung != null ? " bởi " + yc.tblNguoiDung.HoTen : "")</div>
+                            }
+                            @if (!string.IsNullOrEmpty(yc.LyDoTuChoi))
+                            {
+                                <div class="text-warning">Lý do từ chối: @yc.LyDoTuChoi</div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
 
             <div class="card-vth p-4">
                 <h5 class="text-white fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">

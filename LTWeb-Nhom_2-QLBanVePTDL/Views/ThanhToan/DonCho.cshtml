@@ -1,0 +1,412 @@
+@model LTWeb_Nhom_2_QLBanVePTDL.tblHoaDon
+@using System.Globalization
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
+@{
+    ViewBag.Title = "Đơn Chờ Thanh Toán - Viet Travel Hub";
+    int giayConLai = ViewBag.GiayConLai != null ? (int)ViewBag.GiayConLai : 0;
+    int tongGiay = ViewBag.TongGiay != null ? (int)ViewBag.TongGiay : (DonHangService.ThoiGianGiuChoPhut * 60);
+    bool coTheHuy = ViewBag.CoTheHuy != null && (bool)ViewBag.CoTheHuy;
+    bool tokenHopLe = ViewBag.TokenHopLe != null && (bool)ViewBag.TokenHopLe;
+    string tokenTruyen = ViewBag.TokenTruyen as string;
+    string linkQuayLai = ViewBag.LinkQuayLai as string;
+    var khoaThieuVnpay = ViewBag.KhoaThieuVnpay as System.Collections.Generic.List<string> ?? new System.Collections.Generic.List<string>();
+    var giaoDichDangMo = ViewBag.GiaoDichDangMo as LTWeb_Nhom_2_QLBanVePTDL.tblGiaoDichThanhToan;
+}
+
+<div class="container-xxl py-4">
+    @if (TempData["LoiThanhToan"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>@TempData["LoiThanhToan"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    @if (Model == null || ViewBag.Loi != null)
+    {
+        <div class="card-vth p-5 text-center mx-auto" style="max-width: 620px;">
+            <i class="bi bi-shield-exclamation fs-1 text-warning" aria-hidden="true"></i>
+            <h1 class="h4 text-white fw-bold mt-3 mb-2">@(ViewBag.Loi ?? "Không tìm thấy đơn hoặc bạn không có quyền xem")</h1>
+            <p class="text-secondary small mb-4">Vui lòng kiểm tra lại đường dẫn hoặc mã đơn hàng của bạn.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a href="@Url.Action("TraCuu", "HoaDon")" class="btn btn-gradient-brass" style="min-height: 44px;">Tra cứu hoá đơn</a>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-glass" style="min-height: 44px;">Về trang chủ</a>
+            </div>
+        </div>
+    }
+    else if (Model.MaTinhTrang == TinhTrangDon.DaHuy || Model.MaTinhTrang == TinhTrangDon.DaHoanTien)
+    {
+        bool laHoanTien = Model.MaTinhTrang == TinhTrangDon.DaHoanTien;
+        string tenTrangThai = Model.tblTinhTrang != null
+            ? Model.tblTinhTrang.TenTinhTrang
+            : (laHoanTien ? "Đã hoàn tiền" : "Đã huỷ");
+        string iconTrangThai = laHoanTien ? "bi-cash-coin" : "bi-x-circle";
+        string badgeClass = laHoanTien ? "vth-st-refunded" : "vth-st-cancelled";
+        string lyDo = !string.IsNullOrWhiteSpace(Model.LyDoHuy)
+            ? Model.LyDoHuy
+            : (laHoanTien ? "Đơn hàng đã được hoàn tiền." : "Đơn hàng đã bị huỷ.");
+        object routeChiTiet = tokenHopLe
+            ? (object)new { maDon = Model.MaDonHang, token = Model.MaTruyCap }
+            : new { maDon = Model.MaDonHang };
+
+        <div class="card-vth p-4 p-md-5 mx-auto" style="max-width: 720px;">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+                <div>
+                    <span class="vth-badge-st @badgeClass mb-2">
+                        <i class="bi @iconTrangThai" aria-hidden="true"></i>@tenTrangThai
+                    </span>
+                    <h1 class="h4 text-white fw-bold mb-1">Đơn hàng @Model.MaDonHang</h1>
+                    <div class="small text-secondary">Đặt lúc @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                <div class="text-md-end">
+                    <div class="small text-secondary">Tổng tiền</div>
+                    <div class="fw-bold text-brass fs-4">@Model.TongTien.ToString("N0") đ</div>
+                </div>
+            </div>
+
+            <div class="alert @(laHoanTien ? "alert-secondary" : "alert-danger") small mb-4" role="status">
+                <strong>Lý do:</strong> @lyDo
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a href="@Url.Action("ChiTiet", "HoaDon", routeChiTiet)" class="btn btn-glass" style="min-height: 44px;">
+                    <i class="bi bi-receipt" aria-hidden="true"></i> Xem chi tiết hoá đơn
+                </a>
+                <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-brass" style="min-height: 44px;">
+                    <i class="bi bi-search" aria-hidden="true"></i> Đặt vé mới
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        string chuoiGioBanDau = string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}", giayConLai / 60, giayConLai % 60);
+        double phanTram = tongGiay > 0 ? Math.Max(0d, Math.Min(100d, (double)giayConLai / tongGiay * 100d)) : 0d;
+        bool canhBaoBanDau = giayConLai < 120;
+        string tenTrangThai = Model.tblTinhTrang != null ? Model.tblTinhTrang.TenTinhTrang : "Chờ thanh toán";
+        var danhSachGhe = Model.tblChiTietHoaDons
+            .Select(ct => SoDoCho.LayMaCho(ct.ThongTinChoNgoi))
+            .Where(g => !string.IsNullOrWhiteSpace(g))
+            .ToList();
+
+        <ol class="vth-steps list-unstyled mb-4" aria-label="Các bước đặt vé">
+            <li class="vth-step done"><span class="vth-step-dot"><i class="bi bi-check-lg" aria-hidden="true"></i></span>Giỏ vé</li>
+            <li class="vth-step-sep" aria-hidden="true"></li>
+            <li class="vth-step done"><span class="vth-step-dot"><i class="bi bi-check-lg" aria-hidden="true"></i></span>Thông tin</li>
+            <li class="vth-step-sep" aria-hidden="true"></li>
+            <li class="vth-step cur" aria-current="step"><span class="vth-step-dot">3</span>Thanh toán</li>
+            <li class="vth-step-sep" aria-hidden="true"></li>
+            <li class="vth-step"><span class="vth-step-dot">4</span>Nhận vé</li>
+        </ol>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card-vth p-4 text-center" data-vth-dem-nguoc-khung>
+                    <div class="mb-2">
+                        <span class="vth-badge-st vth-st-pending">
+                            <i class="bi bi-hourglass-split" aria-hidden="true"></i>@tenTrangThai
+                        </span>
+                    </div>
+
+                    <h1 class="h4 fw-bold text-white">Đơn @Model.MaDonHang đang giữ chỗ cho bạn</h1>
+                    @if (Model.HanThanhToan.HasValue)
+                    {
+                        <p class="text-secondary small">
+                            Thanh toán trước
+                            <strong class="text-white">@Model.HanThanhToan.Value.ToString("dd/MM/yyyy HH:mm")</strong>.
+                            Quá giờ, đơn tự huỷ và ghế được nhả cho khách khác.
+                        </p>
+
+                        <div class="vth-timer @(canhBaoBanDau ? "warn" : "")"
+                             role="timer"
+                             aria-label="Thời gian giữ chỗ còn lại"
+                             data-dem-nguoc="@giayConLai">@chuoiGioBanDau</div>
+
+                        <div class="progress vth-progress-cd my-3" role="presentation">
+                            <div class="progress-bar vth-progress-bar-cd @(canhBaoBanDau ? "warn" : "")"
+                                 role="progressbar"
+                                 aria-label="Tiến độ thời gian giữ chỗ"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100"
+                                 aria-valuenow="@Math.Round(phanTram)"
+                                 data-tong-giay="@tongGiay"
+                                 style="width: @phanTram.ToString("0.##", CultureInfo.InvariantCulture)%"></div>
+                        </div>
+
+                        <div role="alert" data-canh-bao-het-gio>
+                            @if (canhBaoBanDau)
+                            {
+                                <div class="alert alert-danger py-2 small mb-3">
+                                    Còn dưới 2 phút. Hãy hoàn tất thanh toán ngay.
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    @if (khoaThieuVnpay.Count > 0)
+                    {
+                        <div class="alert alert-warning text-start small mt-3" role="alert">
+                            <div class="fw-bold mb-1">
+                                <i class="bi bi-gear-fill me-1" aria-hidden="true"></i>Chưa cấu hình cổng thanh toán VNPAY
+                            </div>
+                            <p class="mb-1">
+                                Thiếu các khoá cấu hình: <strong>@string.Join(", ", khoaThieuVnpay)</strong>.
+                            </p>
+                            <p class="mb-0">
+                                Sao chép <code>Vnpay.secret.config.example</code> thành <code>Vnpay.secret.config</code> cạnh <code>Web.config</code>, điền mã TmnCode và HashSecret của tài khoản sandbox VNPAY.
+                            </p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-grid gap-2 mt-2">
+                            <form action="@Url.Action("TaoGiaoDich", "ThanhToan")" method="post" data-lock-on-submit class="m-0">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="maDon" value="@Model.MaDonHang" />
+                                @if (!string.IsNullOrEmpty(tokenTruyen))
+                                {
+                                    <input type="hidden" name="token" value="@tokenTruyen" />
+                                }
+                                <button type="submit"
+                                        class="btn btn-gradient-brass btn-lg w-100 py-3 fw-bold"
+                                        data-busy-text="Đang chuyển sang VNPAY..."
+                                        style="min-height: 44px;">
+                                    <i class="bi bi-qr-code-scan me-2" aria-hidden="true"></i>
+                                    @(giaoDichDangMo != null
+                                        ? "Tiếp tục thanh toán qua VNPAY"
+                                        : "Thanh toán " + Model.TongTien.ToString("N0") + " đ qua VNPAY")
+                                </button>
+                            </form>
+
+                            @if (giaoDichDangMo != null)
+                            {
+                                <div class="small text-secondary mt-1">
+                                    Bạn đã mở trang thanh toán lúc <strong>@giaoDichDangMo.ThoiDiemTao.ToString("HH:mm")</strong>. Đừng trả ở hai nơi.
+                                </div>
+                                <form action="@Url.Action("TaoGiaoDich", "ThanhToan")" method="post" data-lock-on-submit class="mt-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maDon" value="@Model.MaDonHang" />
+                                    @if (!string.IsNullOrEmpty(tokenTruyen))
+                                    {
+                                        <input type="hidden" name="token" value="@tokenTruyen" />
+                                    }
+                                    <input type="hidden" name="taoMoi" value="true" />
+                                    <button type="submit"
+                                            class="btn btn-glass btn-sm"
+                                            data-busy-text="Đang tạo link mới..."
+                                            style="min-height: 44px;">
+                                        Trang VNPAY trước không mở được? Tạo link mới
+                                    </button>
+                                </form>
+                                <div class="small text-warning">
+                                    Nếu bạn trả ở cả hai link, khoản thừa sẽ được hoàn tự động.
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
+                        <a class="btn btn-glass" href="@Url.Action("Index", "MayBay")" style="min-height: 44px;">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Mua thêm vé (đơn này vẫn được giữ)
+                        </a>
+                        @if (coTheHuy)
+                        {
+                            <button type="button"
+                                    class="btn btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalHuyDon-@Model.MaDonHang"
+                                    style="min-height: 44px;">
+                                <i class="bi bi-x-circle" aria-hidden="true"></i> Huỷ đơn
+                            </button>
+                        }
+                    </div>
+
+                    <p class="small text-secondary mt-3 mb-0">
+                        Vé mua thêm sẽ vào giỏ mới và thành đơn riêng.
+                        @if (Model.MaND != null)
+                        {
+                            <span>Bạn có thể quay lại đơn này từ <a href="@Url.Action("LichSuDatVe", "Account")" class="text-info">Lịch sử đặt vé</a>.</span>
+                        }
+                    </p>
+
+                    @if (Model.MaND == null && !string.IsNullOrEmpty(linkQuayLai))
+                    {
+                        <div class="mt-4 p-3 rounded-3 text-start" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);" data-vth-link-khung>
+                            <label for="vthLinkQuayLai" class="form-label text-warning small fw-semibold mb-1">
+                                Lưu link này để quay lại đơn và nhận vé
+                            </label>
+                            <div class="d-flex gap-2">
+                                <input type="text"
+                                       id="vthLinkQuayLai"
+                                       class="form-control form-control-vth"
+                                       value="@linkQuayLai"
+                                       readonly
+                                       data-link-quay-lai />
+                                <button type="button" class="btn btn-gradient-primary flex-shrink-0" data-sao-chep-link style="min-height: 44px;">
+                                    <i class="bi bi-clipboard" aria-hidden="true"></i> Sao chép
+                                </button>
+                            </div>
+                            <div class="small text-success mt-2" role="status" aria-live="polite" data-trang-thai-sao-chep></div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card-vth p-4">
+                    <h2 class="h6 fw-bold text-white mb-3">Chi tiết đơn @Model.MaDonHang</h2>
+
+                    @foreach (var ct in Model.tblChiTietHoaDons)
+                    {
+                        string loai = (ct.LoaiPT ?? "").ToLowerInvariant();
+                        string iconLoai = loai.Contains("xe") || loai.Contains("bus")
+                            ? "bi-bus-front"
+                            : (loai.Contains("tàu") || loai.Contains("tau") || loai.Contains("train")
+                                ? "bi-train-front"
+                                : "bi-airplane");
+                        <div class="d-flex gap-2 mb-3">
+                            <i class="bi @iconLoai text-brass fs-5" aria-hidden="true"></i>
+                            <div class="flex-grow-1 small">
+                                <div class="fw-semibold text-white">
+                                    @ct.LoaiDichVu · @SoDoCho.LamSachTuyen(ct.TuyenDuong)
+                                </div>
+                                <div class="text-secondary">
+                                    @if (ct.NgayKhoiHanh.HasValue)
+                                    {
+                                        <span>@ct.NgayKhoiHanh.Value.ToString("dd/MM/yyyy HH:mm") · </span>
+                                    }
+                                    @SoDoCho.LamSachMoTaCho(ct.ThongTinChoNgoi)
+                                </div>
+                            </div>
+                            <div class="small fw-semibold text-white text-nowrap">@ct.ThanhTien.ToString("N0") đ</div>
+                        </div>
+                    }
+
+                    <hr class="border-secondary border-opacity-25" />
+
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-secondary">Tạm tính</span>
+                        <span class="text-white">@Model.TamTinh.ToString("N0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-secondary">
+                            Giảm giá@(Model.tblKhuyenMai != null ? " (" + Model.tblKhuyenMai.CodeKM + ")" : "")
+                        </span>
+                        <span class="text-success">-@Model.GiamGia.ToString("N0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-baseline pt-2 border-top border-secondary border-opacity-25">
+                        <span class="fw-bold text-white">Tổng</span>
+                        <span class="fw-bold text-brass fs-5">@Model.TongTien.ToString("N0") đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        if (coTheHuy)
+        {
+            @Html.Partial("_HuyDonModal", new HuyDonModalModel
+            {
+                MaDonHang = Model.MaDonHang,
+                DanhSachGhe = danhSachGhe
+            })
+        }
+    }
+</div>
+
+<style>
+    .vth-steps {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .vth-step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #9aa5b5;
+        font-size: 14px;
+    }
+    .vth-step-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-weight: 700;
+        font-size: 13px;
+    }
+    .vth-step.done .vth-step-dot {
+        background: #10b981;
+        border-color: #10b981;
+        color: #06281d;
+    }
+    .vth-step.cur {
+        color: #f3f5f8;
+    }
+    .vth-step.cur .vth-step-dot {
+        background: #e5a00d;
+        border-color: #e5a00d;
+        color: #111;
+    }
+    .vth-step-sep {
+        width: 24px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+    .vth-badge-st {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 999px;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+    }
+    .vth-st-pending {
+        background: rgba(251, 191, 36, 0.15);
+        color: #fcd34d;
+        border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+    .vth-st-refunded {
+        background: rgba(163, 173, 189, 0.15);
+        color: #d1d7e0;
+        border: 1px solid rgba(163, 173, 189, 0.4);
+    }
+    .vth-st-cancelled {
+        background: rgba(248, 113, 113, 0.12);
+        color: #fca5a5;
+        border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+    .vth-timer {
+        font-variant-numeric: tabular-nums;
+        font-size: 44px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #f3f5f8;
+    }
+    .vth-timer.warn {
+        color: #fca5a5;
+    }
+    .vth-progress-cd {
+        background: rgba(255, 255, 255, 0.08);
+        height: 8px;
+    }
+    .vth-progress-bar-cd {
+        background: #e5a00d;
+        transition: width 0.35s linear;
+    }
+    .vth-progress-bar-cd.warn {
+        background: #ef4444;
+    }
+    @@media (prefers-reduced-motion: reduce) {
+        .vth-progress-bar-cd {
+            transition: none !important;
+        }
+    }
+</style>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/thanhtoan.js?v=20261214b")"></script>
+}

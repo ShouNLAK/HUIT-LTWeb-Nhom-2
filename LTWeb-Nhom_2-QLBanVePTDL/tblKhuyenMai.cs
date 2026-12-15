@@ -14,6 +14,12 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
     
     public partial class tblKhuyenMai
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public tblKhuyenMai()
+        {
+            this.tblHoaDons = new HashSet<tblHoaDon>();
+        }
+    
         public int MaKM { get; set; }
         public string CodeKM { get; set; }
         public string TenKM { get; set; }
@@ -23,5 +29,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public System.DateTime NgayBatDau { get; set; }
         public System.DateTime NgayKetThuc { get; set; }
         public bool TrangThai { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<tblHoaDon> tblHoaDons { get; set; }
     }
 }
