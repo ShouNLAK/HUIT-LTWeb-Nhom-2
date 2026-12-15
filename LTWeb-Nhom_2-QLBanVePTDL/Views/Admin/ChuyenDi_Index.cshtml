@@ -2,17 +2,28 @@
 @{
     ViewBag.Title = "Quản Lý Chuyến Đi - Viet Travel Hub";
     int? loaiPT = ViewBag.LoaiPT as int?;
+    int defaultLoaiPT = (loaiPT.HasValue && loaiPT.Value > 0) ? loaiPT.Value : 1;
     var diaDiems = ViewBag.DiaDiems as List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem>();
     var hangs = ViewBag.Hangs as List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen>();
     var loaiPTs = ViewBag.LoaiPTs as List<LTWeb_Nhom_2_QLBanVePTDL.tblLoaiPhuongTien> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblLoaiPhuongTien>();
+    var tuyenDuongs = ViewBag.TuyenDuongs as List<LTWeb_Nhom_2_QLBanVePTDL.tblTuyenDuong> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblTuyenDuong>();
     var anhMau = ViewBag.AnhMau as List<string> ?? new List<string>();
-    string[] tienNghiPresets = new[] {
-        "Điều hòa", "Wifi", "Cổng sạc USB", "Nước uống",
-        "Suất ăn nóng", "Khăn lạnh", "Chăn gối cao cấp", "Toa căng-tin", "Hành lý ký gửi"
-    };
-    string[] loaiChuyenPresets = new[] {
-        "Tàu Nhanh Bắc Nam", "Tàu Thống Nhất", "Tàu Du Lịch Cao Cấp", "Tàu Giường Nằm Đêm", "Tàu Nhanh", "Giường nằm VIP", "Tiêu chuẩn"
-    };
+
+    var tuyenJsonList = tuyenDuongs.Select(t => new {
+        maTuyen = t.MaTuyen,
+        maTuyenCode = t.MaTuyenCode,
+        maLoaiPT = t.MaLoaiPT,
+        maDiemDi = t.MaDiemDi,
+        maDiemDen = t.MaDiemDen,
+        tenDiemDi = t.tblDiaDiem != null ? t.tblDiaDiem.TenDiaDiem : t.MaDiemDi,
+        tenDiemDen = t.tblDiaDiem1 != null ? t.tblDiaDiem1.TenDiaDiem : t.MaDiemDen,
+        thoiGianChay = t.ThoiGianChay ?? "",
+        khoangThoiGian = t.KhoangThoiGian ?? "",
+        giaTu = Convert.ToInt64(t.GiaTu),
+        trangThai = t.TrangThai
+    }).ToList();
+
+    var diaDiemMap = diaDiems.ToDictionary(d => d.MaDiaDiem, d => d.TenDiaDiem);
 }
 
 @Html.Partial("_AdminNav")
@@ -22,7 +33,7 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
             <h3 class="text-white fw-bold mb-1">Điều Phối Lịch Chuyến Đi <span data-vth-swap="count">(@Model.Count chuyến)</span></h3>
-            <p class="text-secondary small mb-0">Quản lý giờ khởi hành, đơn giá cơ bản, tồn chỗ và trạng thái mở bán vé.</p>
+            <p class="text-secondary small mb-0">Quản lý giờ khởi hành, đơn giá cơ bản, tồn chỗ và trạng thái mở bán vé theo tuyến đường đã khai báo.</p>
         </div>
         <button type="button" class="btn btn-gradient-brass" data-bs-toggle="modal" data-bs-target="#modalThemChuyen">
             Thêm Chuyến Đi Mới
@@ -82,30 +93,18 @@
                     {
                         string hangTen = item.tblHangVanChuyen != null ? item.tblHangVanChuyen.TenHang : "Đối tác";
                         string badgeCls = item.MaLoaiPT == 1 ? "badge-flight" : (item.MaLoaiPT == 2 ? "badge-train" : "badge-bus");
+                        string fallbackThumb = item.MaLoaiPT == 1
+                            ? "Content/img/Vietnam-Airlines.jpg"
+                            : (item.MaLoaiPT == 2 ? "Content/img/vnr.png" : "Content/img/Phuong-Trang.png");
+                        string rowThumb = !string.IsNullOrEmpty(item.HinhAnh)
+                            ? item.HinhAnh
+                            : ((item.tblHangVanChuyen != null && !string.IsNullOrEmpty(item.tblHangVanChuyen.Logo)) ? item.tblHangVanChuyen.Logo : fallbackThumb);
                         <tr>
                             <td class="ps-4">
                                 <div class="d-flex align-items-center gap-2">
-                                    @if (item.MaLoaiPT == 3)
-                                    {
-                                        string busLogo = (item.tblHangVanChuyen != null && !string.IsNullOrEmpty(item.tblHangVanChuyen.Logo))
-                                            ? item.tblHangVanChuyen.Logo
-                                            : (string.IsNullOrEmpty(item.HinhAnh) ? "Content/img/Phuong-Trang.png" : item.HinhAnh);
-                                        <div class="carrier-logo-pill" style="width: 58px; height: 28px;">
-                                            <img src="@Url.Content("~/" + busLogo)" alt="@hangTen" />
-                                        </div>
-                                    }
-                                    else if (item.MaLoaiPT == 2)
-                                    {
-                                        <div class="carrier-logo-pill" style="width: 58px; height: 28px;">
-                                            <img src="@Url.Content("~/Content/img/vnr.png")" alt="Đường Sắt Việt Nam" />
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="carrier-logo-pill" style="width: 58px; height: 28px;">
-                                            <img src="@Url.Content("~/" + (string.IsNullOrEmpty(item.HinhAnh) ? "Content/img/Vietnam-Airlines.jpg" : item.HinhAnh))" alt="@hangTen" />
-                                        </div>
-                                    }
+                                    <div class="carrier-logo-pill" style="width: 58px; height: 28px;">
+                                        <img src="@Url.Content("~/" + rowThumb)" alt="@hangTen" />
+                                    </div>
                                     <div>
                                         <div class="text-white fw-bold small">@item.SoHieuChuyen</div>
                                         <div class="text-secondary" style="font-size: 0.74rem;">@hangTen</div>
@@ -180,10 +179,11 @@
     </div>
 </div>
 
+<!-- Modal Thêm Chuyến Đi Mới -->
 <div class="modal fade" id="modalThemChuyen" tabindex="-1" aria-labelledby="modalThemChuyenLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content vth-modal-dark">
-            <form action="@Url.Action("ChuyenDi_Create", "Admin")" method="post" enctype="multipart/form-data">
+            <form action="@Url.Action("ChuyenDi_Create", "Admin")" method="post" enctype="multipart/form-data" id="formCreateChuyen">
                 @Html.AntiForgeryToken()
                 <div class="modal-header border-secondary border-opacity-25">
                     <h5 class="modal-title fw-bold text-white" id="modalThemChuyenLabel">Thêm Chuyến Đi Mới</h5>
@@ -192,40 +192,58 @@
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
-                            <select name="MaLoaiPT" id="createMaLoaiPT" class="form-select form-control-vth" onchange="locHangTheoLoai(this.value, 'createMaHang')" required>
+                            <label class="form-label-vth">Danh Mục Vận Chuyển <span class="text-danger">*</span></label>
+                            <select name="MaLoaiPT" id="createMaLoaiPT" class="form-select form-control-vth" onchange="onChuyenLoaiPTChange('create', true)" required>
                                 @foreach (var lp in loaiPTs)
                                 {
-                                    <option value="@lp.MaLoaiPT">@lp.TenLoaiPT</option>
+                                    <option value="@lp.MaLoaiPT" @(lp.MaLoaiPT == defaultLoaiPT ? "selected" : "")>@lp.TenLoaiPT</option>
                                 }
                             </select>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Hãng Vận Chuyển <span class="text-danger">*</span></label>
-                            <select name="MaHang" id="createMaHang" class="form-select form-control-vth" required>
+                            <select name="MaHang" id="createMaHang" class="form-select form-control-vth" onchange="onHangChange('create')" required>
                                 @foreach (var h in hangs)
                                 {
-                                    <option value="@h.MaHang" data-pt="@h.MaLoaiPT">@h.TenHang</option>
+                                    <option value="@h.MaHang" data-pt="@h.MaLoaiPT" data-logo="@h.Logo">@h.TenHang</option>
                                 }
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Số Hiệu Chuyến <span class="text-danger">*</span></label>
-                            <input type="text" name="SoHieuChuyen" class="form-control form-control-vth" maxlength="50" placeholder="VN214 / SE1 / FUTA01" required />
+                            <label class="form-label-vth">Tuyến Đường Khai Thác <span class="text-danger">*</span></label>
+                            <select id="createTuyenDuong" class="form-select form-control-vth" onchange="apDungTuyenDuong('create')" required></select>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label-vth">Tên Chuyến Đi <span class="text-danger">*</span></label>
-                            <input type="text" name="TenChuyenDi" class="form-control form-control-vth" maxlength="200" placeholder="Sài Gòn - Hà Nội Bay Đêm" required />
+                        <div class="col-12 d-none" id="createNoRouteAlert">
+                            <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2 mb-0 py-2">
+                                <span class="small">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    Chưa có tuyến đường đang hoạt động cho danh mục này. Bạn phải tạo tuyến đường trước mới có thể thêm chuyến đi.
+                                </span>
+                                <a href="@Url.Action("TuyenDuong_Index", "Admin")" class="btn btn-sm btn-warning text-dark fw-semibold text-nowrap">
+                                    Tạo Tuyến Đường
+                                </a>
+                            </div>
                         </div>
-                        <div class="col-md-6">
+
+                        <div class="col-md-4">
+                            <label class="form-label-vth">Số Hiệu Chuyến (Tự đặt) <span class="text-danger">*</span></label>
+                            <input type="text" name="SoHieuChuyen" id="createSoHieuChuyen" class="form-control form-control-vth" maxlength="50" oninput="capNhatSoChoPreview('create')" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-vth">Tên Chuyến Đi (Tự đặt) <span class="text-danger">*</span></label>
+                            <input type="text" name="TenChuyenDi" id="createTenChuyenDi" class="form-control form-control-vth" maxlength="200" required />
+                        </div>
+                        <div class="col-md-4">
                             <label class="form-label-vth">Loại Phương Tiện / Dòng Xe <span class="text-danger">*</span></label>
-                            <input type="text" name="PhuongTien" class="form-control form-control-vth" maxlength="100" placeholder="Airbus A321 / Đoàn tàu SE / Limousine 34 phòng" required />
+                            <select id="createPhuongTienSelect" class="form-select form-control-vth" onchange="onPhuongTienSelectChange('create')" required></select>
+                            <input type="text" id="createPhuongTienCustom" class="form-control form-control-vth form-control-sm mt-2 d-none" maxlength="100" placeholder="Nhập tên dòng xe / phương tiện..." oninput="dongBoPhuongTienValue('create')" />
+                            <input type="hidden" name="PhuongTien" id="createPhuongTien" />
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label-vth">Điểm đi <span class="text-danger">*</span></label>
-                            <select name="MaDiemDi" class="form-select form-control-vth" required>
+                            <label class="form-label-vth">Điểm Đi (Theo tuyến đường) <span class="text-danger">*</span></label>
+                            <select name="MaDiemDi" id="createMaDiemDi" class="form-select form-control-vth" onchange="onDiemDiDenChange('create', 'from')" required>
                                 @foreach (var d in diaDiems)
                                 {
                                     <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
@@ -233,40 +251,38 @@
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label-vth">Điểm đến <span class="text-danger">*</span></label>
-                            <select name="MaDiemDen" class="form-select form-control-vth" required>
-                                @{ int idxDenChuyen = 0; }
+                            <label class="form-label-vth">Điểm Đến (Theo tuyến đường) <span class="text-danger">*</span></label>
+                            <select name="MaDiemDen" id="createMaDiemDen" class="form-select form-control-vth" onchange="onDiemDiDenChange('create', 'to')" required>
                                 @foreach (var d in diaDiems)
                                 {
-                                    <option value="@d.MaDiaDiem" @(idxDenChuyen == 1 ? "selected" : "")>@d.TenDiaDiem (@d.MaDiaDiem)</option>
-                                    idxDenChuyen++;
+                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
                                 }
                             </select>
                         </div>
 
                         <div class="col-md-4">
                             <label class="form-label-vth">Giờ Khởi Hành <span class="text-danger">*</span></label>
-                            <input type="text" name="GioKhoiHanh" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 08:30)" placeholder="08:30" required />
+                            <input type="text" name="GioKhoiHanh" id="createGioKhoiHanh" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 08:30)" placeholder="08:30" oninput="tuDongTinhThoiGianChuyen('create')" required />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Giờ Đến Dự Kiến <span class="text-danger">*</span></label>
-                            <input type="text" name="GioDen" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 10:45)" placeholder="10:45" required />
+                            <input type="text" name="GioDen" id="createGioDen" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 10:45)" placeholder="10:45" oninput="tuDongTinhThoiGianChuyen('create')" required />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Thời Gian Di Chuyển <span class="text-danger">*</span></label>
-                            <input type="text" name="ThoiGianDiChuyen" class="form-control form-control-vth" maxlength="50" placeholder="2h 15m" required />
+                            <input type="text" name="ThoiGianDiChuyen" id="createThoiGianDiChuyen" class="form-control form-control-vth" maxlength="50" placeholder="2h 15p" required />
                         </div>
 
                         <div class="col-md-4">
                             <label class="form-label-vth">Giá Cơ Bản (VNĐ) <span class="text-danger">*</span></label>
-                            <input type="number" name="GiaCoBan" class="form-control form-control-vth" placeholder="890000" required min="10000" max="100000000" />
+                            <input type="number" name="GiaCoBan" id="createGiaCoBan" class="form-control form-control-vth" placeholder="890000" required min="10000" max="100000000" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Số Chỗ Trống (tự tính theo sơ đồ)</label>
-                            <input type="text" class="form-control form-control-vth text-secondary" value="Tự động theo sơ đồ ghế" readonly />
+                            <label class="form-label-vth">Số Chỗ Trống (Theo sơ đồ)</label>
+                            <input type="text" id="createSoChoPreview" class="form-control form-control-vth text-info fw-semibold" value="Tự động theo sơ đồ ghế" readonly />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Trạng thái mở bán (Radio)</label>
+                            <label class="form-label-vth">Trạng Thái Mở Bán (Radio)</label>
                             <div class="d-flex gap-3 pt-1">
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="TrangThai" id="createTrangThaiMo" value="true" checked />
@@ -280,24 +296,14 @@
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label-vth">Hạng / Phân Loại (Radio + Tùy chỉnh)</label>
-                            <div class="d-flex flex-wrap gap-3 mb-2">
-                                @for (int idx = 0; idx < loaiChuyenPresets.Length; idx++)
-                                {
-                                    var lc = loaiChuyenPresets[idx];
-                                    string rId = "createLoaiPreset_" + idx;
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="CreateLoaiPreset" id="@rId" value="@lc" @(lc == "Tiêu chuẩn" ? "checked" : "") onclick="document.getElementById('createLoaiChuyen').value=this.value" />
-                                        <label class="form-check-label text-light small" for="@rId">@lc</label>
-                                    </div>
-                                }
-                            </div>
-                            <input type="text" name="LoaiChuyen" id="createLoaiChuyen" class="form-control form-control-vth" maxlength="100" value="Tiêu chuẩn" required />
+                            <label class="form-label-vth">Hạng / Phân Loại Chuyến (Theo danh mục + Tùy chỉnh)</label>
+                            <div class="d-flex flex-wrap gap-3 mb-2" id="createLoaiChuyenRadios"></div>
+                            <input type="text" name="LoaiChuyen" id="createLoaiChuyen" class="form-control form-control-vth" maxlength="100" required />
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label-vth">Chọn Ảnh Có Sẵn</label>
-                            <select name="HinhAnh" id="createHinhAnh" class="form-select form-control-vth" onchange="capNhatXemTruocAnh('createHinhAnh', 'createImgPreview', 'createHinhAnhFile')">
+                            <select name="HinhAnh" id="createHinhAnh" class="form-select form-control-vth" onchange="capNhatXemTruocAnh('create')">
                                 <option value="">-- Mặc định theo logo hãng --</option>
                                 @foreach (var img in anhMau)
                                 {
@@ -314,38 +320,26 @@
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label-vth">Tiện Nghi Đi Kèm (Checkbox)</label>
-                            <div class="row g-2 mb-2">
-                                @for (int cIdx = 0; cIdx < tienNghiPresets.Length; cIdx++)
-                                {
-                                    var tn = tienNghiPresets[cIdx];
-                                    string cbId = "createTn_" + cIdx;
-                                    bool defChecked = tn == "Điều hòa" || tn == "Wifi" || tn == "Cổng sạc USB" || tn == "Nước uống";
-                                    <div class="col-6 col-md-3">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" name="TienNghiChon" id="@cbId" value="@tn" @(defChecked ? "checked" : "") />
-                                            <label class="form-check-label text-light small" for="@cbId">@tn</label>
-                                        </div>
-                                    </div>
-                                }
-                            </div>
-                            <input type="text" name="TienNghiThem" class="form-control form-control-vth form-control-sm" maxlength="120" placeholder="Tiện nghi khác (ngăn cách bởi dấu phẩy)..." />
+                            <label class="form-label-vth">Tiện Nghi Đi Kèm (Theo danh mục)</label>
+                            <div class="row g-2 mb-2" id="createTienNghiBoxes"></div>
+                            <input type="text" name="TienNghiThem" id="createTienNghiThem" class="form-control form-control-vth form-control-sm" maxlength="120" placeholder="Tiện nghi khác (ngăn cách bởi dấu phẩy)..." />
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
                     <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-gradient-brass px-4">Lưu Chuyến Đi</button>
+                    <button type="submit" id="btnCreateSubmit" class="btn btn-gradient-brass px-4">Lưu Chuyến Đi</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
+<!-- Modal Cập Nhật Chuyến Đi -->
 <div class="modal fade" id="modalSuaChuyen" tabindex="-1" aria-labelledby="modalSuaChuyenLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content vth-modal-dark">
-            <form action="@Url.Action("ChuyenDi_Edit", "Admin")" method="post" enctype="multipart/form-data">
+            <form action="@Url.Action("ChuyenDi_Edit", "Admin")" method="post" enctype="multipart/form-data" id="formEditChuyen">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="MaChuyenDi" id="editMaChuyenDi" />
                 <div class="modal-header border-secondary border-opacity-25">
@@ -355,8 +349,8 @@
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
-                            <select name="MaLoaiPT" id="editMaLoaiPT" class="form-select form-control-vth" onchange="locHangTheoLoai(this.value, 'editMaHang')" required>
+                            <label class="form-label-vth">Danh Mục Vận Chuyển <span class="text-danger">*</span></label>
+                            <select name="MaLoaiPT" id="editMaLoaiPT" class="form-select form-control-vth" onchange="onChuyenLoaiPTChange('edit', true)" required>
                                 @foreach (var lp in loaiPTs)
                                 {
                                     <option value="@lp.MaLoaiPT">@lp.TenLoaiPT</option>
@@ -365,30 +359,48 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Hãng Vận Chuyển <span class="text-danger">*</span></label>
-                            <select name="MaHang" id="editMaHang" class="form-select form-control-vth" required>
+                            <select name="MaHang" id="editMaHang" class="form-select form-control-vth" onchange="onHangChange('edit')" required>
                                 @foreach (var h in hangs)
                                 {
-                                    <option value="@h.MaHang" data-pt="@h.MaLoaiPT">@h.TenHang</option>
+                                    <option value="@h.MaHang" data-pt="@h.MaLoaiPT" data-logo="@h.Logo">@h.TenHang</option>
                                 }
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Số Hiệu Chuyến <span class="text-danger">*</span></label>
-                            <input type="text" name="SoHieuChuyen" id="editSoHieuChuyen" class="form-control form-control-vth" maxlength="50" required />
+                            <label class="form-label-vth">Tuyến Đường Khai Thác <span class="text-danger">*</span></label>
+                            <select id="editTuyenDuong" class="form-select form-control-vth" onchange="apDungTuyenDuong('edit')" required></select>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label-vth">Tên Chuyến Đi <span class="text-danger">*</span></label>
+                        <div class="col-12 d-none" id="editNoRouteAlert">
+                            <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2 mb-0 py-2">
+                                <span class="small">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    Chưa có tuyến đường đang hoạt động cho danh mục này. Vui lòng tạo tuyến đường trước.
+                                </span>
+                                <a href="@Url.Action("TuyenDuong_Index", "Admin")" class="btn btn-sm btn-warning text-dark fw-semibold text-nowrap">
+                                    Tạo Tuyến Đường
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label-vth">Số Hiệu Chuyến (Tự đặt) <span class="text-danger">*</span></label>
+                            <input type="text" name="SoHieuChuyen" id="editSoHieuChuyen" class="form-control form-control-vth" maxlength="50" oninput="capNhatSoChoPreview('edit')" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-vth">Tên Chuyến Đi (Tự đặt) <span class="text-danger">*</span></label>
                             <input type="text" name="TenChuyenDi" id="editTenChuyenDi" class="form-control form-control-vth" maxlength="200" required />
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label-vth">Phương Tiện <span class="text-danger">*</span></label>
-                            <input type="text" name="PhuongTien" id="editPhuongTien" class="form-control form-control-vth" maxlength="100" required />
+                        <div class="col-md-4">
+                            <label class="form-label-vth">Loại Phương Tiện / Dòng Xe <span class="text-danger">*</span></label>
+                            <select id="editPhuongTienSelect" class="form-select form-control-vth" onchange="onPhuongTienSelectChange('edit')" required></select>
+                            <input type="text" id="editPhuongTienCustom" class="form-control form-control-vth form-control-sm mt-2 d-none" maxlength="100" placeholder="Nhập tên dòng xe / phương tiện..." oninput="dongBoPhuongTienValue('edit')" />
+                            <input type="hidden" name="PhuongTien" id="editPhuongTien" />
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label-vth">Điểm đi <span class="text-danger">*</span></label>
-                            <select name="MaDiemDi" id="editMaDiemDi" class="form-select form-control-vth" required>
+                            <label class="form-label-vth">Điểm Đi (Theo tuyến đường) <span class="text-danger">*</span></label>
+                            <select name="MaDiemDi" id="editMaDiemDi" class="form-select form-control-vth" onchange="onDiemDiDenChange('edit', 'from')" required>
                                 @foreach (var d in diaDiems)
                                 {
                                     <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
@@ -396,8 +408,8 @@
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label-vth">Điểm đến <span class="text-danger">*</span></label>
-                            <select name="MaDiemDen" id="editMaDiemDen" class="form-select form-control-vth" required>
+                            <label class="form-label-vth">Điểm Đến (Theo tuyến đường) <span class="text-danger">*</span></label>
+                            <select name="MaDiemDen" id="editMaDiemDen" class="form-select form-control-vth" onchange="onDiemDiDenChange('edit', 'to')" required>
                                 @foreach (var d in diaDiems)
                                 {
                                     <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
@@ -407,11 +419,11 @@
 
                         <div class="col-md-4">
                             <label class="form-label-vth">Giờ Khởi Hành <span class="text-danger">*</span></label>
-                            <input type="text" name="GioKhoiHanh" id="editGioKhoiHanh" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 08:30)" required />
+                            <input type="text" name="GioKhoiHanh" id="editGioKhoiHanh" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 08:30)" oninput="tuDongTinhThoiGianChuyen('edit')" required />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Giờ Đến <span class="text-danger">*</span></label>
-                            <input type="text" name="GioDen" id="editGioDen" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 10:45)" required />
+                            <input type="text" name="GioDen" id="editGioDen" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 10:45)" oninput="tuDongTinhThoiGianChuyen('edit')" required />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Thời Gian Di Chuyển <span class="text-danger">*</span></label>
@@ -423,11 +435,11 @@
                             <input type="number" name="GiaCoBan" id="editGiaCoBan" class="form-control form-control-vth" required min="10000" max="100000000" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Số Chỗ Trống (tự tính theo sơ đồ)</label>
-                            <input type="text" id="editSoChoTrong" class="form-control form-control-vth text-secondary" readonly />
+                            <label class="form-label-vth">Số Chỗ Trống (Theo sơ đồ)</label>
+                            <input type="text" id="editSoChoTrong" class="form-control form-control-vth text-info fw-semibold" readonly />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Trạng thái (Radio)</label>
+                            <label class="form-label-vth">Trạng Thái (Radio)</label>
                             <div class="d-flex gap-3 pt-1">
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="TrangThai" id="editTrangThaiMo" value="true" />
@@ -441,24 +453,15 @@
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label-vth">Hạng / Phân Loại (Radio + Tùy chỉnh)</label>
-                            <div class="d-flex flex-wrap gap-3 mb-2">
-                                @for (int idx = 0; idx < loaiChuyenPresets.Length; idx++)
-                                {
-                                    var lc = loaiChuyenPresets[idx];
-                                    string rId = "editLoaiPreset_" + idx;
-                                    <div class="form-check">
-                                        <input class="form-check-input edit-loaichuyen-radio" type="radio" name="EditLoaiPreset" id="@rId" value="@lc" onclick="document.getElementById('editLoaiChuyen').value=this.value" />
-                                        <label class="form-check-label text-light small" for="@rId">@lc</label>
-                                    </div>
-                                }
-                            </div>
+                            <label class="form-label-vth">Hạng / Phân Loại (Theo danh mục + Tùy chỉnh)</label>
+                            <div class="d-flex flex-wrap gap-3 mb-2" id="editLoaiChuyenRadios"></div>
                             <input type="text" name="LoaiChuyen" id="editLoaiChuyen" class="form-control form-control-vth" maxlength="100" required />
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label-vth">Hình Ảnh Đang Chọn</label>
-                            <select name="HinhAnh" id="editHinhAnh" class="form-select form-control-vth" onchange="capNhatXemTruocAnh('editHinhAnh', 'editImgPreview', 'editHinhAnhFile')">
+                            <select name="HinhAnh" id="editHinhAnh" class="form-select form-control-vth" onchange="capNhatXemTruocAnh('edit')">
+                                <option value="">-- Mặc định theo logo hãng --</option>
                                 @foreach (var img in anhMau)
                                 {
                                     <option value="@img">@System.IO.Path.GetFileName(img)</option>
@@ -474,27 +477,15 @@
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label-vth">Tiện Nghi (Checkbox + Bổ sung)</label>
-                            <div class="row g-2 mb-2">
-                                @for (int cIdx = 0; cIdx < tienNghiPresets.Length; cIdx++)
-                                {
-                                    var tn = tienNghiPresets[cIdx];
-                                    string cbId = "editTn_" + cIdx;
-                                    <div class="col-6 col-md-3">
-                                        <div class="form-check">
-                                            <input class="form-check-input edit-tiennghi-cb" type="checkbox" name="TienNghiChon" id="@cbId" value="@tn" />
-                                            <label class="form-check-label text-light small" for="@cbId">@tn</label>
-                                        </div>
-                                    </div>
-                                }
-                            </div>
+                            <label class="form-label-vth">Tiện Nghi (Theo danh mục + Bổ sung)</label>
+                            <div class="row g-2 mb-2" id="editTienNghiBoxes"></div>
                             <input type="text" name="TienNghiThem" id="editTienNghiThem" class="form-control form-control-vth form-control-sm" maxlength="120" placeholder="Tiện nghi khác (ngăn cách bởi dấu phẩy)..." />
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
                     <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-gradient-brass px-4">Lưu Cập Nhật</button>
+                    <button type="submit" id="btnEditSubmit" class="btn btn-gradient-brass px-4">Lưu Cập Nhật</button>
                 </div>
             </form>
         </div>
@@ -504,9 +495,192 @@
 @section scripts {
     <script>
         var vthRootUrl = '@Url.Content("~/")';
+        var VTH_TUYEN_DUONGS = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(tuyenJsonList));
+        var VTH_DIA_DIEM_NAMES = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(diaDiemMap));
+
+        // Cấu hình chi tiết theo danh mục vận chuyển (khớp SoDoCho.cs và thực tế vận tải Việt Nam)
+        var VTH_DANH_MUC_CFG = {
+            1: {
+                soHieuPlaceholder: 'VD: VN-214, VJ-122, QH-301',
+                tenChuyenPlaceholder: 'VD: Vietnam Airlines VN-214',
+                defaultImg: 'Content/img/Vietnam-Airlines.jpg',
+                phuongTienList: [
+                    { value: 'Airbus A320', label: 'Airbus A320 (176–180 chỗ)' },
+                    { value: 'Airbus A320 Neo', label: 'Airbus A320 Neo (176–180 chỗ)' },
+                    { value: 'Airbus A321', label: 'Airbus A321 (201 chỗ)' },
+                    { value: 'Airbus A321 Neo', label: 'Airbus A321 Neo (201 chỗ)' },
+                    { value: 'Airbus A350', label: 'Airbus A350-900 (261 chỗ)' },
+                    { value: 'Boeing 787-9 Dreamliner', label: 'Boeing 787-9 Dreamliner (262 chỗ)' },
+                    { value: 'Boeing 787-10 Dreamliner', label: 'Boeing 787-10 Dreamliner (267 chỗ)' },
+                    { value: 'Embraer E190', label: 'Embraer E190 (98 chỗ)' }
+                ],
+                loaiChuyenList: [
+                    'Bay thẳng',
+                    'Bay đêm tiết kiệm',
+                    'Nối chuyến (1 điểm dừng)',
+                    'Chuyến thương gia ưu tiên'
+                ],
+                tienNghiList: [
+                    { value: 'Điều hòa', checked: true },
+                    { value: 'Nước uống', checked: true },
+                    { value: 'Cổng sạc USB', checked: true },
+                    { value: 'Suất ăn nhẹ', checked: true },
+                    { value: 'Suất ăn nóng', checked: false },
+                    { value: 'Hành lý ký gửi 20kg', checked: false },
+                    { value: 'Giải trí màn hình', checked: false },
+                    { value: 'Wifi trên không', checked: false },
+                    { value: 'Ưu tiên làm thủ tục', checked: false }
+                ],
+                imgKeywords: ['vietnam-airlines', 'vietjet', 'bamboo']
+            },
+            2: {
+                soHieuPlaceholder: 'VD: SE1, SE4, SP3, HP1, SPT2',
+                tenChuyenPlaceholder: 'VD: Tàu Thống Nhất SE1',
+                defaultImg: 'Content/img/vnr.png',
+                phuongTienList: [
+                    { value: 'Đoàn tàu SE Thống Nhất', label: 'Đoàn tàu SE Thống Nhất (5 toa · 240 chỗ)' },
+                    { value: 'Đoàn tàu Hoa Phượng Đỏ', label: 'Đoàn tàu Hoa Phượng Đỏ / SPT (3 toa · 162 chỗ)' },
+                    { value: 'Đoàn tàu Du Lịch Sapa', label: 'Đoàn tàu Du Lịch Sapa SP (5 toa · 176 chỗ)' },
+                    { value: 'Đoàn tàu Đêm Bắc Nam', label: 'Đoàn tàu Đêm / Địa phương (5 toa · 240 chỗ)' }
+                ],
+                loaiChuyenList: [
+                    'Tàu Nhanh Bắc Nam',
+                    'Tàu Thống Nhất',
+                    'Tàu Du Lịch Cao Cấp',
+                    'Tàu Giường Nằm Đêm',
+                    'Tàu Nhanh Vùng Bắc',
+                    'Tàu Đặc Biệt'
+                ],
+                tienNghiList: [
+                    { value: 'Điều hòa', checked: true },
+                    { value: 'Cổng sạc USB', checked: true },
+                    { value: 'Nước uống', checked: true },
+                    { value: 'Wifi', checked: true },
+                    { value: 'Toa căng-tin', checked: false },
+                    { value: 'Chăn gối sạch', checked: false },
+                    { value: 'Khăn lạnh', checked: false },
+                    { value: 'Đèn đọc sách', checked: false },
+                    { value: 'Toa VIP sang trọng', checked: false }
+                ],
+                imgKeywords: ['vnr', 'train']
+            },
+            3: {
+                soHieuPlaceholder: 'VD: PH-B1, TH-B2, HO-B11',
+                tenChuyenPlaceholder: 'VD: Phương Trang - Limousine VIP 34 Giường',
+                defaultImg: 'Content/img/Phuong-Trang.png',
+                phuongTienList: [
+                    { value: 'Giường Nằm 40 Chỗ', label: 'Giường Nằm 40 Chỗ (Tiêu chuẩn 2 tầng)' },
+                    { value: 'Limousine VIP 34 Giường', label: 'Limousine VIP 34 Giường (Phòng riêng)' },
+                    { value: 'Cabin Đơn VIP 22 Phòng', label: 'Cabin Đơn VIP 22 Phòng (Cung điện di động)' },
+                    { value: 'Cabin Đôi Cao Tốc 24 Phòng', label: 'Cabin Đôi Cao Tốc 24 Phòng' },
+                    { value: 'Limousine Tràng An 20 Ghế VIP', label: 'Limousine 20 Ghế VIP (Ghế ngả thương gia)' },
+                    { value: 'Limousine 11 Chỗ VIP', label: 'Limousine 11 Chỗ VIP (Ghế Massage)' }
+                ],
+                loaiChuyenList: [
+                    'Giường nằm VIP Limo',
+                    'Giường nằm Standard',
+                    'Phòng nằm Cabin Royal',
+                    'Ghế VIP Cao Tốc',
+                    'Ghế Massage VIP'
+                ],
+                tienNghiList: [
+                    { value: 'Điều hòa', checked: true },
+                    { value: 'Wifi', checked: true },
+                    { value: 'Cổng sạc USB', checked: true },
+                    { value: 'Nước uống', checked: true },
+                    { value: 'Giường VIP 180°', checked: false },
+                    { value: 'Chăn gối cao cấp', checked: false },
+                    { value: 'Khăn lạnh', checked: false },
+                    { value: 'TV màn hình', checked: false },
+                    { value: 'Rèm che riêng tư', checked: false },
+                    { value: 'Ghế Massage', checked: false }
+                ],
+                imgKeywords: ['phuong-trang', 'thanh-buoi', 'hanh-cafe', 'hoang-long', 'bus']
+            }
+        };
+
+        var VTH_CFG_FALLBACK = {
+            soHieuPlaceholder: 'VD: CH-01',
+            tenChuyenPlaceholder: 'VD: Chuyến tiêu chuẩn',
+            defaultImg: 'Content/img/Background-1.jpg',
+            phuongTienList: [
+                { value: 'Phương tiện tiêu chuẩn', label: 'Phương tiện tiêu chuẩn' },
+                { value: 'Phương tiện cao cấp VIP', label: 'Phương tiện cao cấp VIP' }
+            ],
+            loaiChuyenList: ['Tiêu chuẩn', 'Cao cấp / VIP'],
+            tienNghiList: [
+                { value: 'Điều hòa', checked: true },
+                { value: 'Wifi', checked: true },
+                { value: 'Cổng sạc USB', checked: true },
+                { value: 'Nước uống', checked: true },
+                { value: 'Khăn lạnh', checked: false }
+            ],
+            imgKeywords: []
+        };
+
+        function layCauHinhDanhMuc(maLoaiPT) {
+            return VTH_DANH_MUC_CFG[parseInt(maLoaiPT, 10)] || VTH_CFG_FALLBACK;
+        }
+
+        function layTuyenTheoLoai(maLoaiPT, includeInactivePair) {
+            var loai = parseInt(maLoaiPT, 10) || 1;
+            return VTH_TUYEN_DUONGS.filter(function (t) {
+                if (t.maLoaiPT !== loai) return false;
+                if (t.trangThai) return true;
+                return includeInactivePair
+                    && t.maDiemDi === includeInactivePair.from
+                    && t.maDiemDen === includeInactivePair.to;
+            });
+        }
+
+        function tinhSoChoTheoSoDo(maLoaiPT, maHang, phuongTien, soHieu) {
+            var loai = parseInt(maLoaiPT, 10) || 1;
+            var hang = parseInt(maHang, 10) || 0;
+            var pt = (phuongTien || '').toLowerCase();
+            var sh = (soHieu || '').toUpperCase();
+
+            if (loai === 1) {
+                if (pt.indexOf('a350') >= 0) return '261 chỗ (Airbus A350)';
+                if (pt.indexOf('787-10') >= 0) return '267 chỗ (Boeing 787-10)';
+                if (pt.indexOf('787') >= 0) return '262 chỗ (Boeing 787-9)';
+                if (pt.indexOf('e190') >= 0 || pt.indexOf('embraer') >= 0) return '98 chỗ (Embraer E190)';
+                if (pt.indexOf('a321') >= 0) return '201 chỗ (Airbus A321)';
+                return (hang === 2 ? '180' : '176') + ' chỗ (Airbus A320)';
+            }
+            if (loai === 2) {
+                if (sh.indexOf('HP') === 0 || sh.indexOf('SPT') === 0 || pt.indexOf('hoa phượng') >= 0 || pt.indexOf('spt') >= 0) {
+                    return '162 chỗ (3 Toa HP/SPT)';
+                }
+                if (sh.indexOf('SP') === 0 || pt.indexOf('sapa') >= 0) {
+                    return '176 chỗ (5 Toa Sapa VIP)';
+                }
+                return '240 chỗ (5 Toa SE)';
+            }
+            if (pt.indexOf('11 chỗ') >= 0 || pt.indexOf('massage') >= 0) return '11 chỗ (Limousine 11)';
+            if (pt.indexOf('tràng an') >= 0 || pt.indexOf('20 ghế') >= 0) return '20 chỗ (Limousine 20)';
+            if (pt.indexOf('cabin đôi') >= 0 || (pt.indexOf('cabin') >= 0 && pt.indexOf('24') >= 0) || pt.indexOf('cao tốc') >= 0) return '24 phòng (Cabin đôi)';
+            if (pt.indexOf('cabin') >= 0) return '22 phòng (Cabin đơn)';
+            if (pt.indexOf('34') >= 0 || pt.indexOf('vip') >= 0 || pt.indexOf('limo') >= 0) return '34 chỗ (Limousine 34)';
+            return '40 chỗ (Giường nằm 40)';
+        }
+
+        function capNhatSoChoPreview(mode) {
+            var loaiPT = document.getElementById(mode + 'MaLoaiPT').value;
+            var maHang = document.getElementById(mode + 'MaHang').value;
+            var ptVal = document.getElementById(mode + 'PhuongTien').value;
+            var soHieu = document.getElementById(mode + 'SoHieuChuyen').value;
+            var text = tinhSoChoTheoSoDo(loaiPT, maHang, ptVal, soHieu);
+            if (mode === 'create') {
+                document.getElementById('createSoChoPreview').value = text;
+            } else {
+                var el = document.getElementById('editSoChoTrong');
+                var cur = el.getAttribute('data-current-cho');
+                el.value = cur ? (cur + ' trống / ' + text) : text;
+            }
+        }
 
         function locHangTheoLoai(maLoaiPT, targetSelectId, desiredHangId) {
-            var sel = document.getElementById(targetSelectId || 'createMaHang');
+            var sel = document.getElementById(targetSelectId);
             if (!sel) return;
             var firstVisible = null;
             var matchedDesired = false;
@@ -528,15 +702,221 @@
             }
         }
 
-        function capNhatXemTruocAnh(selectId, previewId, fileInputId) {
-            var sel = document.getElementById(selectId);
-            var img = document.getElementById(previewId);
-            var fileInput = document.getElementById(fileInputId);
-            if (fileInput) fileInput.value = '';
-            if (sel && img) {
-                var val = sel.value || 'Content/img/Vietnam-Airlines.jpg';
-                img.src = vthRootUrl + val.replace(/^\/+/, '');
+        function renderPhuongTienSelect(mode, maLoaiPT, desiredValue) {
+            var cfg = layCauHinhDanhMuc(maLoaiPT);
+            var sel = document.getElementById(mode + 'PhuongTienSelect');
+            var customInput = document.getElementById(mode + 'PhuongTienCustom');
+            var hiddenInput = document.getElementById(mode + 'PhuongTien');
+            if (!sel || !hiddenInput) return;
+
+            sel.innerHTML = '';
+            cfg.phuongTienList.forEach(function (item) {
+                var opt = document.createElement('option');
+                opt.value = item.value;
+                opt.textContent = item.label;
+                sel.appendChild(opt);
+            });
+            var customOpt = document.createElement('option');
+            customOpt.value = '__custom__';
+            customOpt.textContent = '-- Nhập dòng phương tiện khác... --';
+            sel.appendChild(customOpt);
+
+            var target = (desiredValue || '').trim();
+            var matched = target && cfg.phuongTienList.some(function (x) { return x.value.toLowerCase() === target.toLowerCase(); });
+            if (matched) {
+                var exact = cfg.phuongTienList.find(function (x) { return x.value.toLowerCase() === target.toLowerCase(); });
+                sel.value = exact.value;
+                customInput.classList.add('d-none');
+                customInput.value = '';
+                hiddenInput.value = exact.value;
+            } else if (target) {
+                sel.value = '__custom__';
+                customInput.classList.remove('d-none');
+                customInput.value = target;
+                hiddenInput.value = target;
+            } else {
+                sel.value = cfg.phuongTienList[0].value;
+                customInput.classList.add('d-none');
+                customInput.value = '';
+                hiddenInput.value = cfg.phuongTienList[0].value;
             }
+            capNhatSoChoPreview(mode);
+        }
+
+        function onPhuongTienSelectChange(mode) {
+            var sel = document.getElementById(mode + 'PhuongTienSelect');
+            var customInput = document.getElementById(mode + 'PhuongTienCustom');
+            var hiddenInput = document.getElementById(mode + 'PhuongTien');
+            if (!sel || !hiddenInput) return;
+
+            if (sel.value === '__custom__') {
+                customInput.classList.remove('d-none');
+                customInput.required = true;
+                hiddenInput.value = customInput.value.trim();
+                customInput.focus();
+            } else {
+                customInput.classList.add('d-none');
+                customInput.required = false;
+                hiddenInput.value = sel.value;
+            }
+            capNhatSoChoPreview(mode);
+        }
+
+        function dongBoPhuongTienValue(mode) {
+            var customInput = document.getElementById(mode + 'PhuongTienCustom');
+            var hiddenInput = document.getElementById(mode + 'PhuongTien');
+            if (customInput && hiddenInput) {
+                hiddenInput.value = customInput.value.trim();
+                capNhatSoChoPreview(mode);
+            }
+        }
+
+        function renderLoaiChuyenRadios(mode, maLoaiPT, desiredVal) {
+            var cfg = layCauHinhDanhMuc(maLoaiPT);
+            var wrap = document.getElementById(mode + 'LoaiChuyenRadios');
+            var textInput = document.getElementById(mode + 'LoaiChuyen');
+            if (!wrap || !textInput) return;
+
+            var pick = (desiredVal && desiredVal.trim()) ? desiredVal.trim() : cfg.loaiChuyenList[0];
+            textInput.value = pick;
+
+            wrap.innerHTML = '';
+            cfg.loaiChuyenList.forEach(function (lc, idx) {
+                var rId = mode + 'LoaiPreset_' + idx;
+                var div = document.createElement('div');
+                div.className = 'form-check';
+
+                var rb = document.createElement('input');
+                rb.className = 'form-check-input';
+                rb.type = 'radio';
+                rb.name = mode + 'LoaiPreset';
+                rb.id = rId;
+                rb.value = lc;
+                rb.checked = (lc.toLowerCase() === pick.toLowerCase());
+                rb.addEventListener('change', function () {
+                    textInput.value = this.value;
+                });
+
+                var lbl = document.createElement('label');
+                lbl.className = 'form-check-label text-light small';
+                lbl.setAttribute('for', rId);
+                lbl.textContent = lc;
+
+                div.appendChild(rb);
+                div.appendChild(lbl);
+                wrap.appendChild(div);
+            });
+        }
+
+        function renderTienNghiCheckboxes(mode, maLoaiPT, rawTienNghi) {
+            var cfg = layCauHinhDanhMuc(maLoaiPT);
+            var wrap = document.getElementById(mode + 'TienNghiBoxes');
+            var extraInput = document.getElementById(mode + 'TienNghiThem');
+            if (!wrap || !extraInput) return;
+
+            var hasRaw = typeof rawTienNghi === 'string';
+            var parts = hasRaw
+                ? rawTienNghi.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; })
+                : [];
+            var lowerParts = parts.map(function (s) { return s.toLowerCase(); });
+            var matchedLower = [];
+
+            wrap.innerHTML = '';
+            cfg.tienNghiList.forEach(function (tn, idx) {
+                var cbId = mode + 'Tn_' + idx;
+                var col = document.createElement('div');
+                col.className = 'col-6 col-md-4';
+
+                var div = document.createElement('div');
+                div.className = 'form-check';
+
+                var cb = document.createElement('input');
+                cb.className = 'form-check-input';
+                cb.type = 'checkbox';
+                cb.name = 'TienNghiChon';
+                cb.id = cbId;
+                cb.value = tn.value;
+                if (hasRaw) {
+                    var hit = lowerParts.indexOf(tn.value.toLowerCase()) >= 0;
+                    cb.checked = hit;
+                    if (hit) matchedLower.push(tn.value.toLowerCase());
+                } else {
+                    cb.checked = !!tn.checked;
+                }
+
+                var lbl = document.createElement('label');
+                lbl.className = 'form-check-label text-light small';
+                lbl.setAttribute('for', cbId);
+                lbl.textContent = tn.value;
+
+                div.appendChild(cb);
+                div.appendChild(lbl);
+                col.appendChild(div);
+                wrap.appendChild(col);
+            });
+
+            if (hasRaw) {
+                var extras = parts.filter(function (p) { return matchedLower.indexOf(p.toLowerCase()) < 0; });
+                extraInput.value = extras.join(', ');
+            } else {
+                extraInput.value = '';
+            }
+        }
+
+        function locAnhTheoLoai(mode, maLoaiPT, desiredImg) {
+            var sel = document.getElementById(mode + 'HinhAnh');
+            if (!sel) return;
+            var loai = parseInt(maLoaiPT, 10) || 1;
+            var allCarrierKeywords = ['vietnam-airlines', 'vietjet', 'bamboo', 'vnr', 'train', 'phuong-trang', 'thanh-buoi', 'hanh-cafe', 'hoang-long', 'bus'];
+            var cfg = layCauHinhDanhMuc(loai);
+
+            Array.prototype.forEach.call(sel.options, function (opt) {
+                var val = (opt.value || '').toLowerCase();
+                if (!val) {
+                    opt.hidden = false;
+                    opt.disabled = false;
+                    return;
+                }
+                if (opt.getAttribute('data-custom-img') === '1' || val.indexOf('content/img/uploads/') === 0) {
+                    opt.hidden = false;
+                    opt.disabled = false;
+                    return;
+                }
+                var isCarrierOrTransportImg = allCarrierKeywords.some(function (kw) { return val.indexOf(kw) >= 0; });
+                if (!isCarrierOrTransportImg) {
+                    opt.hidden = false;
+                    opt.disabled = false;
+                    return;
+                }
+                var belongsToCategory = cfg.imgKeywords.some(function (kw) { return val.indexOf(kw) >= 0; });
+                opt.hidden = !belongsToCategory;
+                opt.disabled = !belongsToCategory;
+            });
+
+            if (desiredImg !== undefined) {
+                sel.value = desiredImg;
+            }
+            capNhatXemTruocAnh(mode);
+        }
+
+        function capNhatXemTruocAnh(mode) {
+            var sel = document.getElementById(mode + 'HinhAnh');
+            var img = document.getElementById(mode + 'ImgPreview');
+            var fileInput = document.getElementById(mode + 'HinhAnhFile');
+            var hangSel = document.getElementById(mode + 'MaHang');
+            var loaiPT = document.getElementById(mode + 'MaLoaiPT').value;
+            if (fileInput) fileInput.value = '';
+            if (!img) return;
+
+            var chosen = sel ? sel.value : '';
+            if (!chosen && hangSel && hangSel.selectedIndex >= 0) {
+                var hangOpt = hangSel.options[hangSel.selectedIndex];
+                chosen = (hangOpt && hangOpt.getAttribute('data-logo')) || layCauHinhDanhMuc(loaiPT).defaultImg;
+            }
+            if (!chosen) {
+                chosen = layCauHinhDanhMuc(loaiPT).defaultImg;
+            }
+            img.src = vthRootUrl + chosen.replace(/^\/+/, '');
         }
 
         function xemTruocAnhUpload(input, previewId) {
@@ -563,37 +943,255 @@
             reader.readAsDataURL(file);
         }
 
+        function napTuyenDuongTheoLoai(mode, maLoaiPT, desiredFrom, desiredTo, applyDefaults) {
+            var routes = layTuyenTheoLoai(maLoaiPT, desiredFrom && desiredTo ? { from: desiredFrom, to: desiredTo } : null);
+            var routeSel = document.getElementById(mode + 'TuyenDuong');
+            var fromSel = document.getElementById(mode + 'MaDiemDi');
+            var toSel = document.getElementById(mode + 'MaDiemDen');
+            var alertBox = document.getElementById(mode + 'NoRouteAlert');
+            var submitBtn = document.getElementById(mode === 'create' ? 'btnCreateSubmit' : 'btnEditSubmit');
+            if (!routeSel || !fromSel || !toSel) return;
+
+            routeSel.innerHTML = '';
+            if (routes.length === 0) {
+                var emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = '-- Chưa có tuyến đường --';
+                routeSel.appendChild(emptyOpt);
+
+                Array.prototype.forEach.call(fromSel.options, function (o) { o.hidden = true; o.disabled = true; });
+                Array.prototype.forEach.call(toSel.options, function (o) { o.hidden = true; o.disabled = true; });
+                fromSel.value = '';
+                toSel.value = '';
+
+                if (alertBox) alertBox.classList.remove('d-none');
+                if (submitBtn) submitBtn.disabled = true;
+                return;
+            }
+
+            if (alertBox) alertBox.classList.add('d-none');
+            if (submitBtn) submitBtn.disabled = false;
+
+            routes.forEach(function (r) {
+                var opt = document.createElement('option');
+                opt.value = String(r.maTuyen);
+                var statusNote = r.trangThai ? '' : ' [Tạm ngưng]';
+                opt.textContent = r.maTuyenCode + ': ' + r.tenDiemDi + ' (' + r.maDiemDi + ') → ' + r.tenDiemDen + ' (' + r.maDiemDen + ')' + statusNote;
+                routeSel.appendChild(opt);
+            });
+
+            var selectedRoute = null;
+            if (desiredFrom && desiredTo) {
+                selectedRoute = routes.find(function (r) { return r.maDiemDi === desiredFrom && r.maDiemDen === desiredTo; });
+            }
+            if (!selectedRoute) {
+                selectedRoute = routes[0];
+            }
+            routeSel.value = String(selectedRoute.maTuyen);
+
+            dongBoDiemDiDenTheoTuyen(mode, routes, selectedRoute.maDiemDi, selectedRoute.maDiemDen);
+            if (applyDefaults) {
+                ganGiaTriTuTuyen(mode, selectedRoute);
+            }
+        }
+
+        function dongBoDiemDiDenTheoTuyen(mode, routes, fromCode, toCode) {
+            var fromSel = document.getElementById(mode + 'MaDiemDi');
+            var toSel = document.getElementById(mode + 'MaDiemDen');
+            if (!fromSel || !toSel) return;
+
+            var validFroms = {};
+            routes.forEach(function (r) { validFroms[r.maDiemDi] = true; });
+            Array.prototype.forEach.call(fromSel.options, function (opt) {
+                var ok = !!validFroms[opt.value];
+                opt.hidden = !ok;
+                opt.disabled = !ok;
+            });
+            fromSel.value = fromCode;
+
+            var validTos = {};
+            routes.forEach(function (r) {
+                if (r.maDiemDi === fromCode) validTos[r.maDiemDen] = true;
+            });
+            Array.prototype.forEach.call(toSel.options, function (opt) {
+                var ok = !!validTos[opt.value];
+                opt.hidden = !ok;
+                opt.disabled = !ok;
+            });
+            if (validTos[toCode]) {
+                toSel.value = toCode;
+            } else {
+                var firstTo = routes.find(function (r) { return r.maDiemDi === fromCode; });
+                if (firstTo) toSel.value = firstTo.maDiemDen;
+            }
+        }
+
+        function ganGiaTriTuTuyen(mode, route) {
+            if (!route) return;
+            var gioDiEl = document.getElementById(mode + 'GioKhoiHanh');
+            var gioDenEl = document.getElementById(mode + 'GioDen');
+            var tgEl = document.getElementById(mode + 'ThoiGianDiChuyen');
+            var giaEl = document.getElementById(mode + 'GiaCoBan');
+
+            var timeMatch = (route.thoiGianChay || '').trim().match(/^([01]?\d|2[0-3]):([0-5]\d)\s*-\s*([01]?\d|2[0-3]):([0-5]\d)$/);
+            if (timeMatch) {
+                var hh1 = timeMatch[1].length === 1 ? '0' + timeMatch[1] : timeMatch[1];
+                var mm1 = timeMatch[2];
+                var hh2 = timeMatch[3].length === 1 ? '0' + timeMatch[3] : timeMatch[3];
+                var mm2 = timeMatch[4];
+                if (gioDiEl) gioDiEl.value = hh1 + ':' + mm1;
+                if (gioDenEl) gioDenEl.value = hh2 + ':' + mm2;
+            } else {
+                if (gioDiEl && !gioDiEl.value) gioDiEl.value = '08:00';
+                if (gioDenEl && !gioDenEl.value) gioDenEl.value = '10:00';
+            }
+
+            if (tgEl) {
+                tgEl.value = route.khoangThoiGian || route.thoiGianChay || '';
+            }
+            if (giaEl && route.giaTu > 0) {
+                giaEl.value = route.giaTu;
+            }
+        }
+
+        function apDungTuyenDuong(mode) {
+            var routeSel = document.getElementById(mode + 'TuyenDuong');
+            var maLoaiPT = document.getElementById(mode + 'MaLoaiPT').value;
+            var maTuyen = parseInt(routeSel.value, 10);
+            var routes = layTuyenTheoLoai(maLoaiPT);
+            var route = VTH_TUYEN_DUONGS.find(function (r) { return r.maTuyen === maTuyen; });
+            if (!route) return;
+
+            dongBoDiemDiDenTheoTuyen(mode, routes.length ? routes : [route], route.maDiemDi, route.maDiemDen);
+            ganGiaTriTuTuyen(mode, route);
+        }
+
+        function onDiemDiDenChange(mode, which) {
+            var loai = parseInt(document.getElementById(mode + 'MaLoaiPT').value, 10) || 1;
+            var fromSel = document.getElementById(mode + 'MaDiemDi');
+            var toSel = document.getElementById(mode + 'MaDiemDen');
+            var routeSel = document.getElementById(mode + 'TuyenDuong');
+            var routes = layTuyenTheoLoai(loai);
+
+            var fromCode = fromSel.value;
+            var toCode = toSel.value;
+
+            if (which === 'from') {
+                dongBoDiemDiDenTheoTuyen(mode, routes, fromCode, toCode);
+                toCode = toSel.value;
+            }
+
+            var matched = routes.find(function (r) { return r.maDiemDi === fromCode && r.maDiemDen === toCode; });
+            if (matched && routeSel) {
+                routeSel.value = String(matched.maTuyen);
+                ganGiaTriTuTuyen(mode, matched);
+            }
+        }
+
+        function tuDongTinhThoiGianChuyen(mode) {
+            var gioDiEl = document.getElementById(mode + 'GioKhoiHanh');
+            var gioDenEl = document.getElementById(mode + 'GioDen');
+            var tgEl = document.getElementById(mode + 'ThoiGianDiChuyen');
+            if (!gioDiEl || !gioDenEl || !tgEl) return;
+
+            var m1 = (gioDiEl.value || '').trim().match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+            var m2 = (gioDenEl.value || '').trim().match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+            if (!m1 || !m2) return;
+
+            var cur = (tgEl.value || '').trim();
+            var curHoursMatch = cur.match(/^(\d+)h/);
+            if (curHoursMatch && parseInt(curHoursMatch[1], 10) >= 24) {
+                return;
+            }
+
+            var startMin = parseInt(m1[1], 10) * 60 + parseInt(m1[2], 10);
+            var endMin = parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
+            var diff = endMin - startMin;
+            if (diff <= 0) diff += 24 * 60;
+            var h = Math.floor(diff / 60);
+            var min = diff % 60;
+            tgEl.value = h + 'h ' + (min < 10 ? '0' + min : min) + 'p';
+        }
+
+        function onHangChange(mode) {
+            capNhatSoChoPreview(mode);
+            capNhatXemTruocAnh(mode);
+        }
+
+        function onChuyenLoaiPTChange(mode, resetFields) {
+            var loaiPT = document.getElementById(mode + 'MaLoaiPT').value;
+            var cfg = layCauHinhDanhMuc(loaiPT);
+
+            document.getElementById(mode + 'SoHieuChuyen').placeholder = cfg.soHieuPlaceholder;
+            document.getElementById(mode + 'TenChuyenDi').placeholder = cfg.tenChuyenPlaceholder;
+
+            locHangTheoLoai(loaiPT, mode + 'MaHang');
+            renderPhuongTienSelect(mode, loaiPT, resetFields ? '' : document.getElementById(mode + 'PhuongTien').value);
+            renderLoaiChuyenRadios(mode, loaiPT, resetFields ? '' : document.getElementById(mode + 'LoaiChuyen').value);
+            if (resetFields) {
+                renderTienNghiCheckboxes(mode, loaiPT, null);
+                document.getElementById(mode + 'HinhAnh').value = '';
+            }
+            locAnhTheoLoai(mode, loaiPT);
+            napTuyenDuongTheoLoai(mode, loaiPT, null, null, resetFields);
+            capNhatSoChoPreview(mode);
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
-            var loaiSel = document.getElementById('createMaLoaiPT');
-            if (loaiSel) locHangTheoLoai(loaiSel.value, 'createMaHang');
+            onChuyenLoaiPTChange('create', true);
+
+            var modalThem = document.getElementById('modalThemChuyen');
+            if (modalThem) {
+                modalThem.addEventListener('show.bs.modal', function () {
+                    var params = new URLSearchParams(window.location.search);
+                    var tabLoai = parseInt(params.get('loaiPT'), 10);
+                    var loaiSel = document.getElementById('createMaLoaiPT');
+                    if (loaiSel && tabLoai > 0 && Array.prototype.some.call(loaiSel.options, function (o) { return parseInt(o.value, 10) === tabLoai; })) {
+                        loaiSel.value = String(tabLoai);
+                    }
+                    onChuyenLoaiPTChange('create', true);
+                });
+            }
         });
 
         function moModalSuaChuyen(btn) {
             var loaiPt = btn.getAttribute('data-loaipt') || '1';
             var hangId = btn.getAttribute('data-hang') || '';
+            var fromCode = btn.getAttribute('data-from') || '';
+            var toCode = btn.getAttribute('data-to') || '';
+            var ptVal = btn.getAttribute('data-pt') || '';
+            var loaiVal = btn.getAttribute('data-loai') || '';
+            var imgPath = btn.getAttribute('data-img') || '';
+            var rawTn = btn.getAttribute('data-tiennghi') || '';
+            var choCur = btn.getAttribute('data-cho') || '0';
+
             document.getElementById('editMaChuyenDi').value = btn.getAttribute('data-id') || '';
             document.getElementById('editMaLoaiPT').value = loaiPt;
+
+            var cfg = layCauHinhDanhMuc(loaiPt);
+            document.getElementById('editSoHieuChuyen').placeholder = cfg.soHieuPlaceholder;
+            document.getElementById('editTenChuyenDi').placeholder = cfg.tenChuyenPlaceholder;
+
             locHangTheoLoai(loaiPt, 'editMaHang', hangId);
 
             document.getElementById('editSoHieuChuyen').value = btn.getAttribute('data-sohieu') || '';
             document.getElementById('editTenChuyenDi').value = btn.getAttribute('data-ten') || '';
-            document.getElementById('editPhuongTien').value = btn.getAttribute('data-pt') || '';
 
-            var loaiVal = btn.getAttribute('data-loai') || '';
-            document.getElementById('editLoaiChuyen').value = loaiVal;
-            document.querySelectorAll('.edit-loaichuyen-radio').forEach(function (rb) {
-                rb.checked = (rb.value.toLowerCase() === loaiVal.trim().toLowerCase());
-            });
+            renderPhuongTienSelect('edit', loaiPt, ptVal);
+            renderLoaiChuyenRadios('edit', loaiPt, loaiVal);
+            renderTienNghiCheckboxes('edit', loaiPt, rawTn);
 
-            document.getElementById('editMaDiemDi').value = btn.getAttribute('data-from') || '';
-            document.getElementById('editMaDiemDen').value = btn.getAttribute('data-to') || '';
+            napTuyenDuongTheoLoai('edit', loaiPt, fromCode, toCode, false);
+
             document.getElementById('editGioKhoiHanh').value = btn.getAttribute('data-giodi') || '';
             document.getElementById('editGioDen').value = btn.getAttribute('data-gioden') || '';
             document.getElementById('editThoiGianDiChuyen').value = btn.getAttribute('data-tg') || '';
             document.getElementById('editGiaCoBan').value = btn.getAttribute('data-gia') || '10000';
-            document.getElementById('editSoChoTrong').value = btn.getAttribute('data-cho') || '0';
 
-            var imgPath = btn.getAttribute('data-img') || 'Content/img/Vietnam-Airlines.jpg';
+            var choEl = document.getElementById('editSoChoTrong');
+            choEl.setAttribute('data-current-cho', choCur);
+            capNhatSoChoPreview('edit');
+
             var imgSel = document.getElementById('editHinhAnh');
             imgSel.querySelectorAll('option[data-custom-img="1"]').forEach(function (o) { o.remove(); });
             var hasOpt = Array.prototype.some.call(imgSel.options, function (o) { return o.value === imgPath; });
@@ -604,22 +1202,7 @@
                 extraOpt.setAttribute('data-custom-img', '1');
                 imgSel.appendChild(extraOpt);
             }
-            imgSel.value = imgPath;
-            document.getElementById('editHinhAnhFile').value = '';
-            document.getElementById('editImgPreview').src = vthRootUrl + imgPath.replace(/^\/+/, '');
-
-            var rawTn = btn.getAttribute('data-tiennghi') || '';
-            var parts = rawTn.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
-            var lowerParts = parts.map(function (s) { return s.toLowerCase(); });
-            var matchedLower = [];
-            document.querySelectorAll('.edit-tiennghi-cb').forEach(function (cb) {
-                var key = cb.value.toLowerCase();
-                var hit = lowerParts.indexOf(key) >= 0;
-                cb.checked = hit;
-                if (hit) matchedLower.push(key);
-            });
-            var extras = parts.filter(function (p) { return matchedLower.indexOf(p.toLowerCase()) < 0; });
-            document.getElementById('editTienNghiThem').value = extras.join(', ');
+            locAnhTheoLoai('edit', loaiPt, imgPath);
 
             var isMo = btn.getAttribute('data-tt') === 'true';
             document.getElementById('editTrangThaiMo').checked = isMo;

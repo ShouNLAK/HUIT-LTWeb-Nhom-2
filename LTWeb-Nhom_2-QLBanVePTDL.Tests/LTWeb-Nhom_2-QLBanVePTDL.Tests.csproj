@@ -78,6 +78,7 @@
     <Compile Include="HoanTienServiceTests.cs" />
     <Compile Include="SoatVeServiceTests.cs" />
     <Compile Include="ConstraintRegressionTests.cs" />
+    <Compile Include="ChatServiceTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

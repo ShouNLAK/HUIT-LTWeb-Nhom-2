@@ -1,0 +1,262 @@
+.vth-chat-nut {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1045;
+    width: 56px;
+    height: 56px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    color: var(--dark-bg);
+    font-size: 1.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    transition: filter 0.2s ease;
+}
+
+.vth-chat-nut:hover {
+    filter: brightness(1.1);
+}
+
+/* Chừa chỗ cho nút chat. File này chỉ nạp ở trang có khung chat. */
+.vth-top {
+    right: 30px;
+    bottom: 92px;
+}
+
+.vth-toasts {
+    bottom: 92px;
+}
+
+.vth-chat.is-open ~ .vth-top,
+body.modal-open .vth-chat {
+    display: none;
+}
+
+.vth-chat-khung {
+    position: fixed;
+    right: 24px;
+    bottom: 92px;
+    z-index: 1045;
+    width: 380px;
+    height: min(560px, calc(100vh - 180px));
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.62);
+    overflow: hidden;
+}
+
+.vth-chat-dau {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px 4px 16px;
+    background: var(--card-elevated);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.vth-chat-tieu-de {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.vth-chat-dong {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+}
+
+.vth-chat-dong:hover {
+    color: #fff;
+}
+
+.vth-chat-tin {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.92rem;
+}
+
+.vth-chat-tin p {
+    margin: 0;
+    max-width: 88%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.vth-chat-tin .vth-chat-bot {
+    align-self: flex-start;
+    background: var(--card-elevated);
+    color: var(--text-main);
+    border-bottom-left-radius: 4px;
+}
+
+.vth-chat-tin .vth-chat-khach {
+    align-self: flex-end;
+    background: #0369a1;
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+.vth-chat-tin .vth-chat-cho {
+    color: var(--text-muted);
+}
+
+.vth-chat-the {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-main);
+    text-decoration: none;
+}
+
+.vth-chat-the:hover {
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.vth-chat-the strong,
+.vth-chat-the span {
+    display: block;
+}
+
+.vth-chat-the .vth-chat-phu {
+    color: var(--text-muted);
+    font-size: 0.84rem;
+}
+
+.vth-chat-the .vth-chat-xem {
+    flex-shrink: 0;
+    color: var(--accent-bright);
+    font-weight: 600;
+    font-size: 0.86rem;
+}
+
+.vth-chat-link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.vth-chat-link a,
+.vth-chat-goi-y button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 0.86rem;
+    text-align: left;
+    text-decoration: none;
+}
+
+.vth-chat-link a:hover,
+.vth-chat-goi-y button:hover {
+    border-color: var(--accent-bright);
+}
+
+.vth-chat-goi-y {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 0 16px 12px;
+}
+
+.vth-chat-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px 12px 4px;
+    border-top: 1px solid var(--border-color);
+}
+
+.vth-chat-form .form-control-vth {
+    min-width: 0;
+    /* iOS tự phóng to trang khi ô nhập có cỡ chữ dưới 16px. */
+    font-size: 1rem;
+}
+
+.vth-chat-form .btn {
+    min-width: 48px;
+    padding: 0.65rem 0.9rem;
+}
+
+.vth-chat-form .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.vth-chat-nhac {
+    margin: 0;
+    padding: 0 14px 10px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.vth-chat button:focus-visible,
+.vth-chat a:focus-visible,
+.vth-chat-tin:focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 2px;
+}
+
+.vth-chat-tin:focus-visible {
+    outline-offset: -2px;
+}
+
+@media (max-width: 576px) {
+    .vth-chat-nut {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .vth-top {
+        right: 22px;
+        bottom: 84px;
+    }
+
+    .vth-toasts {
+        right: 16px;
+        bottom: 84px;
+    }
+
+    .vth-chat-khung {
+        left: 12px;
+        right: 12px;
+        bottom: 84px;
+        width: auto;
+        height: min(600px, calc(100vh - 170px));
+        height: min(600px, calc(100dvh - 170px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vth-chat-nut {
+        transition: none;
+    }
+}

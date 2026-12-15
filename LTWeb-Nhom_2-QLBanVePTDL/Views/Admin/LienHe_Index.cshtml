@@ -2,6 +2,9 @@
 @{
     ViewBag.Title = "Hộp Thư Liên Hệ Khách Hàng - Viet Travel Hub";
     int chuaXuLy = Model != null ? Model.Count(l => !l.DaXuLy) : 0;
+    var nhanVienEmails = ViewBag.NhanVienEmails as List<LTWeb_Nhom_2_QLBanVePTDL.Models.NhanVienEmailItem> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.Models.NhanVienEmailItem>();
+    string currentUserEmail = ViewBag.CurrentUserEmail as string ?? "";
+    bool smtpConfigured = ViewBag.SmtpConfigured != null && (bool)ViewBag.SmtpConfigured;
 }
 
 @Html.Partial("_AdminNav")
@@ -10,7 +13,7 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
             <h3 class="text-white fw-bold mb-1">Hộp Thư Liên Hệ Khách Hàng (@Model.Count thư)</h3>
-            <p class="text-secondary small mb-0">Hiện có <strong class="text-warning">@chuaXuLy yêu cầu</strong> đang chờ bộ phận CSKH phản hồi.</p>
+            <p class="text-secondary small mb-0">Hiện có <strong class="text-warning">@chuaXuLy yêu cầu</strong> đang chờ bộ phận CSKH phản hồi hoặc chuyển tiếp xử lý.</p>
         </div>
     </div>
 
@@ -58,7 +61,20 @@
                                 Gửi bởi <strong class="text-info">@lh.HoTen</strong> - @lh.Email @(!string.IsNullOrEmpty(lh.SoDienThoai) ? "- " + lh.SoDienThoai : "") - @lh.NgayGui.ToString("dd/MM/yyyy HH:mm")
                             </div>
                         </div>
-                        <div class="d-flex gap-2">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button"
+                                    class="btn btn-outline-info btn-sm"
+                                    data-id="@lh.MaLienHe"
+                                    data-ten="@lh.HoTen"
+                                    data-email="@lh.Email"
+                                    data-sdt="@lh.SoDienThoai"
+                                    data-tieude="@lh.TieuDe"
+                                    data-noidung="@lh.NoiDung"
+                                    data-ngay="@lh.NgayGui.ToString("dd/MM/yyyy HH:mm")"
+                                    data-daxuly="@lh.DaXuLy.ToString().ToLower()"
+                                    onclick="moModalChuyenTiep(this)">
+                                <i class="bi bi-forward-fill me-1"></i>Chuyển tiếp Email
+                            </button>
                             <form action="@Url.Action("LienHe_XuLy", "Admin")" method="post" class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@lh.MaLienHe" />
@@ -86,3 +102,232 @@
         </div>
     }
 </div>
+
+<!-- Modal Chuyển Tiếp Email -->
+<div class="modal fade" id="modalChuyenTiep" tabindex="-1" aria-labelledby="modalChuyenTiepLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content vth-modal-dark">
+            <form action="@Url.Action("LienHe_ChuyenTiep", "Admin")" method="post" id="formChuyenTiep">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="fwMaLienHe" />
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title fw-bold text-white" id="modalChuyenTiepLabel">
+                        <i class="bi bi-envelope-arrow-up text-info me-2"></i>Chuyển Tiếp / Phản Hồi Qua Email
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="p-3 rounded-3 mb-3 small" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                        <div class="text-secondary">Thông tin thư gốc <span id="fwInfoId" class="text-info fw-bold"></span>:</div>
+                        <div class="text-white mt-1" id="fwInfoSender"></div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Chọn Email Nhân Viên / Quản Trị / Khách</label>
+                            <select id="fwPresetEmail" class="form-select form-control-vth" onchange="onPresetEmailChange()">
+                                <optgroup label="Nhân viên &amp; Quản trị viên">
+                                    @foreach (var nv in nhanVienEmails)
+                                    {
+                                        bool isMe = !string.IsNullOrEmpty(currentUserEmail) && string.Equals(nv.Email, currentUserEmail, StringComparison.OrdinalIgnoreCase);
+                                        <option value="@nv.Email" data-kind="staff" @(isMe ? "selected" : "")>
+                                            @nv.HoTen (@nv.TenVaiTro@(isMe ? " - Bạn" : "")) - @nv.Email
+                                        </option>
+                                    }
+                                </optgroup>
+                                <optgroup label="Khách hàng gửi thư">
+                                    <option value="" id="fwCustomerOpt" data-kind="customer">Phản hồi trực tiếp khách hàng</option>
+                                </optgroup>
+                                <option value="__other__" data-kind="other">-- Nhập địa chỉ email khác --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-vth">Email Người Nhận <span class="text-danger">*</span></label>
+                            <input type="email" name="EmailNhan" id="fwEmailNhan" class="form-control form-control-vth" placeholder="nhanvien@vietravelhub.vn" oninput="capNhatLienKetEmail()" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-vth">Tiêu Đề Email <span class="text-danger">*</span></label>
+                            <input type="text" name="TieuDeGui" id="fwTieuDeGui" class="form-control form-control-vth" maxlength="200" oninput="capNhatLienKetEmail()" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-vth">Nội Dung Chuyển Tiếp / Phản Hồi <span class="text-danger">*</span></label>
+                            <textarea name="NoiDungGui" id="fwNoiDungGui" rows="7" class="form-control form-control-vth" oninput="capNhatLienKetEmail()" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="DanhDauDaXuLy" id="fwDanhDauDaXuLy" value="true" />
+                                <label class="form-check-label text-light small" for="fwDanhDauDaXuLy">
+                                    Đánh dấu thư này là "Đã xử lý" sau khi gửi
+                                </label>
+                            </div>
+                        </div>
+                        @if (!smtpConfigured)
+                        {
+                            <div class="col-12">
+                                <div class="small text-secondary">
+                                    <i class="bi bi-info-circle text-info me-1"></i>
+                                    Chọn <strong>Mở ứng dụng Email</strong> hoặc <strong>Mở qua Gmail</strong> để mở trình soạn thư đã điền sẵn người nhận, tiêu đề và nội dung.
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25 flex-wrap justify-content-between gap-2">
+                    <button type="button" class="btn btn-glass btn-sm" id="fwCopyBtn" onclick="saoChepNoiDungEmail()">
+                        <i class="bi bi-clipboard me-1"></i>Sao chép nội dung
+                    </button>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="#" id="fwMailtoLink" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-envelope-open me-1"></i>Mở ứng dụng Email
+                        </a>
+                        <a href="#" id="fwGmailLink" target="_blank" rel="noopener" class="btn btn-gradient-brass btn-sm">
+                            <i class="bi bi-google me-1"></i>Mở qua Gmail
+                        </a>
+                        @if (smtpConfigured)
+                        {
+                            <button type="submit" class="btn btn-gradient-success btn-sm">
+                                <i class="bi bi-send-fill me-1"></i>Gửi qua SMTP
+                            </button>
+                        }
+                        <button type="button" class="btn btn-glass btn-sm" data-bs-dismiss="modal">Đóng</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        var fwCurrentMsg = null;
+
+        function moModalChuyenTiep(btn) {
+            fwCurrentMsg = {
+                id: btn.getAttribute('data-id') || '',
+                ten: btn.getAttribute('data-ten') || '',
+                email: btn.getAttribute('data-email') || '',
+                sdt: btn.getAttribute('data-sdt') || '',
+                tieuDe: btn.getAttribute('data-tieude') || '',
+                noiDung: btn.getAttribute('data-noidung') || '',
+                ngay: btn.getAttribute('data-ngay') || '',
+                daXuLy: btn.getAttribute('data-daxuly') === 'true'
+            };
+
+            document.getElementById('fwMaLienHe').value = fwCurrentMsg.id;
+            document.getElementById('fwInfoId').textContent = '#' + fwCurrentMsg.id;
+            document.getElementById('fwInfoSender').textContent =
+                fwCurrentMsg.ten + ' (' + fwCurrentMsg.email + (fwCurrentMsg.sdt ? ' - ' + fwCurrentMsg.sdt : '') + ') • ' + fwCurrentMsg.ngay;
+
+            var custOpt = document.getElementById('fwCustomerOpt');
+            if (custOpt) {
+                custOpt.value = fwCurrentMsg.email;
+                custOpt.textContent = 'Phản hồi khách: ' + fwCurrentMsg.ten + ' (' + fwCurrentMsg.email + ')';
+            }
+
+            var preset = document.getElementById('fwPresetEmail');
+            if (preset && preset.options.length > 0) {
+                var selectedIdx = 0;
+                for (var i = 0; i < preset.options.length; i++) {
+                    if (preset.options[i].defaultSelected) {
+                        selectedIdx = i;
+                        break;
+                    }
+                }
+                preset.selectedIndex = selectedIdx;
+            }
+
+            document.getElementById('fwDanhDauDaXuLy').checked = !fwCurrentMsg.daXuLy;
+            onPresetEmailChange();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalChuyenTiep')).show();
+        }
+
+        function onPresetEmailChange() {
+            if (!fwCurrentMsg) return;
+            var preset = document.getElementById('fwPresetEmail');
+            var emailInput = document.getElementById('fwEmailNhan');
+            var subjectInput = document.getElementById('fwTieuDeGui');
+            var bodyInput = document.getElementById('fwNoiDungGui');
+
+            var opt = preset.options[preset.selectedIndex];
+            var kind = opt ? opt.getAttribute('data-kind') : 'other';
+
+            if (opt && opt.value && opt.value !== '__other__') {
+                emailInput.value = opt.value;
+            } else if (opt && opt.value === '__other__') {
+                emailInput.value = '';
+                emailInput.focus();
+            }
+
+            if (kind === 'customer') {
+                subjectInput.value = 'Re: ' + fwCurrentMsg.tieuDe + ' [Viet Travel Hub]';
+                bodyInput.value =
+                    'Kính gửi ' + fwCurrentMsg.ten + ',\n\n' +
+                    'Cảm ơn Quý khách đã liên hệ với Viet Travel Hub về nội dung: "' + fwCurrentMsg.tieuDe + '".\n' +
+                    'Bộ phận CSKH xin phản hồi như sau:\n\n' +
+                    '[Nhập nội dung phản hồi tại đây]\n\n' +
+                    '---\n' +
+                    'Nội dung Quý khách đã gửi lúc ' + fwCurrentMsg.ngay + ':\n' +
+                    fwCurrentMsg.noiDung;
+            } else {
+                subjectInput.value = '[Viet Travel Hub - Chuyển tiếp #' + fwCurrentMsg.id + '] ' + fwCurrentMsg.tieuDe;
+                bodyInput.value =
+                    'Kính chuyển bộ phận phụ trách hỗ trợ yêu cầu liên hệ khách hàng:\n\n' +
+                    '- Mã liên hệ: #' + fwCurrentMsg.id + '\n' +
+                    '- Khách hàng: ' + fwCurrentMsg.ten + '\n' +
+                    '- Email khách: ' + fwCurrentMsg.email + '\n' +
+                    '- Số điện thoại: ' + (fwCurrentMsg.sdt || 'Không cung cấp') + '\n' +
+                    '- Thời gian gửi: ' + fwCurrentMsg.ngay + '\n' +
+                    '- Tiêu đề: ' + fwCurrentMsg.tieuDe + '\n\n' +
+                    'Nội dung chi tiết:\n' +
+                    fwCurrentMsg.noiDung + '\n\n' +
+                    'Ghi chú xử lý: [Nhập ghi chú nếu có]';
+            }
+
+            capNhatLienKetEmail();
+        }
+
+        function capNhatLienKetEmail() {
+            var to = (document.getElementById('fwEmailNhan').value || '').trim();
+            var su = (document.getElementById('fwTieuDeGui').value || '').trim();
+            var body = (document.getElementById('fwNoiDungGui').value || '').trim();
+
+            var mailtoUrl = 'mailto:' + encodeURIComponent(to)
+                + '?subject=' + encodeURIComponent(su)
+                + '&body=' + encodeURIComponent(body);
+            var gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1'
+                + '&to=' + encodeURIComponent(to)
+                + '&su=' + encodeURIComponent(su)
+                + '&body=' + encodeURIComponent(body);
+
+            var mailtoEl = document.getElementById('fwMailtoLink');
+            var gmailEl = document.getElementById('fwGmailLink');
+            if (mailtoEl) mailtoEl.setAttribute('href', mailtoUrl);
+            if (gmailEl) gmailEl.setAttribute('href', gmailUrl);
+        }
+
+        function saoChepNoiDungEmail() {
+            var to = (document.getElementById('fwEmailNhan').value || '').trim();
+            var su = (document.getElementById('fwTieuDeGui').value || '').trim();
+            var body = (document.getElementById('fwNoiDungGui').value || '').trim();
+            var fullText = 'Người nhận: ' + to + '\nTiêu đề: ' + su + '\n\n' + body;
+
+            var btn = document.getElementById('fwCopyBtn');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(fullText).then(function () {
+                    if (btn) {
+                        var oldHtml = btn.innerHTML;
+                        btn.innerHTML = '<i class="bi bi-check2 text-success me-1"></i>Đã sao chép';
+                        setTimeout(function () { btn.innerHTML = oldHtml; }, 1800);
+                    }
+                });
+            } else {
+                var ta = document.createElement('textarea');
+                ta.value = fullText;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+        }
+    </script>
+}

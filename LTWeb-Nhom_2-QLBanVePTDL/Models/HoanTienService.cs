@@ -499,7 +499,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
             return true;
         }
 
-        public const int SoPhutChoDoiSoat = 10;
+        public const int SoPhutChoDoiSoat = 1;
 
         public bool DoiSoatHoanThuCong(int maGD, tblNguoiDung quanTri, bool daHoan, DateTime now, out string thongBao)
         {

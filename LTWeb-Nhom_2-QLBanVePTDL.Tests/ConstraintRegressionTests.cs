@@ -139,5 +139,54 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Tests
                         "VALUES (1, 'PAY', 'BAD-STATUS-CHK', 100000, 'KHONG_HOP_LE')"));
             }
         }
+
+        [TestMethod]
+        public void SoDoCho_TatCaDongPhuongTienTrongDanhSach_TraVeDungSoCho()
+        {
+            Assert.AreEqual(176, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 1, MaHang = 1, PhuongTien = "Airbus A320" }));
+            Assert.AreEqual(180, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 1, MaHang = 2, PhuongTien = "Airbus A320 Neo" }));
+            Assert.AreEqual(201, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 1, MaHang = 1, PhuongTien = "Airbus A321" }));
+            Assert.AreEqual(261, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 1, MaHang = 1, PhuongTien = "Airbus A350" }));
+            Assert.AreEqual(262, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 1, MaHang = 1, PhuongTien = "Boeing 787-9 Dreamliner" }));
+            Assert.AreEqual(267, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 1, MaHang = 1, PhuongTien = "Boeing 787-10 Dreamliner" }));
+            Assert.AreEqual(98, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 1, MaHang = 3, PhuongTien = "Embraer E190" }));
+
+            Assert.AreEqual(240, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 2, PhuongTien = "Đoàn tàu SE Thống Nhất" }));
+            Assert.AreEqual(162, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 2, PhuongTien = "Đoàn tàu Hoa Phượng Đỏ" }));
+            Assert.AreEqual(176, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 2, PhuongTien = "Đoàn tàu Du Lịch Sapa" }));
+
+            Assert.AreEqual(40, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 3, PhuongTien = "Giường Nằm 40 Chỗ" }));
+            Assert.AreEqual(34, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 3, PhuongTien = "Limousine VIP 34 Giường" }));
+            Assert.AreEqual(22, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 3, PhuongTien = "Cabin Đơn VIP 22 Phòng" }));
+            Assert.AreEqual(24, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 3, PhuongTien = "Cabin Đôi Cao Tốc 24 Phòng" }));
+            Assert.AreEqual(20, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 3, PhuongTien = "Limousine Tràng An 20 Ghế VIP" }));
+            Assert.AreEqual(11, SoDoCho.TongSoChoTheoSoDo(new tblChuyenDi { MaLoaiPT = 3, PhuongTien = "Limousine 11 Chỗ VIP" }));
+        }
+
+        [TestMethod]
+        public void Csdl_TuyenDuongVaChuyenDiSeed_DongBoDiemDungHopLe()
+        {
+            using (var db = TaoDb())
+            {
+                var tuyenSaiHub = db.tblTuyenDuongs
+                    .Where(t => (t.MaLoaiPT == 1 && (string.IsNullOrEmpty(t.tblDiaDiem.TenSanBay) || string.IsNullOrEmpty(t.tblDiaDiem1.TenSanBay)))
+                             || (t.MaLoaiPT == 2 && (string.IsNullOrEmpty(t.tblDiaDiem.TenGaTau) || string.IsNullOrEmpty(t.tblDiaDiem1.TenGaTau)))
+                             || (t.MaLoaiPT == 3 && (string.IsNullOrEmpty(t.tblDiaDiem.TenBenXe) || string.IsNullOrEmpty(t.tblDiaDiem1.TenBenXe))))
+                    .Select(t => t.MaTuyenCode)
+                    .ToList();
+                Assert.AreEqual(0, tuyenSaiHub.Count, "Tuyến sai bến/ga/sân bay: " + string.Join(", ", tuyenSaiHub));
+
+                var tuyenSet = db.tblTuyenDuongs
+                    .Select(t => new { t.MaLoaiPT, t.MaDiemDi, t.MaDiemDen })
+                    .ToList();
+                var chuyenThieuTuyen = db.tblChuyenDis
+                    .Select(c => new { c.MaChuyen, c.MaLoaiPT, c.MaDiemDi, c.MaDiemDen })
+                    .ToList()
+                    .Where(c => !tuyenSet.Any(t => t.MaLoaiPT == c.MaLoaiPT && t.MaDiemDi == c.MaDiemDi && t.MaDiemDen == c.MaDiemDen))
+                    .Select(c => c.MaChuyen)
+                    .ToList();
+                Assert.AreEqual(0, chuyenThieuTuyen.Count, "Chuyến thiếu tuyến đường: " + string.Join(", ", chuyenThieuTuyen));
+            }
+        }
     }
 }

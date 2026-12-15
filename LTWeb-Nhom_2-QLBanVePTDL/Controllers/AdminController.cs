@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.Entity;
 using System.IO;
 using System.Linq;
+using System.Net.Configuration;
+using System.Net.Mail;
 using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Mvc;
@@ -214,13 +217,20 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             var result = new List<string>();
             if (Server == null) return result;
 
+            var excludedFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Vi-Momo.jpg", "Vi-VNPay.jpg", "Vi-ZaloPay.jpg", "Visa-Mastercard.png", "QR.jpg", "Logo.jpg"
+            };
+
             string baseDir = Server.MapPath("~/Content/img");
             if (Directory.Exists(baseDir))
             {
                 var files = Directory.GetFiles(baseDir)
                     .Where(f => {
+                        string name = Path.GetFileName(f) ?? "";
                         string ext = (Path.GetExtension(f) ?? "").ToLowerInvariant();
-                        return ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp";
+                        return !excludedFiles.Contains(name)
+                            && (ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp");
                     })
                     .OrderBy(f => Path.GetFileName(f))
                     .Select(f => "Content/img/" + Path.GetFileName(f));
@@ -239,6 +249,32 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 result.AddRange(uploaded);
             }
             return result;
+        }
+
+        private static bool KiemTraDiaDiemPhuHopLoai(int maLoaiPT, tblDiaDiem diemDi, tblDiaDiem diemDen, out string errorMsg)
+        {
+            errorMsg = null;
+            if (diemDi == null || diemDen == null)
+            {
+                errorMsg = "Điểm đi hoặc điểm đến không tồn tại.";
+                return false;
+            }
+            if (maLoaiPT == 1 && (string.IsNullOrWhiteSpace(diemDi.TenSanBay) || string.IsNullOrWhiteSpace(diemDen.TenSanBay)))
+            {
+                errorMsg = "Tuyến Máy Bay chỉ hỗ trợ các địa điểm có sân bay.";
+                return false;
+            }
+            if (maLoaiPT == 2 && (string.IsNullOrWhiteSpace(diemDi.TenGaTau) || string.IsNullOrWhiteSpace(diemDen.TenGaTau)))
+            {
+                errorMsg = "Tuyến Tàu Hỏa chỉ hỗ trợ các địa điểm có ga tàu.";
+                return false;
+            }
+            if (maLoaiPT == 3 && (string.IsNullOrWhiteSpace(diemDi.TenBenXe) || string.IsNullOrWhiteSpace(diemDen.TenBenXe)))
+            {
+                errorMsg = "Tuyến Xe Khách chỉ hỗ trợ các địa điểm có bến xe.";
+                return false;
+            }
+            return true;
         }
 
         public ActionResult DoanhThu(DateTime? tuNgay, DateTime? denNgay, int? nam)
@@ -598,9 +634,9 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 TempData["Loi"] = "Mã tuyến (tối đa 20 ký tự) hoặc thời gian chạy không hợp lệ.";
                 return RedirectToAction("TuyenDuong_Index");
             }
-            if (!db.tblLoaiPhuongTiens.Any(l => l.MaLoaiPT == tuyen.MaLoaiPT) ||
-                !db.tblDiaDiems.Any(d => d.MaDiaDiem == tuyen.MaDiemDi) ||
-                !db.tblDiaDiems.Any(d => d.MaDiaDiem == tuyen.MaDiemDen))
+            var diemDi = db.tblDiaDiems.FirstOrDefault(d => d.MaDiaDiem == tuyen.MaDiemDi);
+            var diemDen = db.tblDiaDiems.FirstOrDefault(d => d.MaDiaDiem == tuyen.MaDiemDen);
+            if (!db.tblLoaiPhuongTiens.Any(l => l.MaLoaiPT == tuyen.MaLoaiPT) || diemDi == null || diemDen == null)
             {
                 TempData["Loi"] = "Loại phương tiện hoặc điểm đi/đến không tồn tại.";
                 return RedirectToAction("TuyenDuong_Index");
@@ -608,6 +644,12 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             if (tuyen.MaDiemDi == tuyen.MaDiemDen)
             {
                 TempData["Loi"] = "Điểm đi và điểm đến không thể trùng nhau.";
+                return RedirectToAction("TuyenDuong_Index");
+            }
+            string hubErr;
+            if (!KiemTraDiaDiemPhuHopLoai(tuyen.MaLoaiPT, diemDi, diemDen, out hubErr))
+            {
+                TempData["Loi"] = hubErr;
                 return RedirectToAction("TuyenDuong_Index");
             }
             if (tuyen.GiaTu < 10000 || tuyen.GiaTu > 100000000m)
@@ -656,11 +698,17 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                     TempData["Loi"] = "Dữ liệu cập nhật không hợp lệ (kiểm tra mã tuyến, điểm đi/đến và giá vé).";
                     return RedirectToAction("TuyenDuong_Index");
                 }
-                if (!db.tblLoaiPhuongTiens.Any(l => l.MaLoaiPT == tuyen.MaLoaiPT) ||
-                    !db.tblDiaDiems.Any(d => d.MaDiaDiem == tuyen.MaDiemDi) ||
-                    !db.tblDiaDiems.Any(d => d.MaDiaDiem == tuyen.MaDiemDen))
+                var diemDi = db.tblDiaDiems.FirstOrDefault(d => d.MaDiaDiem == tuyen.MaDiemDi);
+                var diemDen = db.tblDiaDiems.FirstOrDefault(d => d.MaDiaDiem == tuyen.MaDiemDen);
+                if (!db.tblLoaiPhuongTiens.Any(l => l.MaLoaiPT == tuyen.MaLoaiPT) || diemDi == null || diemDen == null)
                 {
                     TempData["Loi"] = "Loại phương tiện hoặc điểm đi/đến không hợp lệ.";
+                    return RedirectToAction("TuyenDuong_Index");
+                }
+                string hubErr;
+                if (!KiemTraDiaDiemPhuHopLoai(tuyen.MaLoaiPT, diemDi, diemDen, out hubErr))
+                {
+                    TempData["Loi"] = hubErr;
                     return RedirectToAction("TuyenDuong_Index");
                 }
                 if (db.tblTuyenDuongs.Any(t => t.MaTuyenCode.ToUpper() == code && t.MaTuyen != tuyen.MaTuyen))
@@ -734,6 +782,12 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             ViewBag.DiaDiems = db.tblDiaDiems.OrderBy(d => d.TenDiaDiem).ToList();
             ViewBag.Hangs = db.tblHangVanChuyens.ToList();
             ViewBag.LoaiPTs = db.tblLoaiPhuongTiens.OrderBy(l => l.MaLoaiPT).ToList();
+            ViewBag.TuyenDuongs = db.tblTuyenDuongs
+                .Include(t => t.tblDiaDiem)
+                .Include(t => t.tblDiaDiem1)
+                .OrderBy(t => t.MaLoaiPT)
+                .ThenBy(t => t.MaTuyenCode)
+                .ToList();
             ViewBag.AnhMau = LayDanhSachAnhMau();
             return View(list);
         }
@@ -771,6 +825,16 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             {
                 TempData["Loi"] = "Loại phương tiện không tồn tại.";
                 return RedirectToAction("ChuyenDi_Index");
+            }
+            bool coTuyenHoatDong = db.tblTuyenDuongs.Any(t =>
+                t.MaLoaiPT == chuyen.MaLoaiPT
+                && t.MaDiemDi == chuyen.MaDiemDi
+                && t.MaDiemDen == chuyen.MaDiemDen
+                && t.TrangThai);
+            if (!coTuyenHoatDong)
+            {
+                TempData["Loi"] = "Chưa có tuyến đường đang hoạt động cho hành trình và loại phương tiện này. Vui lòng tạo tuyến đường trước khi thêm chuyến đi.";
+                return RedirectToAction("ChuyenDi_Index", new { loaiPT = chuyen.MaLoaiPT });
             }
             var hang = db.tblHangVanChuyens.FirstOrDefault(h => h.MaHang == chuyen.MaHang && h.MaLoaiPT == chuyen.MaLoaiPT);
             if (hang == null)
@@ -873,6 +937,17 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 if (!db.tblLoaiPhuongTiens.Any(l => l.MaLoaiPT == targetLoaiPt))
                 {
                     TempData["Loi"] = "Loại phương tiện đã chọn không hợp lệ.";
+                    return RedirectToAction("ChuyenDi_Index", new { loaiPT = found.MaLoaiPT });
+                }
+                bool giuNguyenTuyen = targetLoaiPt == found.MaLoaiPT
+                    && string.Equals(chuyen.MaDiemDi, found.MaDiemDi, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(chuyen.MaDiemDen, found.MaDiemDen, StringComparison.OrdinalIgnoreCase);
+                bool coTuyenHopLe = giuNguyenTuyen
+                    ? db.tblTuyenDuongs.Any(t => t.MaLoaiPT == targetLoaiPt && t.MaDiemDi == chuyen.MaDiemDi && t.MaDiemDen == chuyen.MaDiemDen)
+                    : db.tblTuyenDuongs.Any(t => t.MaLoaiPT == targetLoaiPt && t.MaDiemDi == chuyen.MaDiemDi && t.MaDiemDen == chuyen.MaDiemDen && t.TrangThai);
+                if (!coTuyenHopLe)
+                {
+                    TempData["Loi"] = "Hành trình đã chọn chưa có tuyến đường đang hoạt động. Vui lòng tạo tuyến đường trước.";
                     return RedirectToAction("ChuyenDi_Index", new { loaiPT = found.MaLoaiPT });
                 }
                 if (!db.tblHangVanChuyens.Any(h => h.MaHang == targetHang && h.MaLoaiPT == targetLoaiPt))
@@ -1340,13 +1415,102 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             return RedirectToAction("KhuyenMai_Index");
         }
 
+        private static bool KiemTraSmtpSanSang(out SmtpSection smtpSection)
+        {
+            smtpSection = ConfigurationManager.GetSection("system.net/mailSettings/smtp") as SmtpSection;
+            return smtpSection != null
+                && smtpSection.Network != null
+                && !string.IsNullOrWhiteSpace(smtpSection.Network.Host);
+        }
+
         public ActionResult LienHe_Index()
         {
             if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("LienHe_Index", "Admin") });
             var liveUser = Session["TaiKhoan"] as tblNguoiDung;
             ViewBag.LaQuanTri = liveUser != null && liveUser.MaVaiTro == 1;
+            ViewBag.CurrentUserEmail = liveUser != null ? liveUser.Email : "";
+            ViewBag.NhanVienEmails = db.tblNguoiDungs
+                .Where(u => u.TrangThai && (u.MaVaiTro == 1 || u.MaVaiTro == 2) && u.Email != null && u.Email != "")
+                .OrderBy(u => u.MaVaiTro)
+                .ThenBy(u => u.HoTen)
+                .Select(u => new NhanVienEmailItem
+                {
+                    MaND = u.MaND,
+                    HoTen = u.HoTen,
+                    Email = u.Email,
+                    MaVaiTro = u.MaVaiTro
+                })
+                .ToList();
+            SmtpSection smtp;
+            ViewBag.SmtpConfigured = KiemTraSmtpSanSang(out smtp);
             var list = db.tblLienHes.OrderBy(l => l.DaXuLy).ThenByDescending(l => l.NgayGui).ToList();
             return View(list);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult LienHe_ChuyenTiep(int id, string EmailNhan, string TieuDeGui, string NoiDungGui, bool? DanhDauDaXuLy)
+        {
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            var lh = db.tblLienHes.FirstOrDefault(l => l.MaLienHe == id);
+            if (lh == null)
+            {
+                TempData["Loi"] = "Không tìm thấy thư liên hệ cần chuyển tiếp.";
+                return RedirectToAction("LienHe_Index");
+            }
+            string email = (EmailNhan ?? "").Trim();
+            if (!VnValidation.IsValidEmail(email))
+            {
+                TempData["Loi"] = "Địa chỉ email người nhận không đúng định dạng.";
+                return RedirectToAction("LienHe_Index");
+            }
+            string subject = string.IsNullOrWhiteSpace(TieuDeGui)
+                ? ("[Viet Travel Hub - Chuyển tiếp #" + lh.MaLienHe + "] " + lh.TieuDe)
+                : TieuDeGui.Trim();
+            if (subject.Length > 200) subject = subject.Substring(0, 200);
+            string body = string.IsNullOrWhiteSpace(NoiDungGui)
+                ? string.Format("Khách hàng: {0}\nEmail: {1}\nSĐT: {2}\nThời gian gửi: {3:dd/MM/yyyy HH:mm}\n\nNội dung:\n{4}",
+                    lh.HoTen, lh.Email, lh.SoDienThoai, lh.NgayGui, lh.NoiDung)
+                : NoiDungGui.Trim();
+
+            SmtpSection smtp;
+            if (!KiemTraSmtpSanSang(out smtp))
+            {
+                TempData["Loi"] = "Máy chủ chưa cấu hình SMTP. Vui lòng dùng nút 'Mở ứng dụng Email' hoặc 'Mở qua Gmail' trong hộp thoại chuyển tiếp.";
+                return RedirectToAction("LienHe_Index");
+            }
+
+            try
+            {
+                string fromAddress = !string.IsNullOrWhiteSpace(smtp.From) ? smtp.From : smtp.Network.UserName;
+                if (!VnValidation.IsValidEmail(fromAddress))
+                {
+                    TempData["Loi"] = "Email người gửi trong cấu hình SMTP chưa hợp lệ.";
+                    return RedirectToAction("LienHe_Index");
+                }
+                using (var msg = new MailMessage(fromAddress, email, subject, body))
+                {
+                    if (VnValidation.IsValidEmail(lh.Email))
+                    {
+                        msg.ReplyToList.Add(new MailAddress(lh.Email, lh.HoTen));
+                    }
+                    using (var client = new SmtpClient())
+                    {
+                        client.Send(msg);
+                    }
+                }
+                if (DanhDauDaXuLy == true && !lh.DaXuLy)
+                {
+                    lh.DaXuLy = true;
+                    db.SaveChanges();
+                }
+                TempData["ThongBao"] = $"Đã chuyển tiếp thư #{lh.MaLienHe} tới {email}!";
+            }
+            catch (Exception)
+            {
+                TempData["Loi"] = "Không thể gửi qua SMTP lúc này. Vui lòng dùng 'Mở ứng dụng Email' hoặc 'Mở qua Gmail'.";
+            }
+            return RedirectToAction("LienHe_Index");
         }
 
         [HttpPost]

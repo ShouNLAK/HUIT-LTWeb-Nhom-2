@@ -1,0 +1,29 @@
+<div class="vth-chat d-print-none" id="vthChat"
+     data-url="@Url.Action("Hoi", "Chat")"
+     data-may-bay="@Url.Action("Index", "MayBay")"
+     data-tau-hoa="@Url.Action("Index", "TauHoa")"
+     data-xe-khach="@Url.Action("Index", "XeKhach")">
+    <section class="vth-chat-khung" id="vthChatKhung" role="dialog" aria-labelledby="vthChatTieuDe" hidden>
+        <header class="vth-chat-dau">
+            <h2 class="vth-chat-tieu-de" id="vthChatTieuDe">Trợ lý Viet Travel Hub</h2>
+            <button type="button" class="vth-chat-dong" data-chat-dong aria-label="Đóng khung chat"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        </header>
+        <div class="vth-chat-tin" data-chat-tin role="log" aria-live="polite" tabindex="0" aria-label="Nội dung trò chuyện">
+            <p class="vth-chat-bot">Bạn muốn hỏi chuyến, giá vé hay chính sách hoàn vé?</p>
+        </div>
+        <div class="vth-chat-goi-y" data-chat-goi-y>
+            <button type="button">Có xe nào đi Đà Lạt buổi tối không?</button>
+            <button type="button">Vé tàu TP.HCM đi Hà Nội giá bao nhiêu?</button>
+            <button type="button">Hủy vé xe trước 3 tiếng được hoàn bao nhiêu?</button>
+        </div>
+        <form class="vth-chat-form" data-chat-form autocomplete="off">
+            <label class="visually-hidden" for="vthChatO">Câu hỏi của bạn</label>
+            <input type="text" id="vthChatO" class="form-control form-control-vth" maxlength="500" placeholder="Nhập câu hỏi..." aria-describedby="vthChatNhac" />
+            <button type="submit" class="btn btn-gradient-brass" aria-label="Gửi câu hỏi"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
+        </form>
+        <p class="vth-chat-nhac" id="vthChatNhac">Câu trả lời do AI soạn. Đừng nhập thông tin cá nhân.</p>
+    </section>
+    <button type="button" class="vth-chat-nut" data-chat-nut aria-expanded="false" aria-controls="vthChatKhung" aria-label="Hỏi trợ lý về chuyến và giá vé">
+        <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+    </button>
+</div>

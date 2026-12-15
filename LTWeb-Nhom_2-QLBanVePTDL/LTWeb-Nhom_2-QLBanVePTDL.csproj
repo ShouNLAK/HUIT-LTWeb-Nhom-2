@@ -134,6 +134,7 @@
     <Compile Include="Controllers\ThanhToanController.cs" />
     <Compile Include="Controllers\HoanTienController.cs" />
     <Compile Include="Controllers\SoatVeController.cs" />
+    <Compile Include="Controllers\ChatController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -152,7 +153,10 @@
     <Compile Include="Models\TinhTrangDon.cs" />
     <Compile Include="Models\VnValidation.cs" />
     <Compile Include="Models\VnpayClient.cs" />
+    <Compile Include="Models\ChatService.cs" />
+    <Compile Include="Models\ChatGioiHan.cs" />
     <Compile Include="Models\DoanhThuViewModel.cs" />
+    <Compile Include="Models\NhanVienEmailItem.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="QLBanVePTDL.Context.cs">
       <AutoGen>True</AutoGen>
@@ -340,8 +344,11 @@
     <Content Include="Scripts\thanhtoan.js" />
     <Content Include="Scripts\jsQR.js" />
     <Content Include="Scripts\soatve.js" />
+    <Content Include="Scripts\chat.js" />
+    <Content Include="Content\chat.css" />
     <Content Include="Views\Shared\_SoDoCho.cshtml" />
     <Content Include="Views\Shared\_HuyDonModal.cshtml" />
+    <Content Include="Views\Shared\_ChatWidget.cshtml" />
     <Content Include="Views\Shared\SeatMap\_SeatMapHeader.cshtml" />
     <Content Include="Views\Shared\SeatMap\_SeatMapToolbar.cshtml" />
     <Content Include="Views\Shared\SeatMap\_SeatMapFooter.cshtml" />

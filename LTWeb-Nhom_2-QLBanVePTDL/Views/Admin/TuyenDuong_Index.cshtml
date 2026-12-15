@@ -117,7 +117,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
-                        <select name="MaLoaiPT" class="form-select form-control-vth" required>
+                        <select name="MaLoaiPT" id="createTuyenLoaiPT" class="form-select form-control-vth" onchange="locDiaDiemTuyen('create')" required>
                             @foreach (var lp in loaiPTs)
                             {
                                 <option value="@lp.MaLoaiPT">@lp.TenLoaiPT</option>
@@ -127,20 +127,27 @@
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label class="form-label-vth">Điểm đi <span class="text-danger">*</span></label>
-                            <select name="MaDiemDi" class="form-select form-control-vth" required>
+                            <select name="MaDiemDi" id="createTuyenDiemDi" class="form-select form-control-vth" required>
                                 @foreach (var d in diaDiems)
                                 {
-                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                    <option value="@d.MaDiaDiem"
+                                            data-air="@(!string.IsNullOrWhiteSpace(d.TenSanBay) ? "1" : "0")"
+                                            data-train="@(!string.IsNullOrWhiteSpace(d.TenGaTau) ? "1" : "0")"
+                                            data-bus="@(!string.IsNullOrWhiteSpace(d.TenBenXe) ? "1" : "0")">@d.TenDiaDiem (@d.MaDiaDiem)</option>
                                 }
                             </select>
                         </div>
                         <div class="col-6">
                             <label class="form-label-vth">Điểm đến <span class="text-danger">*</span></label>
-                            <select name="MaDiemDen" class="form-select form-control-vth" required>
+                            <select name="MaDiemDen" id="createTuyenDiemDen" class="form-select form-control-vth" required>
                                 @{ int idxDenTuyen = 0; }
                                 @foreach (var d in diaDiems)
                                 {
-                                    <option value="@d.MaDiaDiem" @(idxDenTuyen == 1 ? "selected" : "")>@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                    <option value="@d.MaDiaDiem"
+                                            data-air="@(!string.IsNullOrWhiteSpace(d.TenSanBay) ? "1" : "0")"
+                                            data-train="@(!string.IsNullOrWhiteSpace(d.TenGaTau) ? "1" : "0")"
+                                            data-bus="@(!string.IsNullOrWhiteSpace(d.TenBenXe) ? "1" : "0")"
+                                            @(idxDenTuyen == 1 ? "selected" : "")>@d.TenDiaDiem (@d.MaDiaDiem)</option>
                                     idxDenTuyen++;
                                 }
                             </select>
@@ -148,12 +155,12 @@
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="form-label-vth">Thời gian chạy <span class="text-danger">*</span></label>
-                            <input type="text" name="ThoiGianChay" class="form-control form-control-vth" maxlength="50" placeholder="2h 15m" required />
+                            <label class="form-label-vth">Khung giờ chạy <span class="text-danger">*</span></label>
+                            <input type="text" name="ThoiGianChay" id="createThoiGianChay" class="form-control form-control-vth" maxlength="50" placeholder="07:00 - 09:15" oninput="tuDongTinhKhoangThoiGian('createThoiGianChay', 'createKhoangThoiGian')" required />
                         </div>
                         <div class="col-6">
-                            <label class="form-label-vth">Khoảng thời gian</label>
-                            <input type="text" name="KhoangThoiGian" class="form-control form-control-vth" maxlength="50" placeholder="2-3 giờ" />
+                            <label class="form-label-vth">Thời gian di chuyển</label>
+                            <input type="text" name="KhoangThoiGian" id="createKhoangThoiGian" class="form-control form-control-vth" maxlength="50" placeholder="2h 15p" />
                         </div>
                     </div>
                     <div class="mb-3">
@@ -187,7 +194,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
-                        <select name="MaLoaiPT" id="editMaLoaiPT" class="form-select form-control-vth" required>
+                        <select name="MaLoaiPT" id="editMaLoaiPT" class="form-select form-control-vth" onchange="locDiaDiemTuyen('edit')" required>
                             @foreach (var lp in loaiPTs)
                             {
                                 <option value="@lp.MaLoaiPT">@lp.TenLoaiPT</option>
@@ -200,7 +207,10 @@
                             <select name="MaDiemDi" id="editMaDiemDi" class="form-select form-control-vth" required>
                                 @foreach (var d in diaDiems)
                                 {
-                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                    <option value="@d.MaDiaDiem"
+                                            data-air="@(!string.IsNullOrWhiteSpace(d.TenSanBay) ? "1" : "0")"
+                                            data-train="@(!string.IsNullOrWhiteSpace(d.TenGaTau) ? "1" : "0")"
+                                            data-bus="@(!string.IsNullOrWhiteSpace(d.TenBenXe) ? "1" : "0")">@d.TenDiaDiem (@d.MaDiaDiem)</option>
                                 }
                             </select>
                         </div>
@@ -209,19 +219,22 @@
                             <select name="MaDiemDen" id="editMaDiemDen" class="form-select form-control-vth" required>
                                 @foreach (var d in diaDiems)
                                 {
-                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                    <option value="@d.MaDiaDiem"
+                                            data-air="@(!string.IsNullOrWhiteSpace(d.TenSanBay) ? "1" : "0")"
+                                            data-train="@(!string.IsNullOrWhiteSpace(d.TenGaTau) ? "1" : "0")"
+                                            data-bus="@(!string.IsNullOrWhiteSpace(d.TenBenXe) ? "1" : "0")">@d.TenDiaDiem (@d.MaDiaDiem)</option>
                                 }
                             </select>
                         </div>
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="form-label-vth">Thời gian chạy <span class="text-danger">*</span></label>
-                            <input type="text" name="ThoiGianChay" id="editThoiGianChay" class="form-control form-control-vth" maxlength="50" required />
+                            <label class="form-label-vth">Khung giờ chạy <span class="text-danger">*</span></label>
+                            <input type="text" name="ThoiGianChay" id="editThoiGianChay" class="form-control form-control-vth" maxlength="50" placeholder="07:00 - 09:15" required />
                         </div>
                         <div class="col-6">
-                            <label class="form-label-vth">Khoảng thời gian</label>
-                            <input type="text" name="KhoangThoiGian" id="editKhoangThoiGian" class="form-control form-control-vth" maxlength="50" />
+                            <label class="form-label-vth">Thời gian di chuyển</label>
+                            <input type="text" name="KhoangThoiGian" id="editKhoangThoiGian" class="form-control form-control-vth" maxlength="50" placeholder="2h 15p" />
                         </div>
                     </div>
                     <div class="mb-3">
@@ -244,12 +257,67 @@
 
 @section scripts {
     <script>
+        function locDiaDiemTuyen(mode, desiredFrom, desiredTo) {
+            var loaiEl = document.getElementById(mode === 'edit' ? 'editMaLoaiPT' : 'createTuyenLoaiPT');
+            var fromEl = document.getElementById(mode === 'edit' ? 'editMaDiemDi' : 'createTuyenDiemDi');
+            var toEl = document.getElementById(mode === 'edit' ? 'editMaDiemDen' : 'createTuyenDiemDen');
+            if (!loaiEl || !fromEl || !toEl) return;
+
+            var loai = parseInt(loaiEl.value, 10) || 0;
+            var attr = loai === 1 ? 'data-air' : (loai === 2 ? 'data-train' : (loai === 3 ? 'data-bus' : null));
+
+            function filterSel(sel, preferred, fallbackIdx) {
+                var visible = [];
+                Array.prototype.forEach.call(sel.options, function (opt) {
+                    var ok = !attr || opt.getAttribute(attr) === '1';
+                    opt.hidden = !ok;
+                    opt.disabled = !ok;
+                    if (ok) visible.push(opt);
+                });
+                var pick = preferred || sel.value;
+                var found = visible.some(function (o) { return o.value === pick; });
+                if (found) {
+                    sel.value = pick;
+                } else if (visible.length > 0) {
+                    sel.value = visible[Math.min(fallbackIdx || 0, visible.length - 1)].value;
+                }
+            }
+
+            filterSel(fromEl, desiredFrom, 0);
+            filterSel(toEl, desiredTo, 1);
+            if (fromEl.value === toEl.value) {
+                var alt = Array.prototype.find.call(toEl.options, function (o) { return !o.disabled && o.value !== fromEl.value; });
+                if (alt) toEl.value = alt.value;
+            }
+        }
+
+        function tuDongTinhKhoangThoiGian(srcId, destId) {
+            var src = document.getElementById(srcId);
+            var dest = document.getElementById(destId);
+            if (!src || !dest) return;
+            var m = (src.value || '').trim().match(/^([01]?\d|2[0-3]):([0-5]\d)\s*-\s*([01]?\d|2[0-3]):([0-5]\d)$/);
+            if (!m) return;
+            var startMin = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+            var endMin = parseInt(m[3], 10) * 60 + parseInt(m[4], 10);
+            var diff = endMin - startMin;
+            if (diff <= 0) diff += 24 * 60;
+            var h = Math.floor(diff / 60);
+            var min = diff % 60;
+            dest.value = h + 'h ' + (min < 10 ? '0' + min : min) + 'p';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            locDiaDiemTuyen('create');
+        });
+
         function moModalSuaTuyen(btn) {
+            var loai = btn.getAttribute('data-loai') || '1';
+            var from = btn.getAttribute('data-from') || '';
+            var to = btn.getAttribute('data-to') || '';
             document.getElementById('editMaTuyen').value = btn.getAttribute('data-id') || '';
             document.getElementById('editMaTuyenCode').value = btn.getAttribute('data-code') || '';
-            document.getElementById('editMaDiemDi').value = btn.getAttribute('data-from') || '';
-            document.getElementById('editMaDiemDen').value = btn.getAttribute('data-to') || '';
-            document.getElementById('editMaLoaiPT').value = btn.getAttribute('data-loai') || '1';
+            document.getElementById('editMaLoaiPT').value = loai;
+            locDiaDiemTuyen('edit', from, to);
             document.getElementById('editThoiGianChay').value = btn.getAttribute('data-tg') || '';
             document.getElementById('editKhoangThoiGian').value = btn.getAttribute('data-khoang') || '';
             document.getElementById('editGiaTu').value = btn.getAttribute('data-gia') || '10000';

@@ -7,6 +7,7 @@
     int cartCount = cart != null && cart.Items != null ? cart.Items.Sum(i => i.SoLuong) : 0;
     string currentCtrl = ViewContext.RouteData.Values["controller"] != null ? ViewContext.RouteData.Values["controller"].ToString() : "";
     string currentAct = ViewContext.RouteData.Values["action"] != null ? ViewContext.RouteData.Values["action"].ToString() : "";
+    bool hienChat = ChatService.DaCauHinh && !new[] { "Admin", "SoatVe", "HoanTien" }.Contains(currentCtrl, StringComparer.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -25,6 +26,10 @@
     <link href="@Url.Content("~/Content/seatmap/sm-flight.css?v=20261113f")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/seatmap/sm-bus.css?v=20261113f")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/seatmap/sm-train.css?v=20261113f")" rel="stylesheet" />
+    @if (hienChat)
+    {
+        <link href="@Url.Content("~/Content/chat.css?v=20261215")" rel="stylesheet" />
+    }
     <script>if("onpagereveal"in window){window.addEventListener("pagereveal",function(e){if(e.viewTransition){document.documentElement.classList.add("vth-vt-active");}});}</script>
 </head>
 <body>
@@ -320,6 +325,10 @@
         @Html.AntiForgeryToken()
     </form>
     @Html.Partial("_SoDoCho")
+    @if (hienChat)
+    {
+        @Html.Partial("_ChatWidget")
+    }
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -329,6 +338,10 @@
     <script src="@Url.Content("~/Scripts/seatmap/sm-bus.js?v=20261113f")"></script>
     <script src="@Url.Content("~/Scripts/seatmap/sm-train.js?v=20261215")"></script>
     <script src="@Url.Content("~/Scripts/seatmap.js?v=20261215")"></script>
+    @if (hienChat)
+    {
+        <script src="@Url.Content("~/Scripts/chat.js?v=20261215")"></script>
+    }
     @RenderSection("scripts", required: false)
 </body>
 </html>
