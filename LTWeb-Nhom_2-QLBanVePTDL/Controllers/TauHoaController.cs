@@ -10,7 +10,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
     {
         private QLBanVePTDLEntities db = new QLBanVePTDLEntities();
 
-        public ActionResult Index(string from, string to, string date, string maTau, string gia, string sort, string q)
+        public ActionResult Index(string from, string to, string date, string maTau, string gia, string gio, string sort, string q)
         {
             var query = db.tblChuyenDis.Where(c => c.MaLoaiPT == 2 && c.TrangThai);
 
@@ -38,6 +38,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             {
                 query = query.Where(c => c.SoHieuChuyen.Contains(maTau));
             }
+
+            // Lọc theo khoảng giá
             if (!string.IsNullOrEmpty(gia))
             {
                 switch (gia)
@@ -50,6 +52,23 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                         break;
                     case "3":
                         query = query.Where(c => c.GiaCoBan > 800000);
+                        break;
+                }
+            }
+
+            // Lọc theo giờ khởi hành
+            if (!string.IsNullOrEmpty(gio))
+            {
+                switch (gio)
+                {
+                    case "sang": // 00:00 - 11:59
+                        query = query.Where(c => string.Compare(c.GioKhoiHanh, "12:00") < 0);
+                        break;
+                    case "chieu": // 12:00 - 17:59
+                        query = query.Where(c => string.Compare(c.GioKhoiHanh, "12:00") >= 0 && string.Compare(c.GioKhoiHanh, "18:00") < 0);
+                        break;
+                    case "toi": // 18:00 - 23:59
+                        query = query.Where(c => string.Compare(c.GioKhoiHanh, "18:00") >= 0);
                         break;
                 }
             }
@@ -73,6 +92,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             ViewBag.Date = ngayHopLe;
             ViewBag.MaTau = maTau;
             ViewBag.Gia = gia;
+            ViewBag.Gio = gio;
             ViewBag.Sort = sort;
             ViewBag.Q = keyword;
 
@@ -136,4 +156,3 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         }
     }
 }
-
