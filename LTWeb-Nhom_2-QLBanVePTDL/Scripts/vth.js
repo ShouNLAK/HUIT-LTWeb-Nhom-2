@@ -246,6 +246,14 @@
                     });
 
                     resultsEl.innerHTML = newResults.innerHTML;
+                    if (newResults.hasAttribute("data-compare-date")) {
+                        resultsEl.setAttribute("data-compare-date", newResults.getAttribute("data-compare-date") || "");
+                    }
+                    var curSuggestBtn = zone.querySelector("#btnBusSuggestSearch");
+                    var newSuggestBtn = docZone.querySelector("#btnBusSuggestSearch");
+                    if (curSuggestBtn && newSuggestBtn) {
+                        curSuggestBtn.setAttribute("href", newSuggestBtn.getAttribute("href") || curSuggestBtn.getAttribute("href"));
+                    }
                     resultsEl.classList.remove("is-updating");
                     ganAnimationCucBo(resultsEl);
                     khoiTaoThoiTiet(resultsEl);

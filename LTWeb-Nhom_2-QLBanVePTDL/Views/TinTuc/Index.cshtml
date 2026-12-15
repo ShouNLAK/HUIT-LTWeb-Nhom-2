@@ -3,6 +3,7 @@
     ViewBag.Title = "Cẩm Nang Du Lịch & Tin Tức - Viet Travel Hub";
     var tinNoiBat = Model != null && Model.Any() ? Model.First() : null;
     var danhSach = Model != null && Model.Count > 1 ? Model.Skip(1).ToList() : new List<LTWeb_Nhom_2_QLBanVePTDL.tblTinTuc>();
+    string sortVal = ViewBag.Sort as string ?? "newest";
 }
 
 <div class="container-xxl py-4">
@@ -21,11 +22,25 @@
         </div>
     </div>
 
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 reveal">
+        <div class="d-flex flex-wrap align-items-center gap-2" id="newsTopicChips">
+            <button type="button" class="filter-chip active" data-topic="" onclick="chonChuDeTin(this, '')">Tất cả</button>
+            <button type="button" class="filter-chip" data-topic="san-ve" onclick="chonChuDeTin(this, 'san-ve')">Mẹo săn vé</button>
+            <button type="button" class="filter-chip" data-topic="diem-den" onclick="chonChuDeTin(this, 'diem-den')">Điểm đến</button>
+            <button type="button" class="filter-chip" data-topic="kinh-nghiem" onclick="chonChuDeTin(this, 'kinh-nghiem')">Kinh nghiệm</button>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small text-secondary">Sắp xếp:</span>
+            <a href="@Url.Action("Index", "TinTuc")" class="filter-chip @(sortVal != "views" ? "active" : "")">Mới nhất</a>
+            <a href="@Url.Action("Index", "TinTuc", new { sort = "views" })" class="filter-chip @(sortVal == "views" ? "active" : "")">Xem nhiều nhất</a>
+        </div>
+    </div>
+
     <div id="newsPartialZone" class="vth-partial-pane">
     <div id="newsEmptyState" class="card-vth p-5 text-center mb-4 d-none">
         <h5 class="text-white fw-bold mb-2">Không tìm thấy bài viết phù hợp</h5>
         <p class="text-secondary small mb-3">Thử từ khóa khác hoặc đặt lại bộ lọc để xem toàn bộ cẩm nang.</p>
-        <button type="button" class="btn btn-glass btn-sm" onclick="var inp = document.getElementById('newsSearchInput'); if (inp) { inp.value = ''; } locTinTuc('');">
+        <button type="button" class="btn btn-glass btn-sm" onclick="datLaiBoLocTin()">
             Hiển thị tất cả bài viết
         </button>
     </div>
@@ -104,13 +119,49 @@
 
 @section scripts {
     <script>
+        var currentNewsTopic = '';
+
+        var newsTopicKeywords = {
+            'san-ve': ['săn vé', 'giờ vàng', 'giá rẻ', 'khuyến mãi', 'ưu đãi', 'mẹo', 'tiết kiệm'],
+            'diem-den': ['du lịch', 'khám phá', 'điểm đến', 'phú quốc', 'đà nẵng', 'đà lạt', 'nha trang', 'hà nội', 'huế', 'hội an', 'sa pa', 'sapa', 'hạ long', 'côn đảo', 'quy nhơn', 'vũng tàu', 'cần thơ'],
+            'kinh-nghiem': ['kinh nghiệm', 'lưu ý', 'hướng dẫn', 'hành lý', 'check-in', 'lịch tàu', 'chọn chỗ', 'ghế', 'toa', 'thủ tục']
+        };
+
+        function khopChuDe(txt, topic) {
+            if (!topic) return true;
+            var kws = newsTopicKeywords[topic] || [];
+            for (var i = 0; i < kws.length; i++) {
+                if (txt.indexOf(kws[i]) !== -1) return true;
+            }
+            return false;
+        }
+
+        function chonChuDeTin(btn, topic) {
+            currentNewsTopic = topic || '';
+            document.querySelectorAll('#newsTopicChips .filter-chip').forEach(function (el) {
+                el.classList.remove('active');
+            });
+            if (btn) btn.classList.add('active');
+            var inp = document.getElementById('newsSearchInput');
+            locTinTuc(inp ? inp.value : '');
+        }
+
+        function datLaiBoLocTin() {
+            var inp = document.getElementById('newsSearchInput');
+            if (inp) inp.value = '';
+            var allBtn = document.querySelector('#newsTopicChips .filter-chip[data-topic=""]');
+            chonChuDeTin(allBtn, '');
+        }
+
         function locTinTuc(kw) {
             var q = (kw || '').trim().toLowerCase();
             var visibleIdx = 0;
             var emptyEl = document.getElementById('newsEmptyState');
             document.querySelectorAll('#newsPartialZone .news-card-item').forEach(function (card) {
                 var txt = (card.getAttribute('data-title') || '').toLowerCase();
-                var shouldShow = !q || txt.indexOf(q) !== -1;
+                var matchKeyword = !q || txt.indexOf(q) !== -1;
+                var matchTopic = khopChuDe(txt, currentNewsTopic);
+                var shouldShow = matchKeyword && matchTopic;
                 var wasHidden = card.style.display === 'none';
                 if (shouldShow) {
                     card.style.display = '';

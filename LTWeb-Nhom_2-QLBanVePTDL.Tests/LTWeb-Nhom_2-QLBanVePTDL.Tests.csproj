@@ -64,6 +64,12 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Transactions" />
     <Reference Include="System.Web" />
+    <Reference Include="System.Web.Mvc, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.3.0\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CsdlTestBase.cs" />
@@ -80,6 +86,10 @@
     <Compile Include="ConstraintRegressionTests.cs" />
     <Compile Include="ChatServiceTests.cs" />
     <Compile Include="ThoiTietServiceTests.cs" />
+    <Compile Include="DongBoNgayKhoiHanhTests.cs" />
+    <Compile Include="GoiYChuyenXeTests.cs" />
+    <Compile Include="LoTrinhXeKhachTests.cs" />
+    <Compile Include="SoSanhXeKhachTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

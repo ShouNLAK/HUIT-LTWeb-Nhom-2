@@ -51,6 +51,9 @@
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
+    <Reference Include="Google.Apis.Core"><HintPath>..\packages\Google.Apis.Core.1.69.0\lib\net462\Google.Apis.Core.dll</HintPath></Reference>
+    <Reference Include="Google.Apis"><HintPath>..\packages\Google.Apis.1.69.0\lib\net462\Google.Apis.dll</HintPath></Reference>
+    <Reference Include="Google.Apis.Auth"><HintPath>..\packages\Google.Apis.Auth.1.69.0\lib\net462\Google.Apis.Auth.dll</HintPath></Reference>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=4.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\lib\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
     </Reference>
@@ -135,6 +138,7 @@
     <Compile Include="Controllers\HoanTienController.cs" />
     <Compile Include="Controllers\SoatVeController.cs" />
     <Compile Include="Controllers\ChatController.cs" />
+    <Compile Include="Controllers\ThongBaoController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -158,6 +162,12 @@
     <Compile Include="Models\ChatGioiHan.cs" />
     <Compile Include="Models\DoanhThuViewModel.cs" />
     <Compile Include="Models\NhanVienEmailItem.cs" />
+    <Compile Include="Models\GoiYChuyenXeService.cs" />
+    <Compile Include="Models\GoiYChuyenXeViewModel.cs" />
+    <Compile Include="Models\LoTrinhXeKhachService.cs" />
+    <Compile Include="Models\LoTrinhXeKhachViewModel.cs" />
+    <Compile Include="Models\SoSanhXeKhachService.cs" />
+    <Compile Include="Models\SoSanhXeKhachViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="QLBanVePTDL.Context.cs">
       <AutoGen>True</AutoGen>
@@ -184,6 +194,12 @@
       <DependentUpon>QLBanVePTDL.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDiaDiem.cs">
+      <DependentUpon>QLBanVePTDL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tblDiemDungXeKhach.cs">
+      <DependentUpon>QLBanVePTDL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tblLoTrinhXeKhach.cs">
       <DependentUpon>QLBanVePTDL.tt</DependentUpon>
     </Compile>
     <Compile Include="tblGhe.cs">
@@ -347,6 +363,19 @@
     <Content Include="Scripts\soatve.js" />
     <Content Include="Scripts\chat.js" />
     <Content Include="Content\chat.css" />
+    <Content Include="Content\xekhach-goiy.css" />
+    <Content Include="Content\xekhach-lotrinh.css" />
+    <Content Include="Content\xekhach-sosanh.css" />
+    <Content Include="Scripts\admin-lotrinh.js" />
+    <Content Include="Scripts\thong-bao.js" />
+    <Content Include="Scripts\three.LICENSE.txt" />
+    <Content Include="Scripts\three.min.js" />
+    <Content Include="Scripts\train-advisor.js" />
+    <Content Include="Scripts\train-tour.js" />
+    <Content Include="Scripts\train-trip.js" />
+    <Content Include="Scripts\xekhach-goiy.js" />
+    <Content Include="Scripts\xekhach-lotrinh.js" />
+    <Content Include="Scripts\xekhach-sosanh.js" />
     <Content Include="Views\Shared\_SoDoCho.cshtml" />
     <Content Include="Views\Shared\_HuyDonModal.cshtml" />
     <Content Include="Views\Shared\_ChatWidget.cshtml" />
@@ -360,6 +389,8 @@
     <Content Include="Views\TauHoa\Details.cshtml" />
     <Content Include="Views\XeKhach\Index.cshtml" />
     <Content Include="Views\XeKhach\Details.cshtml" />
+    <Content Include="Views\XeKhach\GoiY.cshtml" />
+    <Content Include="Views\XeKhach\SoSanh.cshtml" />
     <Content Include="Views\Cart\Index.cshtml" />
     <Content Include="Views\HoaDon\ChiTiet.cshtml" />
     <Content Include="Views\HoaDon\TraCuu.cshtml" />
@@ -385,6 +416,7 @@
     <Content Include="Views\Admin\NguoiDung_Index.cshtml" />
     <Content Include="Views\Admin\KhuyenMai_Index.cshtml" />
     <Content Include="Views\Admin\LienHe_Index.cshtml" />
+    <Content Include="Views\Admin\LoTrinhXeKhach.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -57,6 +57,54 @@ document.addEventListener("DOMContentLoaded", function () {
         return "/" + raw;
     }
 
+    function todayIsoLocal() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+    }
+
+    function isValidFutureIsoDate(raw) {
+        var m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(String(raw || ""));
+        if (!m) {
+            return false;
+        }
+        var y = parseInt(m[1], 10);
+        var mo = parseInt(m[2], 10);
+        var d = parseInt(m[3], 10);
+        var dt = new Date(Date.UTC(y, mo - 1, d));
+        if (dt.getUTCFullYear() !== y || (dt.getUTCMonth() + 1) !== mo || dt.getUTCDate() !== d) {
+            return false;
+        }
+        var iso = m[1] + "-" + m[2] + "-" + m[3];
+        return iso >= todayIsoLocal();
+    }
+
+    function formatDisplayDate(iso) {
+        var m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(String(iso || ""));
+        return m ? (m[3] + "/" + m[2] + "/" + m[1]) : (iso || "");
+    }
+
+    window.VthSeatMap = {
+        onDateChanged: function (newDate) {
+            var next = String(newDate || "").trim();
+            state.selected = new Map();
+            state.ngay = isValidFutureIsoDate(next) ? next : "";
+            ui.stage.querySelectorAll(".sm-seat.selected").forEach(function (seatBtn) {
+                seatBtn.classList.remove("selected");
+            });
+            updateFooter();
+            if (ui.sub) {
+                ui.sub.textContent = (state.tuyen ? state.tuyen + " · " : "") + (state.ngay ? "Ngày " + formatDisplayDate(state.ngay) : "");
+            }
+            if (modalEl.classList.contains("show")) {
+                modal.hide();
+                showToast(state.ngay ? "Ngày khởi hành đã đổi, vui lòng mở lại sơ đồ để chọn chỗ." : "Ngày khởi hành không hợp lệ, vui lòng chọn lại ngày.", !state.ngay);
+            }
+        }
+    };
+
     function setHeaderVisual(loai, logoPath) {
         var iconCls = loai === "train" ? "bi bi-train-front-fill" : (loai === "bus" ? "bi bi-bus-front-fill" : "bi bi-airplane-engines-fill");
         ui.iconFallback.className = iconCls + " sm-icon-fallback";
@@ -311,7 +359,20 @@ document.addEventListener("DOMContentLoaded", function () {
         state.soHieu = trigger.getAttribute("data-sohieu") || "";
         state.ten = trigger.getAttribute("data-ten") || "Chọn vị trí";
         state.tuyen = trigger.getAttribute("data-tuyen") || "";
-        state.ngay = trigger.getAttribute("data-ngay") || "";
+
+        var attrNgay = String(trigger.getAttribute("data-ngay") || "").trim();
+        if (trigger.id === "btnDetailSeatMap") {
+            var detailDateEl = document.getElementById("detailDepartureDate");
+            if (detailDateEl) {
+                attrNgay = String(detailDateEl.value || "").trim();
+                trigger.setAttribute("data-ngay", attrNgay);
+            }
+        }
+        if (!isValidFutureIsoDate(attrNgay)) {
+            showToast("Vui lòng chọn ngày khởi hành hợp lệ (từ hôm nay trở đi) trước khi chọn chỗ.", true);
+            return;
+        }
+        state.ngay = attrNgay;
         state.meta = {
             giaGoc: Number(trigger.getAttribute("data-gia") || 0),
             phuongTien: trigger.getAttribute("data-phuongtien") || "",
@@ -330,7 +391,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         setHeaderVisual(state.loai, "");
         ui.title.textContent = state.ten + (state.soHieu ? " (" + state.soHieu + ")" : "");
-        ui.sub.textContent = (state.tuyen ? state.tuyen + " · " : "") + (state.ngay ? "Ngày " + state.ngay : "");
+        ui.sub.textContent = (state.tuyen ? state.tuyen + " · " : "") + (state.ngay ? "Ngày " + formatDisplayDate(state.ngay) : "");
         ui.badges.innerHTML = "";
         ui.tabs.innerHTML = "";
         resetInspector();
@@ -340,24 +401,29 @@ document.addEventListener("DOMContentLoaded", function () {
         ui.stage.scrollLeft = 0;
         modal.show();
 
-        fetch(urlGhe + "?id=" + encodeURIComponent(state.maChuyen), {
+        fetch(urlGhe + "?id=" + encodeURIComponent(state.maChuyen) + "&date=" + encodeURIComponent(state.ngay), {
             credentials: "same-origin"
         })
         .then(function (res) { return res.json(); })
         .then(function (data) {
             if (!data || !data.success) {
                 ui.stage.innerHTML = "";
-                ui.stage.appendChild(U.el("div", "sm-loading", "Không tải được sơ đồ chỗ ngồi của chuyến này."));
+                ui.addBtn.disabled = true;
+                ui.stage.appendChild(U.el("div", "sm-loading", (data && data.message) ? data.message : "Không tải được sơ đồ chỗ ngồi của chuyến này."));
                 return;
             }
             if (data.maLoaiPT === 1) { state.loai = "flight"; }
             else if (data.maLoaiPT === 2) { state.loai = "train"; }
             else if (data.maLoaiPT === 3) { state.loai = "bus"; }
 
+            if (data.ngayDi) {
+                state.ngay = data.ngayDi;
+            }
             state.meta = data;
             state.bookedSet = new Set((data.daDat || []).map(function (c) { return String(c || "").trim().toUpperCase(); }));
             setHeaderVisual(state.loai, data.logoHang);
             ui.title.textContent = (data.tenHang || state.ten) + (data.soHieu ? " · " + data.soHieu : "");
+            ui.sub.textContent = (state.tuyen ? state.tuyen + " · " : "") + (state.ngay ? "Ngày " + formatDisplayDate(state.ngay) : "");
             resetInspector();
             renderCurrentStage();
             ui.stage.scrollTop = 0;
@@ -432,6 +498,20 @@ document.addEventListener("DOMContentLoaded", function () {
     ui.addBtn.addEventListener("click", function () {
         var ids = Array.from(state.selected.keys());
         if (!ids.length) {
+            return;
+        }
+        var detailDateInput = document.getElementById("detailDepartureDate");
+        var detailBtn = document.getElementById("btnDetailSeatMap");
+        if (detailDateInput && detailBtn && Number(detailBtn.getAttribute("data-id") || 0) === state.maChuyen) {
+            var latestDetailDate = String(detailDateInput.value || "").trim();
+            if (latestDetailDate !== state.ngay) {
+                showToast("Ngày khởi hành trên trang chi tiết đã thay đổi, vui lòng chọn lại chỗ theo ngày mới.", true);
+                modal.hide();
+                return;
+            }
+        }
+        if (!isValidFutureIsoDate(state.ngay)) {
+            showToast("Ngày khởi hành không hợp lệ hoặc nằm trong quá khứ. Vui lòng chọn lại ngày.", true);
             return;
         }
 

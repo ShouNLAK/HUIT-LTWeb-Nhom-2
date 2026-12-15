@@ -21,5 +21,6 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public string HinhAnh { get; set; }
         public System.DateTime NgayDang { get; set; }
         public int LuotXem { get; set; }
+        public string MaDiaDiem { get; set; }
     }
 }

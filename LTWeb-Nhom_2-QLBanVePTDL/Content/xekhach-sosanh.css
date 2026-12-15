@@ -1,0 +1,416 @@
+/* Chức năng so sánh chuyến xe khách - đồng bộ giao diện Viet Travel Hub */
+
+.vth-compare-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.38rem 0.72rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.vth-compare-toggle:hover {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+}
+
+.vth-compare-toggle input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: #f59e0b;
+    cursor: pointer;
+}
+
+.vth-compare-toggle.is-checked {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(251, 191, 36, 0.7);
+    color: #fde68a;
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.2);
+}
+
+.vth-compare-toggle.is-disabled-route,
+.vth-compare-toggle.is-disabled-limit {
+    opacity: 0.56;
+}
+
+.ticket-item.is-compare-selected {
+    border-color: rgba(251, 191, 36, 0.65);
+    background: linear-gradient(135deg, rgba(22, 29, 43, 0.96), rgba(245, 158, 11, 0.08));
+    box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 158, 11, 0.22);
+}
+
+.ticket-item.is-compare-selected::before {
+    background: linear-gradient(180deg, #f59e0b, #fbbf24);
+}
+
+/* Thanh so sánh cố định phía dưới */
+body.has-bus-compare-bar {
+    padding-bottom: 118px;
+}
+
+body.has-bus-compare-bar .vth-top,
+body.has-bus-compare-bar .vth-toasts {
+    bottom: 124px;
+}
+
+body.has-bus-compare-bar .vth-chat-nut {
+    bottom: 118px;
+}
+
+body.has-bus-compare-bar .vth-chat-khung {
+    bottom: 184px;
+}
+
+body.has-bus-compare-bar .vth-chat ~ .vth-top,
+body.has-bus-compare-bar .vth-chat ~ .vth-toasts {
+    bottom: 184px;
+}
+
+.vth-compare-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1035;
+    background: rgba(11, 15, 24, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(251, 191, 36, 0.35);
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.7);
+    padding: 0.85rem 0;
+    transform: translateY(115%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.vth-compare-bar.is-visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.vth-compare-bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.vth-compare-bar-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 190px;
+}
+
+.vth-compare-count-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #fde68a;
+}
+
+.vth-compare-route-info {
+    font-size: 0.76rem;
+    color: #9aa5b5;
+}
+
+.vth-compare-chips {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex: 1 1 360px;
+    flex-wrap: wrap;
+}
+
+.vth-compare-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: #161d2b;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 0.38rem 0.55rem 0.38rem 0.72rem;
+    max-width: 260px;
+}
+
+.vth-compare-chip-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.vth-compare-chip-title {
+    font-size: 0.79rem;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vth-compare-chip-sub {
+    font-size: 0.7rem;
+    color: #9aa5b5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vth-compare-chip-remove {
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 7px;
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.vth-compare-chip-remove:hover {
+    background: rgba(239, 68, 68, 0.32);
+    color: #ffffff;
+}
+
+.vth-compare-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+}
+
+.vth-compare-bar-actions .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Trang so sánh chuyến xe khách */
+.vth-cmp-summary-card {
+    background: linear-gradient(135deg, rgba(19, 24, 35, 0.96), rgba(22, 29, 43, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 1.35rem 1.5rem;
+}
+
+.vth-cmp-legend-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+}
+
+.vth-cmp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.26rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.vth-cmp-badge-price {
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+}
+
+.vth-cmp-badge-fast {
+    background: rgba(14, 165, 233, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+}
+
+.vth-cmp-badge-seats {
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+}
+
+.vth-cmp-badge-soldout {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+}
+
+.vth-cmp-table-wrap {
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    overflow-x: auto;
+    box-shadow: 0 20px 45px -16px rgba(0, 0, 0, 0.65);
+}
+
+.vth-cmp-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    min-width: 680px;
+}
+
+.vth-cmp-table th,
+.vth-cmp-table td {
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: middle;
+}
+
+.vth-cmp-table th:last-child,
+.vth-cmp-table td:last-child {
+    border-right: none;
+}
+
+.vth-cmp-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.vth-cmp-label-col {
+    width: 210px;
+    background: rgba(11, 14, 20, 0.72);
+    color: #9aa5b5;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+}
+
+.vth-cmp-trip-head {
+    background: rgba(25, 32, 46, 0.9);
+    vertical-align: top;
+}
+
+.vth-cmp-cell-best-price {
+    background: rgba(245, 158, 11, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.25);
+}
+
+.vth-cmp-cell-fastest {
+    background: rgba(14, 165, 233, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.24);
+}
+
+.vth-cmp-cell-best-seats {
+    background: rgba(16, 185, 129, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.25);
+}
+
+.vth-cmp-cell-soldout {
+    background: rgba(239, 68, 68, 0.06);
+}
+
+.vth-cmp-amenity-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.58rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #dbe4f0;
+    font-size: 0.76rem;
+    font-weight: 500;
+}
+
+/* Mobile comparison cards */
+.vth-cmp-mobile-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 1.15rem;
+}
+
+.vth-cmp-mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+
+.vth-cmp-mobile-stat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 0.68rem 0.78rem;
+}
+
+.vth-cmp-mobile-stat.vth-cmp-cell-best-price {
+    background: rgba(245, 158, 11, 0.09);
+    border-color: rgba(245, 158, 11, 0.35);
+    box-shadow: none;
+}
+
+.vth-cmp-mobile-stat.vth-cmp-cell-fastest {
+    background: rgba(14, 165, 233, 0.09);
+    border-color: rgba(56, 189, 248, 0.35);
+    box-shadow: none;
+}
+
+.vth-cmp-mobile-stat.vth-cmp-cell-best-seats {
+    background: rgba(16, 185, 129, 0.09);
+    border-color: rgba(16, 185, 129, 0.35);
+    box-shadow: none;
+}
+
+@media (max-width: 767.98px) {
+    body.has-bus-compare-bar {
+        padding-bottom: 260px;
+    }
+
+    body.has-bus-compare-bar .vth-top,
+    body.has-bus-compare-bar .vth-chat-nut {
+        display: none !important;
+    }
+
+    body.has-bus-compare-bar .vth-toasts,
+    body.has-bus-compare-bar .vth-chat ~ .vth-toasts {
+        bottom: 260px;
+    }
+
+    .vth-compare-bar {
+        padding: 0.72rem 0;
+    }
+
+    .vth-compare-bar-inner {
+        gap: 0.65rem;
+    }
+
+    .vth-compare-bar-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .vth-compare-chip {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .vth-cmp-mobile-grid {
+        grid-template-columns: 1fr;
+    }
+}
+

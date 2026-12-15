@@ -104,30 +104,184 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                     db.SaveChanges();
                 }
 
-                Session.Remove("RecentOrders");
-                Session.Remove("DonVuaDat");
-                Session.Remove("DonVuaDatToken");
-                Session.Remove("VeVuaGo");
-                Session["TaiKhoan"] = user;
-                Session["HoTen"] = user.HoTen;
-                Session["VaiTro"] = user.MaVaiTro;
-
-                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                {
-                    return Redirect(returnUrl);
-                }
-
-                if (user.MaVaiTro == 1 || user.MaVaiTro == 2)
-                {
-                    return RedirectToAction("Index", "Admin");
-                }
-                return RedirectToAction("Index", "Home");
+                return FinishLogin(user, returnUrl);
             }
 
             ViewBag.ReturnUrl = returnUrl;
             ViewBag.Username = taiKhoan;
             ViewBag.Loi = "Tài khoản hoặc mật khẩu không chính xác.";
             return View("Login");
+        }
+
+        private ActionResult FinishLogin(tblNguoiDung user, string returnUrl)
+        {
+            Session.Remove("GooglePending");
+            Session.Remove("GoogleNonce");
+            Session.Remove("RecentOrders");
+            Session.Remove("DonVuaDat");
+            Session.Remove("DonVuaDatToken");
+            Session.Remove("VeVuaGo");
+            Session["TaiKhoan"] = user;
+            Session["HoTen"] = user.HoTen;
+            Session["VaiTro"] = user.MaVaiTro;
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            if (user.MaVaiTro == 1 || user.MaVaiTro == 2)
+            {
+                return RedirectToAction("Index", "Admin");
+            }
+            return RedirectToAction("Index", "Home");
+        }
+
+        [Serializable]
+        private sealed class PendingGoogle
+        {
+            public string Subject, Email, ReturnUrl;
+            public string Key = Guid.NewGuid().ToString("N");
+            public DateTime Expires = DateTime.UtcNow.AddMinutes(15);
+        }
+
+        private PendingGoogle Pending(string key)
+        {
+            var google = Session["GooglePending"] as PendingGoogle;
+            return google != null && google.Key == key && google.Expires > DateTime.UtcNow ? google : null;
+        }
+
+        private ActionResult LoginError(string message, string returnUrl = null)
+        {
+            ViewBag.Loi = message;
+            ViewBag.ReturnUrl = returnUrl;
+            return View("Login");
+        }
+
+        private void LinkGoogle(int userId, PendingGoogle google)
+        {
+            db.Database.ExecuteSqlCommand(
+                "INSERT INTO dbo.tblGoogleLogin (MaND, GoogleSubject) VALUES (@p0, @p1)", userId, google.Subject);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async System.Threading.Tasks.Task<ActionResult> GoogleLogin(string credential, string returnUrl)
+        {
+            string client = System.Configuration.ConfigurationManager.AppSettings["GoogleClientId"];
+            string nonce = Session["GoogleNonce"] as string;
+            Session.Remove("GoogleNonce");
+            Session.Remove("GooglePending");
+            if (string.IsNullOrWhiteSpace(client) || string.IsNullOrEmpty(nonce) ||
+                string.IsNullOrEmpty(credential) || credential.Length > 12000)
+                return LoginError("Phiên đăng nhập Google đã hết hạn. Vui lòng thử lại.", returnUrl);
+
+            Google.Apis.Auth.GoogleJsonWebSignature.Payload token;
+            try
+            {
+                token = await Google.Apis.Auth.GoogleJsonWebSignature.ValidateAsync(credential,
+                    new Google.Apis.Auth.GoogleJsonWebSignature.ValidationSettings { Audience = new[] { client } });
+            }
+            catch (Google.Apis.Auth.InvalidJwtException)
+            {
+                return LoginError("Không xác minh được tài khoản Google.", returnUrl);
+            }
+            catch (Exception ex) when (ex is System.Net.Http.HttpRequestException ||
+                ex is System.OperationCanceledException || ex is System.Net.WebException)
+            {
+                return LoginError("Chưa kết nối được với Google. Hãy thử lại sau.", returnUrl);
+            }
+            if (token.Nonce != nonce || !token.EmailVerified || string.IsNullOrWhiteSpace(token.Subject) ||
+                token.Subject.Length > 255 || string.IsNullOrEmpty(token.Email) || token.Email.Length > 100)
+                return LoginError("Google chưa xác nhận được email hoặc phiên đăng nhập.", returnUrl);
+
+            try
+            {
+                if (!db.Database.SqlQuery<int>("SELECT CASE WHEN OBJECT_ID('dbo.tblGoogleLogin','U') IS NULL THEN 0 ELSE 1 END").Single().Equals(1))
+                    db.Database.ExecuteSqlCommand(@"CREATE TABLE dbo.tblGoogleLogin (
+                        MaND int PRIMARY KEY REFERENCES dbo.tblNguoiDung(MaND) ON DELETE CASCADE,
+                        GoogleSubject varchar(255) COLLATE Latin1_General_100_BIN2 NOT NULL UNIQUE)");
+                int id = db.Database.SqlQuery<int>("SELECT MaND FROM dbo.tblGoogleLogin WHERE GoogleSubject=@p0", token.Subject).SingleOrDefault();
+                if (id != 0)
+                {
+                    var linked = db.tblNguoiDungs.SingleOrDefault(u => u.MaND == id && u.TrangThai && u.MaVaiTro == 3);
+                    if (linked == null) return LoginError("Tài khoản không thể đăng nhập bằng Google.", returnUrl);
+                    return FinishLogin(linked, returnUrl);
+                }
+            }
+            catch (SqlException)
+            {
+                return LoginError("Không thể truy cập bảng liên kết Google. Hãy kiểm tra quyền SQL Server.", returnUrl);
+            }
+
+            var pending = new PendingGoogle { Subject = token.Subject, Email = token.Email, ReturnUrl = returnUrl };
+            if (db.tblNguoiDungs.Any(u => u.Email == token.Email))
+            {
+                Session["GooglePending"] = pending;
+                ViewBag.GoogleKey = pending.Key;
+                ViewBag.Email = token.Email;
+                return View("Login");
+            }
+
+            string name = string.IsNullOrWhiteSpace(token.Name) ? token.Email.Split('@')[0] : token.Name.Trim();
+            string avatar = "Content/img/Logo.jpg";
+            if (Uri.TryCreate(token.Picture, UriKind.Absolute, out var picture) &&
+                picture.Scheme == Uri.UriSchemeHttps && picture.Host.EndsWith(".googleusercontent.com", StringComparison.OrdinalIgnoreCase)
+                && picture.AbsoluteUri.Length <= 255)
+                avatar = picture.AbsoluteUri;
+
+            var customer = new tblNguoiDung
+            {
+                TenDangNhap = "gg_" + Guid.NewGuid().ToString("N").Substring(0, 24),
+                Email = token.Email,
+                HoTen = name.Length > 100 ? name.Substring(0, 100) : name,
+                MatKhau = PasswordHasher.HashPassword(Guid.NewGuid().ToString("N")),
+                AnhDaiDien = avatar,
+                GioiTinh = "Khác",
+                DiaChi = "Việt Nam",
+                MaVaiTro = 3,
+                NgayTao = DateTime.Now,
+                TrangThai = true
+            };
+            try
+            {
+                using (var transaction = db.Database.BeginTransaction())
+                {
+                    db.tblNguoiDungs.Add(customer);
+                    db.SaveChanges();
+                    LinkGoogle(customer.MaND, pending);
+                    transaction.Commit();
+                }
+            }
+            catch (DbUpdateException ex) when (LaLoiTrungKhoaUnique(ex))
+            {
+                return LoginError("Tài khoản vừa được tạo. Vui lòng đăng nhập Google lại.", returnUrl);
+            }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            {
+                return LoginError("Google đã được liên kết. Vui lòng đăng nhập lại.", returnUrl);
+            }
+            return FinishLogin(customer, returnUrl);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult GoogleLink(string googleKey, string password)
+        {
+            var pending = Pending(googleKey);
+            if (pending == null) return LoginError("Phiên liên kết hết hạn. Hãy đăng nhập Google lại.");
+            var user = db.tblNguoiDungs.SingleOrDefault(u => u.Email == pending.Email && u.TrangThai && u.MaVaiTro == 3);
+            if (user == null || string.IsNullOrEmpty(password) || password.Length > 100 ||
+                !PasswordHasher.VerifyPassword(user.MatKhau, password, out bool needsRehash))
+            {
+                ViewBag.GoogleKey = pending.Key;
+                ViewBag.Email = pending.Email;
+                return LoginError("Sai mật khẩu hoặc tài khoản không đủ điều kiện liên kết.", pending.ReturnUrl);
+            }
+            try { LinkGoogle(user.MaND, pending); }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            {
+                return LoginError("Tài khoản đã có liên kết Google. Hãy dùng cách đăng nhập cũ.", pending.ReturnUrl);
+            }
+            return FinishLogin(user, pending.ReturnUrl);
         }
 
         public ActionResult Register()

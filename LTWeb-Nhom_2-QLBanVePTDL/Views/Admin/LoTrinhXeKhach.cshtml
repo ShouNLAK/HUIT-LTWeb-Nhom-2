@@ -1,0 +1,409 @@
+@model LTWeb_Nhom_2_QLBanVePTDL.Models.AdminLoTrinhPageViewModel
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
+@using System.Globalization
+@{
+    ViewBag.Title = "Quản Lý Lộ Trình & Điểm Dừng Xe Khách - Viet Travel Hub";
+    var chuyenChon = Model != null ? Model.ChuyenDangChon : null;
+    var dsChuyen = Model != null && Model.DanhSachChuyenXeKhach != null ? Model.DanhSachChuyenXeKhach : new List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>();
+    var dsDiemDung = Model != null && Model.DanhSachDiemDung != null ? Model.DanhSachDiemDung : new List<LTWeb_Nhom_2_QLBanVePTDL.tblDiemDungXeKhach>();
+    var loTrinh = Model != null ? Model.LoTrinhHienTai : null;
+    var dsDiemLoTrinh = loTrinh != null && loTrinh.DanhSachDiem != null ? loTrinh.DanhSachDiem : new List<DiemLoTrinhHienThiItem>();
+    int? returnMaChuyenDi = chuyenChon != null ? (int?)chuyenChon.MaChuyenDi : null;
+}
+
+@section styles {
+    <link href="@Url.Content("~/Content/xekhach-lotrinh.css?v=20261215a")" rel="stylesheet" />
+}
+
+@Html.Partial("_AdminNav")
+
+<div class="container-xxl pb-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="text-white fw-bold mb-1">Quản Lý Lộ Trình &amp; Điểm Dừng Xe Khách</h3>
+            <p class="text-secondary small mb-0">
+                Chỉ áp dụng cho chuyến xe khách (<code>MaLoaiPT = 3</code>). Thiết lập thứ tự điểm dừng, thời gian tương đối, thời gian nghỉ và tọa độ tùy chọn.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-gradient-brass" data-bs-toggle="modal" data-bs-target="#modalThemDiemDung">
+                <i class="bi bi-plus-circle"></i>
+                <span>Thêm điểm dừng mới</span>
+            </button>
+        </div>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["CanhBao"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            @TempData["CanhBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Loi"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* Chọn chuyến xe khách *@
+    <div class="card-vth p-4 mb-4">
+        <form action="@Url.Action("LoTrinhXeKhach", "Admin")" method="get" class="row g-3 align-items-end">
+            <div class="col-lg-8">
+                <label class="form-label-vth">Chọn chuyến xe khách cần cấu hình lộ trình</label>
+                <select name="maChuyenDi" class="form-select form-select-vth" onchange="this.form.submit()">
+                    @foreach (var c in dsChuyen)
+                    {
+                        int soDiem = 0;
+                        if (Model != null && Model.SoDiemTheoChuyen != null)
+                        {
+                            Model.SoDiemTheoChuyen.TryGetValue(c.MaChuyenDi, out soDiem);
+                        }
+                        string tenHang = c.tblHangVanChuyen != null ? c.tblHangVanChuyen.TenHang : "";
+                        <option value="@c.MaChuyenDi" @(chuyenChon != null && c.MaChuyenDi == chuyenChon.MaChuyenDi ? "selected" : "")>
+                            [@c.SoHieuChuyen] @c.MaDiemDi &rarr; @c.MaDiemDen · @c.GioKhoiHanh - @c.GioDen · @tenHang (@soDiem điểm)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn btn-glass flex-fill">Tải lộ trình</button>
+                @if (chuyenChon != null)
+                {
+                    <a href="@Url.Action("Details", "XeKhach", new { id = chuyenChon.MaChuyenDi })" target="_blank" class="btn btn-glass">
+                        Xem trang khách
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
+    @if (chuyenChon != null)
+    {
+        <div id="adminRouteTripMeta" class="d-none" data-depart="@chuyenChon.GioKhoiHanh"></div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-xl-8">
+                <div class="card-vth p-4 h-100">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="text-white fw-bold mb-1">Cấu hình lộ trình: @chuyenChon.SoHieuChuyen (@chuyenChon.MaDiemDi &rarr; @chuyenChon.MaDiemDen)</h5>
+                            <div class="small text-secondary">
+                                Khởi hành <strong class="text-warning">@chuyenChon.GioKhoiHanh</strong> · Dự kiến đến <strong class="text-info">@chuyenChon.GioDen</strong> (@chuyenChon.ThoiGianDiChuyen)
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" id="btnAutoOrderRows" class="btn btn-glass btn-sm">Đánh lại thứ tự</button>
+                            <button type="button" id="btnAddRouteRow" class="btn btn-gradient-brass btn-sm">+ Thêm điểm</button>
+                        </div>
+                    </div>
+
+                    <div id="adminRouteValidation" class="alert alert-secondary py-2 px-3 small mb-3"></div>
+
+                    <select id="stopOptionsTemplate" class="d-none">
+                        <option value="">-- Chọn điểm dừng --</option>
+                        @foreach (var d in dsDiemDung)
+                        {
+                            bool hasCoords = d.ViDo.HasValue && d.KinhDo.HasValue;
+                            <option value="@d.MaDiemDung"
+                                    data-name="@d.TenDiemDung"
+                                    data-addr="@d.DiaChi"
+                                    data-coords="@(hasCoords ? "1" : "0")">
+                                @d.TenDiemDung @(d.TrangThai ? "" : "[Tạm ẩn]") @(hasCoords ? "" : "(Chưa có tọa độ)")
+                            </option>
+                        }
+                    </select>
+
+                    <form action="@Url.Action("LoTrinh_Luu", "Admin")" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="maChuyenDi" value="@chuyenChon.MaChuyenDi" />
+
+                        <div class="table-responsive mb-3">
+                            <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                                <thead>
+                                    <tr class="text-secondary small">
+                                        <th>Thứ tự</th>
+                                        <th>Điểm dừng</th>
+                                        <th>Loại điểm</th>
+                                        <th>Từ lúc chạy (phút)</th>
+                                        <th>Nghỉ (phút)</th>
+                                        <th>Ghi chú</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="routeRowsBody">
+                                    @foreach (var item in dsDiemLoTrinh)
+                                    {
+                                        <tr class="vth-admin-route-row">
+                                            <td style="width: 82px;">
+                                                <input type="number" name="thuTu" min="1" required class="form-control form-control-sm form-control-vth" value="@item.ThuTu" />
+                                            </td>
+                                            <td>
+                                                <select name="maDiemDung" required class="form-select form-select-sm form-select-vth">
+                                                    <option value="">-- Chọn điểm dừng --</option>
+                                                    @foreach (var d in dsDiemDung)
+                                                    {
+                                                        bool hasCoords = d.ViDo.HasValue && d.KinhDo.HasValue;
+                                                        <option value="@d.MaDiemDung"
+                                                                data-name="@d.TenDiemDung"
+                                                                data-addr="@d.DiaChi"
+                                                                data-coords="@(hasCoords ? "1" : "0")"
+                                                                @(d.MaDiemDung == item.MaDiemDung ? "selected" : "")>
+                                                            @d.TenDiemDung @(d.TrangThai ? "" : "[Tạm ẩn]") @(hasCoords ? "" : "(Chưa có tọa độ)")
+                                                        </option>
+                                                    }
+                                                </select>
+                                            </td>
+                                            <td style="width: 150px;">
+                                                <select name="loaiDiem" class="form-select form-select-sm form-select-vth">
+                                                    <option value="@LoaiDiemLoTrinh.XuatPhat" @(item.LoaiDiem == LoaiDiemLoTrinh.XuatPhat ? "selected" : "")>Điểm xuất phát</option>
+                                                    <option value="@LoaiDiemLoTrinh.DiemDung" @(item.LoaiDiem == LoaiDiemLoTrinh.DiemDung ? "selected" : "")>Điểm dừng</option>
+                                                    <option value="@LoaiDiemLoTrinh.TramNghi" @(item.LoaiDiem == LoaiDiemLoTrinh.TramNghi ? "selected" : "")>Trạm nghỉ</option>
+                                                    <option value="@LoaiDiemLoTrinh.DiemDen" @(item.LoaiDiem == LoaiDiemLoTrinh.DiemDen ? "selected" : "")>Điểm đến</option>
+                                                </select>
+                                            </td>
+                                            <td style="width: 125px;">
+                                                <input type="number" name="phutTuLucKhoiHanh" min="0" required class="form-control form-control-sm form-control-vth" value="@item.PhutTuLucKhoiHanh" />
+                                            </td>
+                                            <td style="width: 110px;">
+                                                <input type="number" name="thoiGianDungPhut" min="0" required class="form-control form-control-sm form-control-vth" value="@item.ThoiGianDungPhut" />
+                                            </td>
+                                            <td>
+                                                <input type="text" name="ghiChu" maxlength="255" class="form-control form-control-sm form-control-vth" value="@item.GhiChu" placeholder="Ghi chú tùy chọn..." />
+                                            </td>
+                                            <td class="text-nowrap">
+                                                <button type="button" class="btn btn-glass btn-sm py-1 px-2 me-1 btn-row-up" title="Di chuyển lên"><i class="bi bi-arrow-up"></i></button>
+                                                <button type="button" class="btn btn-glass btn-sm py-1 px-2 me-1 btn-row-down" title="Di chuyển xuống"><i class="bi bi-arrow-down"></i></button>
+                                                <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2 btn-row-del" title="Xóa điểm này"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top border-secondary border-opacity-25">
+                            <span class="small text-secondary">Quy tắc: 1 Điểm xuất phát (0 phút) ở đầu, 1 Điểm đến ở cuối, thời gian tăng dần.</span>
+                            <button type="submit" class="btn btn-gradient-brass px-4">Lưu lộ trình</button>
+                        </div>
+                    </form>
+
+                    @if (dsDiemLoTrinh.Any())
+                    {
+                        <form action="@Url.Action("LoTrinh_XoaTatCa", "Admin")" method="post" class="mt-3 text-end" onsubmit="return confirm('Xóa toàn bộ lộ trình của chuyến @chuyenChon.SoHieuChuyen?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="maChuyenDi" value="@chuyenChon.MaChuyenDi" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Xóa toàn bộ lộ trình chuyến này</button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <div class="col-xl-4">
+                <div class="card-vth p-4 h-100">
+                    <h5 class="text-white fw-bold mb-1">Xem trước Timeline</h5>
+                    <p class="small text-secondary mb-3">Tự động cập nhật giờ dự kiến và cảnh báo khi bạn chỉnh sửa bảng bên cạnh.</p>
+                    <div id="adminTimelinePreview"></div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* Quản lý danh mục điểm dừng xe khách *@
+    <div class="card-vth p-0 overflow-hidden">
+        <div class="p-4 d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom border-secondary border-opacity-25">
+            <div>
+                <h5 class="text-white fw-bold mb-1">Danh Mục Điểm Dừng Xe Khách (@dsDiemDung.Count điểm)</h5>
+                <div class="small text-secondary">Tọa độ (Vĩ độ, Kinh độ) là tùy chọn; có thể để trống cả hai nếu chưa xác định.</div>
+            </div>
+            <button type="button" class="btn btn-gradient-brass btn-sm" data-bs-toggle="modal" data-bs-target="#modalThemDiemDung">
+                + Thêm điểm dừng
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                <thead>
+                    <tr class="text-secondary small">
+                        <th class="ps-4">Tên điểm dừng</th>
+                        <th>Địa chỉ</th>
+                        <th class="text-nowrap">Tọa độ (Lat, Lng)</th>
+                        <th class="text-center text-nowrap">Số chuyến</th>
+                        <th class="text-center text-nowrap">Trạng thái</th>
+                        <th class="text-center pe-4 text-nowrap">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!dsDiemDung.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-4">Chưa có điểm dừng nào. Bấm "Thêm điểm dừng mới" để khởi tạo.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var dd in dsDiemDung)
+                        {
+                            int usedCount = 0;
+                            if (Model != null && Model.SoChuyenSuDungDiemDung != null)
+                            {
+                                Model.SoChuyenSuDungDiemDung.TryGetValue(dd.MaDiemDung, out usedCount);
+                            }
+                            string latStr = dd.ViDo.HasValue ? dd.ViDo.Value.ToString("0.######", CultureInfo.InvariantCulture) : "";
+                            string lngStr = dd.KinhDo.HasValue ? dd.KinhDo.Value.ToString("0.######", CultureInfo.InvariantCulture) : "";
+                            <tr>
+                                <td class="ps-4 text-white fw-semibold">@dd.TenDiemDung</td>
+                                <td class="small text-secondary">@dd.DiaChi</td>
+                                <td class="text-nowrap small">
+                                    @if (dd.ViDo.HasValue && dd.KinhDo.HasValue)
+                                    {
+                                        <span class="text-info">@latStr, @lngStr</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary">Chưa có tọa độ</span>
+                                    }
+                                </td>
+                                <td class="text-center">@usedCount</td>
+                                <td class="text-center">
+                                    @if (dd.TrangThai)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Tạm ẩn</span>
+                                    }
+                                </td>
+                                <td class="text-center pe-4 text-nowrap">
+                                    <button type="button"
+                                            class="btn btn-glass btn-sm me-1"
+                                            data-id="@dd.MaDiemDung"
+                                            data-ten="@dd.TenDiemDung"
+                                            data-diachi="@dd.DiaChi"
+                                            data-vido="@latStr"
+                                            data-kinhdo="@lngStr"
+                                            data-trangthai="@dd.TrangThai.ToString().ToLower()"
+                                            onclick="moModalSuaDiemDung(this)">
+                                        Sửa
+                                    </button>
+                                    <form action="@Url.Action("DiemDung_Delete", "Admin")" method="post" class="d-inline" onsubmit="return confirm('Xóa điểm dừng @dd.TenDiemDung?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@dd.MaDiemDung" />
+                                        <input type="hidden" name="returnMaChuyenDi" value="@returnMaChuyenDi" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" @(usedCount > 0 ? "disabled title='Đang được sử dụng trong lộ trình'" : "")>
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Modal thêm điểm dừng *@
+<div class="modal fade" id="modalThemDiemDung" tabindex="-1" aria-labelledby="modalThemDiemDungLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vth-modal-dark">
+            <form action="@Url.Action("DiemDung_Create", "Admin")" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnMaChuyenDi" value="@returnMaChuyenDi" />
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title text-white fw-bold" id="modalThemDiemDungLabel">Thêm Điểm Dừng Xe Khách</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label-vth">Tên điểm dừng <span class="text-danger">*</span></label>
+                        <input type="text" name="tenDiemDung" maxlength="150" required class="form-control form-control-vth" placeholder="VD: Bến xe Miền Đông Mới" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-vth">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+                        <input type="text" name="diaChi" maxlength="300" required class="form-control form-control-vth" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành..." />
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-vth">Vĩ độ (tùy chọn)</label>
+                            <input type="text" name="viDo" class="form-control form-control-vth" placeholder="VD: 10.879400" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-vth">Kinh độ (tùy chọn)</label>
+                            <input type="text" name="kinhDo" class="form-control form-control-vth" placeholder="VD: 106.813600" />
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="trangThai" id="createTrangThaiDiemDung" value="true" checked />
+                        <input type="hidden" name="trangThai" value="false" />
+                        <label class="form-check-label text-white small" for="createTrangThaiDiemDung">Đang hoạt động</label>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-gradient-brass">Lưu điểm dừng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@* Modal sửa điểm dừng *@
+<div class="modal fade" id="modalSuaDiemDung" tabindex="-1" aria-labelledby="modalSuaDiemDungLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vth-modal-dark">
+            <form action="@Url.Action("DiemDung_Edit", "Admin")" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maDiemDung" id="editMaDiemDung" />
+                <input type="hidden" name="returnMaChuyenDi" value="@returnMaChuyenDi" />
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title text-white fw-bold" id="modalSuaDiemDungLabel">Cập Nhật Điểm Dừng</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label-vth">Tên điểm dừng <span class="text-danger">*</span></label>
+                        <input type="text" name="tenDiemDung" id="editTenDiemDung" maxlength="150" required class="form-control form-control-vth" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-vth">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+                        <input type="text" name="diaChi" id="editDiaChiDiemDung" maxlength="300" required class="form-control form-control-vth" />
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-vth">Vĩ độ (tùy chọn)</label>
+                            <input type="text" name="viDo" id="editViDo" class="form-control form-control-vth" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-vth">Kinh độ (tùy chọn)</label>
+                            <input type="text" name="kinhDo" id="editKinhDo" class="form-control form-control-vth" />
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="trangThai" id="editTrangThaiDiemDung" value="true" />
+                        <input type="hidden" name="trangThai" value="false" />
+                        <label class="form-check-label text-white small" for="editTrangThaiDiemDung">Đang hoạt động</label>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-gradient-brass">Lưu cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/admin-lotrinh.js?v=20261215a")"></script>
+}

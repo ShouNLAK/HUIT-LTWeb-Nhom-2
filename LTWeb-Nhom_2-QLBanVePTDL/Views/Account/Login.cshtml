@@ -54,29 +54,81 @@
                             </div>
                         }
 
-                        <form action="@Url.Action("Login_Check", "Account")" method="post">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                        @if (ViewBag.GoogleKey != null)
+                        {
+                            <form method="post" action="@Url.Action("GoogleLink", "Account")">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="googleKey" value="@ViewBag.GoogleKey" />
+                                <p class="text-light">Liên kết Google với tài khoản khách hàng <strong>@ViewBag.Email</strong> để giữ lịch sử đặt vé.</p>
+                                <label class="form-label-vth" for="linkPassword">Mật khẩu hiện tại của Viet Travel Hub</label>
+                                <input class="form-control form-control-vth mb-3" id="linkPassword" name="password" type="password" autocomplete="current-password" maxlength="100" required />
+                                <button class="btn btn-gradient-brass w-100 mb-3" type="submit">Xác nhận liên kết Google</button>
+                                <a href="@Url.Action("Login", "Account")" class="text-warning small d-inline-block mb-3">Quay lại đăng nhập</a>
+                            </form>
+                        }
+                        else
+                        {
+                            <form action="@Url.Action("Login_Check", "Account")" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
 
-                            <div class="mb-3">
-                                <label class="form-label-vth">Tên đăng nhập hoặc Email <span class="text-danger">*</span></label>
-                                <input type="text" name="username" id="loginUsername" value="@ViewBag.Username" class="form-control form-control-vth" placeholder="nguyenvanan hoặc email..." maxlength="100" required autofocus />
-                            </div>
-
-                            <div class="mb-4">
-                                <label class="form-label-vth">Mật khẩu <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <input type="password" name="password" id="loginPassword" class="form-control form-control-vth" placeholder="Nhập mật khẩu..." maxlength="100" required />
-                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassLogin()" aria-label="Hiện mật khẩu">
-                                        <i class="bi bi-eye" id="eyeIcon"></i>
-                                    </button>
+                                <div class="mb-3">
+                                    <label class="form-label-vth">Tên đăng nhập hoặc Email <span class="text-danger">*</span></label>
+                                    <input type="text" name="username" id="loginUsername" value="@ViewBag.Username" class="form-control form-control-vth" placeholder="nguyenvanan hoặc email..." maxlength="100" required autofocus />
                                 </div>
-                            </div>
 
-                            <button type="submit" class="btn btn-gradient-brass w-100 py-3 fw-bold fs-6 mb-4">
-                                Đăng Nhập Ngay
-                            </button>
-                        </form>
+                                <div class="mb-4">
+                                    <label class="form-label-vth">Mật khẩu <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="password" name="password" id="loginPassword" class="form-control form-control-vth" placeholder="Nhập mật khẩu..." maxlength="100" required />
+                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassLogin()" aria-label="Hiện mật khẩu">
+                                            <i class="bi bi-eye" id="eyeIcon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-gradient-brass w-100 py-3 fw-bold fs-6 mb-4">
+                                    Đăng Nhập Ngay
+                                </button>
+                            </form>
+
+                            var googleClientId = System.Configuration.ConfigurationManager.AppSettings["GoogleClientId"];
+                            if (!string.IsNullOrWhiteSpace(googleClientId))
+                            {
+                                var nonce = Guid.NewGuid().ToString("N");
+                                Session["GoogleNonce"] = nonce;
+                                <div class="text-center text-secondary small mb-2">hoặc</div>
+                                <form id="googleLogin" class="mb-4 text-center" action="@Url.Action("GoogleLogin", "Account")" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                                    <input type="hidden" name="credential" />
+                                    <div id="googleButton" class="d-flex justify-content-center" data-client="@googleClientId" data-nonce="@nonce"></div>
+                                    <span id="googleFailure" class="text-warning small" hidden>Chưa tải được Google. Hãy thử tải lại trang.</span>
+                                </form>
+                                <script>
+                                    function showGoogleLogin() {
+                                        if (!window.google || !google.accounts || !google.accounts.id) return;
+                                        const button = document.getElementById('googleButton');
+                                        if (!button) return;
+                                        google.accounts.id.initialize({
+                                            client_id: button.dataset.client,
+                                            nonce: button.dataset.nonce,
+                                            callback: function (response) {
+                                                const form = document.getElementById('googleLogin');
+                                                form.elements.credential.value = response.credential;
+                                                form.submit();
+                                            }
+                                        });
+                                        google.accounts.id.renderButton(button, { theme: 'outline', size: 'large', shape: 'pill', locale: 'vi' });
+                                    }
+                                </script>
+                                <script async src="https://accounts.google.com/gsi/client?hl=vi" onload="showGoogleLogin()" onerror="document.getElementById('googleFailure').hidden=false"></script>
+                            }
+                            else if (Request.IsLocal)
+                            {
+                                <p class="text-secondary text-center small">Đăng nhập Google cần cấu hình GoogleClientId trong Web.config.</p>
+                            }
+                        }
 
                         @if (Request.IsLocal)
                         {

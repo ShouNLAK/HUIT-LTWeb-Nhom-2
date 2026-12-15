@@ -52,6 +52,9 @@
                 <a href="@Url.Action("ChuyenDi_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("ChuyenDi") ? "active" : "")">
                     Chuyến Đi
                 </a>
+                <a href="@Url.Action("LoTrinhXeKhach", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("LoTrinh") ? "active" : "")">
+                    Lộ Trình Xe
+                </a>
             }
             <a href="@Url.Action("HoaDon_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("HoaDon") ? "active" : "")">
                 Hóa Đơn &amp; Vé

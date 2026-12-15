@@ -2,8 +2,14 @@
 @{
     ViewBag.Title = "Chi Tiết Tàu Hỏa " + Model.SoHieuChuyen + " - Viet Travel Hub";
     var chuyenLienQuan = ViewBag.ChuyenLienQuan as List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>();
-    string ngayMacDinh = DateTime.Now.ToString("yyyy-MM-dd");
+    string ngayMacDinh;
+    LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.TryNormalizeFutureDate(Request.QueryString["date"], out ngayMacDinh);
+    var profile = LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.XacDinhCauHinhTau(Model);
     string tenHang = Model.tblHangVanChuyen != null ? Model.tblHangVanChuyen.TenHang : "Đường Sắt Việt Nam";
+}
+
+@section styles {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 }
 
 <div class="container-xxl py-4">
@@ -77,7 +83,7 @@
 
             <!-- 2. LỊCH DỪNG GA TRUNG GIAN -->
             <div class="card-vth p-4 mb-4 reveal">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <h5 class="text-white fw-bold mb-0">
                         <i class="bi bi-geo-alt-fill text-danger me-2"></i>Lịch Dừng Các Ga Trung Gian
                     </h5>
@@ -159,7 +165,58 @@
                 </div>
             </div>
 
-            <!-- 3. QUY ĐỊNH HÀNH LÝ VÀ CHÍNH SÁCH ĐỔI HOÀN VÉ -->
+            <!-- 3. NỘI THẤT 360° & MÔ PHỎNG HÀNH TRÌNH -->
+            <section class="card-vth p-3 p-md-4 mb-4 text-light" id="coachTour">
+                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-badge-3d text-warning me-2"></i>Nội thất toa tàu 360°</h5>
+                    <select id="coachType" aria-label="Loại toa" class="form-select form-select-vth form-select-sm w-auto">
+                        <option value="seat">Ghế ngồi mềm</option>
+                        @if (profile == "HP")
+                        {
+                            <option value="vip">Ghế VIP 2 + 1</option>
+                        }
+                        else
+                        {
+                            <option value="4">Khoang 4 giường</option>
+                            <option value="6">Khoang 6 giường</option>
+                            if (profile == "SAPAVIP")
+                            {
+                                <option value="2">Cabin VIP 2 giường</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <p class="small opacity-75">Mô hình 3D minh họa. Kéo để nhìn quanh hoặc dùng phím mũi tên khi chọn khung hình.</p>
+                <div id="coachScene" tabindex="0" aria-label="Không gian toa tàu" class="rounded-3 overflow-hidden bg-dark" style="height:clamp(280px,46vh,480px);touch-action:none;cursor:grab"></div>
+                <div class="d-flex align-items-center gap-2 mt-3 flex-wrap">
+                    <button type="button" id="coachSpin" class="btn btn-warning btn-sm">Tự xoay</button>
+                    <button type="button" id="coachHome" class="btn btn-outline-light btn-sm">Góc ban đầu</button>
+                    <label class="ms-auto small">Thu phóng <input type="range" min="45" max="95" value="78" id="coachZoom" style="direction:rtl;vertical-align:middle"></label>
+                </div>
+            </section>
+            <section id="railTrip" class="card-vth p-3 p-md-4 mb-4 text-light"
+                     data-from="@Model.MaDiemDi" data-to="@Model.MaDiemDen"
+                     data-start="@Model.GioKhoiHanh" data-end="@Model.GioDen" data-duration="@Model.ThoiGianDiChuyen">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-map text-warning me-2"></i>Mô phỏng hành trình @Model.SoHieuChuyen</h5>
+                    <span class="badge rounded-pill bg-warning text-dark">Mô phỏng · Không phải GPS</span>
+                </div>
+                <div id="railMap" style="height:clamp(280px,45vh,430px);isolation:isolate" class="rounded-3 mb-3" hidden></div>
+                <div id="railStatus" class="fw-bold text-info"></div>
+                <div class="d-flex align-items-center gap-3 my-2">
+                    <input id="railSeek" class="form-range" type="range" min="0" max="1000" value="0" aria-label="Tua hành trình mô phỏng">
+                    <strong id="railPercent" class="text-warning">0%</strong>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" id="railPlay" class="btn btn-warning btn-sm fw-bold">Chạy thử 60 giây</button>
+                    <button type="button" id="railReset" class="btn btn-outline-light btn-sm">Về đầu</button>
+                    <button type="button" id="railClock" class="btn btn-outline-info btn-sm">Theo ngày đặt vé</button>
+                </div>
+                <p class="small mt-3 mb-2 opacity-75" id="railNote">Đường nối và giờ qua ga chỉ để minh họa.</p>
+                <div id="railStops" class="list-group"></div>
+            </section>
+
+            <!-- 4. QUY ĐỊNH HÀNH LÝ VÀ CHÍNH SÁCH ĐỔI HOÀN VÉ -->
             <div class="row g-3 mb-4 reveal">
                 <div class="col-md-6">
                     <div class="card-vth p-4 h-100">
@@ -243,7 +300,7 @@
 
                 <div class="mb-3">
                     <label class="form-label-vth">Chọn ngày khởi hành</label>
-                    <input type="date" id="detailDepartureDate" class="form-control form-control-vth" value="@ngayMacDinh" min="@ngayMacDinh" max="@DateTime.Today.AddYears(2).ToString("yyyy-MM-dd")" onchange="capNhatNgaySeatMap(this.value)" />
+                    <input type="date" id="detailDepartureDate" class="form-control form-control-vth" value="@ngayMacDinh" min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddYears(2).ToString("yyyy-MM-dd")" onchange="capNhatNgaySeatMap(this.value)" />
                 </div>
 
                 <!-- NÚT 1: CHỌN CHỖ TRÊN SƠ ĐỒ SEATMAP -->
@@ -288,6 +345,10 @@
 </div>
 
 @section scripts {
+    <script defer src="@Url.Content("~/Scripts/three.min.js")"></script>
+    <script defer src="@Url.Content("~/Scripts/train-tour.js?v=20261215e")"></script>
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script defer src="@Url.Content("~/Scripts/train-trip.js?v=20261215e")"></script>
     <script>
         function capNhatNgaySeatMap(ngay) {
             var btn = document.getElementById('btnDetailSeatMap');

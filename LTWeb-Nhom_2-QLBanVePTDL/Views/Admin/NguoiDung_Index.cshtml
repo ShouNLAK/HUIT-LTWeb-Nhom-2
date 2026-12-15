@@ -69,8 +69,8 @@
                             <td>
                                 <div class="text-light small">@(anPii ? LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.MaskEmail(u.Email) : u.Email)</div>
                                 <div class="text-secondary" style="font-size: 0.75rem;">
-                                    SĐT: @(anPii ? LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.MaskPhone(u.SoDienThoai) : u.SoDienThoai) |
-                                    CCCD: @(anPii ? LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.MaskCccd(u.CCCD) : u.CCCD)
+                                    SĐT: @(anPii ? LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.MaskPhone(u.SoDienThoai) : (string.IsNullOrEmpty(u.SoDienThoai) ? "Chưa bổ sung" : u.SoDienThoai)) |
+                                    CCCD: @(anPii ? LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.MaskCccd(u.CCCD) : (string.IsNullOrEmpty(u.CCCD) ? "Chưa bổ sung" : u.CCCD))
                                 </div>
                             </td>
                             <td>

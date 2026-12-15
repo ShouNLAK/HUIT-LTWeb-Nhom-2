@@ -960,10 +960,11 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 if (doiLoaiPt)
                 {
                     bool daCoGiaoDich = db.tblGhes.Any(g => g.MaChuyenDi == found.MaChuyenDi && g.DaDat)
-                        || db.tblChiTietHoaDons.Any(ct => ct.MaChuyenDi == found.MaChuyenDi);
+                        || db.tblChiTietHoaDons.Any(ct => ct.MaChuyenDi == found.MaChuyenDi)
+                        || db.tblLoTrinhXeKhaches.Any(lt => lt.MaChuyenDi == found.MaChuyenDi);
                     if (daCoGiaoDich)
                     {
-                        TempData["Loi"] = "Không thể đổi loại phương tiện khi chuyến đi đã có ghế được đặt hoặc hóa đơn liên kết.";
+                        TempData["Loi"] = "Không thể đổi loại phương tiện khi chuyến đi đã có ghế đặt, hóa đơn hoặc lộ trình xe khách.";
                         return RedirectToAction("ChuyenDi_Index", new { loaiPT = found.MaLoaiPT });
                     }
                 }
@@ -1050,6 +1051,11 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
                 try
                 {
+                    var loTrinhs = db.tblLoTrinhXeKhaches.Where(lt => lt.MaChuyenDi == id).ToList();
+                    if (loTrinhs.Any())
+                    {
+                        db.tblLoTrinhXeKhaches.RemoveRange(loTrinhs);
+                    }
                     var ghes = db.tblGhes.Where(g => g.MaChuyenDi == id).ToList();
                     if (ghes.Any())
                     {
@@ -1512,7 +1518,6 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             }
             return RedirectToAction("LienHe_Index");
         }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult LienHe_XuLy(int id)
@@ -1527,7 +1532,6 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             }
             return RedirectToAction("LienHe_Index");
         }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult LienHe_Delete(int id)
@@ -1541,6 +1545,196 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 TempData["ThongBao"] = "Đã xóa tin nhắn liên hệ!";
             }
             return RedirectToAction("LienHe_Index");
+        }
+
+        [HttpGet]
+        public ActionResult LoTrinhXeKhach(int? maChuyenDi)
+        {
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
+
+            if (maChuyenDi.HasValue && maChuyenDi.Value > 0)
+            {
+                var chuyenYeuCau = db.tblChuyenDis.AsNoTracking().FirstOrDefault(c => c.MaChuyenDi == maChuyenDi.Value);
+                if (chuyenYeuCau == null)
+                {
+                    TempData["Loi"] = "Chuyến đi được chọn không tồn tại.";
+                    return RedirectToAction("LoTrinhXeKhach");
+                }
+                if (chuyenYeuCau.MaLoaiPT != LoTrinhXeKhachService.MaLoaiPhuongTienXeKhach)
+                {
+                    TempData["Loi"] = "Chức năng quản lý lộ trình chỉ áp dụng cho chuyến xe khách, không áp dụng cho máy bay hoặc tàu hỏa.";
+                    return RedirectToAction("LoTrinhXeKhach");
+                }
+            }
+
+            var dsChuyenXe = db.tblChuyenDis
+                .AsNoTracking()
+                .Include(c => c.tblHangVanChuyen)
+                .Include(c => c.tblDiaDiem)
+                .Include(c => c.tblDiaDiem1)
+                .Where(c => c.MaLoaiPT == LoTrinhXeKhachService.MaLoaiPhuongTienXeKhach)
+                .OrderBy(c => c.MaDiemDi)
+                .ThenBy(c => c.MaDiemDen)
+                .ThenBy(c => c.GioKhoiHanh)
+                .ToList();
+
+            var chuyenChon = (maChuyenDi.HasValue && maChuyenDi.Value > 0)
+                ? dsChuyenXe.FirstOrDefault(c => c.MaChuyenDi == maChuyenDi.Value)
+                : dsChuyenXe.FirstOrDefault();
+
+            var dsDiemDung = db.tblDiemDungXeKhaches
+                .AsNoTracking()
+                .OrderByDescending(d => d.TrangThai)
+                .ThenBy(d => d.TenDiemDung)
+                .ToList();
+
+            var soChuyenSuDung = db.tblLoTrinhXeKhaches
+                .AsNoTracking()
+                .GroupBy(l => l.MaDiemDung)
+                .Select(g => new { MaDiemDung = g.Key, SoChuyen = g.Select(x => x.MaChuyenDi).Distinct().Count() })
+                .ToDictionary(x => x.MaDiemDung, x => x.SoChuyen);
+
+            var soDiemTheoChuyen = db.tblLoTrinhXeKhaches
+                .AsNoTracking()
+                .GroupBy(l => l.MaChuyenDi)
+                .Select(g => new { MaChuyenDi = g.Key, SoDiem = g.Count() })
+                .ToDictionary(x => x.MaChuyenDi, x => x.SoDiem);
+
+            var vm = new AdminLoTrinhPageViewModel
+            {
+                DanhSachChuyenXeKhach = dsChuyenXe,
+                ChuyenDangChon = chuyenChon,
+                DanhSachDiemDung = dsDiemDung,
+                SoChuyenSuDungDiemDung = soChuyenSuDung,
+                SoDiemTheoChuyen = soDiemTheoChuyen,
+                LoTrinhHienTai = chuyenChon != null
+                    ? LoTrinhXeKhachService.LayLoTrinhHienThi(db, chuyenChon.MaChuyenDi, DateTime.Today.ToString("yyyy-MM-dd"), chiChuyenDangMo: false)
+                    : null
+            };
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult DiemDung_Create(string tenDiemDung, string diaChi, string viDo, string kinhDo, bool? trangThai, int? returnMaChuyenDi)
+        {
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
+
+            var ketQua = LoTrinhXeKhachService.ThemDiemDung(db, new DiemDungInputModel
+            {
+                TenDiemDung = tenDiemDung,
+                DiaChi = diaChi,
+                ViDoRaw = viDo,
+                KinhDoRaw = kinhDo,
+                TrangThai = trangThai ?? true
+            });
+
+            TempData[ketQua.ThanhCong ? "ThongBao" : "Loi"] = ketQua.ThongBao;
+            return RedirectToAction("LoTrinhXeKhach", new { maChuyenDi = returnMaChuyenDi });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult DiemDung_Edit(int maDiemDung, string tenDiemDung, string diaChi, string viDo, string kinhDo, bool? trangThai, int? returnMaChuyenDi)
+        {
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
+
+            var ketQua = LoTrinhXeKhachService.SuaDiemDung(db, new DiemDungInputModel
+            {
+                MaDiemDung = maDiemDung,
+                TenDiemDung = tenDiemDung,
+                DiaChi = diaChi,
+                ViDoRaw = viDo,
+                KinhDoRaw = kinhDo,
+                TrangThai = trangThai ?? false
+            });
+
+            TempData[ketQua.ThanhCong ? "ThongBao" : "Loi"] = ketQua.ThongBao;
+            return RedirectToAction("LoTrinhXeKhach", new { maChuyenDi = returnMaChuyenDi });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult DiemDung_Delete(int id, int? returnMaChuyenDi)
+        {
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
+
+            var ketQua = LoTrinhXeKhachService.XoaDiemDung(db, id);
+            TempData[ketQua.ThanhCong ? "ThongBao" : "Loi"] = ketQua.ThongBao;
+            return RedirectToAction("LoTrinhXeKhach", new { maChuyenDi = returnMaChuyenDi });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult LoTrinh_Luu(
+            int maChuyenDi,
+            int[] maDiemDung,
+            int[] thuTu,
+            int[] phutTuLucKhoiHanh,
+            int[] thoiGianDungPhut,
+            string[] loaiDiem,
+            string[] ghiChu)
+        {
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
+
+            int len = maDiemDung != null ? maDiemDung.Length : 0;
+            if (thuTu == null || phutTuLucKhoiHanh == null || thoiGianDungPhut == null || loaiDiem == null
+                || thuTu.Length != len || phutTuLucKhoiHanh.Length != len || thoiGianDungPhut.Length != len || loaiDiem.Length != len)
+            {
+                TempData["Loi"] = "Dữ liệu bảng lộ trình gửi lên không đồng bộ, vui lòng thử lại.";
+                return RedirectToAction("LoTrinhXeKhach", new { maChuyenDi = maChuyenDi > 0 ? (int?)maChuyenDi : null });
+            }
+
+            var items = new List<LoTrinhItemInputModel>(len);
+            for (int i = 0; i < len; i++)
+            {
+                items.Add(new LoTrinhItemInputModel
+                {
+                    MaDiemDung = maDiemDung[i],
+                    ThuTu = thuTu[i],
+                    PhutTuLucKhoiHanh = phutTuLucKhoiHanh[i],
+                    ThoiGianDungPhut = thoiGianDungPhut[i],
+                    LoaiDiem = loaiDiem[i],
+                    GhiChu = (ghiChu != null && i < ghiChu.Length) ? ghiChu[i] : null
+                });
+            }
+
+            var ketQua = LoTrinhXeKhachService.LuuLoTrinhChuyen(db, maChuyenDi, items);
+            if (ketQua.ThanhCong)
+            {
+                TempData["ThongBao"] = ketQua.ThongBao;
+                if (ketQua.DanhSachCanhBao != null && ketQua.DanhSachCanhBao.Count > 0)
+                {
+                    TempData["CanhBao"] = string.Join(" ", ketQua.DanhSachCanhBao);
+                }
+            }
+            else
+            {
+                TempData["Loi"] = ketQua.ThongBao;
+            }
+
+            var chuyenCheck = db.tblChuyenDis.AsNoTracking().FirstOrDefault(c => c.MaChuyenDi == maChuyenDi);
+            int? targetRedirect = (chuyenCheck != null && chuyenCheck.MaLoaiPT == LoTrinhXeKhachService.MaLoaiPhuongTienXeKhach)
+                ? (int?)maChuyenDi
+                : null;
+            return RedirectToAction("LoTrinhXeKhach", new { maChuyenDi = targetRedirect });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult LoTrinh_XoaTatCa(int maChuyenDi)
+        {
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
+
+            var ketQua = LoTrinhXeKhachService.XoaTatCaLoTrinhChuyen(db, maChuyenDi);
+            TempData[ketQua.ThanhCong ? "ThongBao" : "Loi"] = ketQua.ThongBao;
+
+            var chuyenCheck = db.tblChuyenDis.AsNoTracking().FirstOrDefault(c => c.MaChuyenDi == maChuyenDi);
+            int? targetRedirect = (chuyenCheck != null && chuyenCheck.MaLoaiPT == LoTrinhXeKhachService.MaLoaiPhuongTienXeKhach)
+                ? (int?)maChuyenDi
+                : null;
+            return RedirectToAction("LoTrinhXeKhach", new { maChuyenDi = targetRedirect });
         }
 
         protected override void Dispose(bool disposing)

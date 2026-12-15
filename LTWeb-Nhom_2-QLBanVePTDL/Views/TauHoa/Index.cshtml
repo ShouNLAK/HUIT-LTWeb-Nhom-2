@@ -196,10 +196,43 @@
             }
             else
             {
+                <section class="card-vth p-3 mb-3 text-light" id="trainAdvisor">
+                    <h5 class="fw-bold text-warning mb-1"><i class="bi bi-stars me-2"></i>Trợ lý chọn tàu</h5>
+                    <p class="small text-secondary mb-3">Chọn ga đi và ga đến ở trên để so sánh cùng tuyến. Trợ lý chỉ xét các chuyến trong danh sách bên dưới.</p>
+                    <div class="row g-2">
+                        <label class="col-sm-4 form-label-vth mb-0">Ưu tiên
+                            <select class="form-select form-select-vth mt-1" id="railGoal">
+                                <option value="balanced">Cân bằng giá và thời gian</option>
+                                <option value="price">Giá thấp nhất</option>
+                                <option value="time">Đi nhanh nhất</option>
+                            </select>
+                        </label>
+                        <label class="col-sm-4 form-label-vth mb-0">Giá cơ bản tối đa (đ/vé)
+                            <input class="form-control form-control-vth mt-1" id="railBudget" type="number" min="0" placeholder="Không giới hạn">
+                        </label>
+                        <label class="col-sm-4 form-label-vth mb-0">Loại chỗ
+                            <select class="form-select form-select-vth mt-1" id="railKind">
+                                <option value="">Bất kỳ</option>
+                                <option value="bed">Giường nằm</option>
+                                <option value="vip">Ghế VIP</option>
+                                <option value="pair">Cabin 2 giường</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                        <div class="form-check m-0">
+                            <input class="form-check-input" type="checkbox" id="railNight">
+                            <label class="form-check-label small text-light" for="railNight">Chỉ đi đêm (18h–6h)</label>
+                        </div>
+                        <button type="button" class="btn btn-warning btn-sm fw-bold" id="railSuggest">Gợi ý cho tôi</button>
+                    </div>
+                    <div id="railMatches" aria-live="polite"></div>
+                </section>
                 <div class="d-flex flex-column gap-3">
                     @foreach (var item in Model)
                     {
-                        <div class="ticket-item reveal">
+                        <div class="ticket-item reveal" data-profile="@LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.XacDinhCauHinhTau(item)"
+                             data-minutes-text="@item.ThoiGianDiChuyen" data-start="@item.GioKhoiHanh" data-free="@item.SoChoTrong">
                             <div class="row align-items-center g-3">
                                 <div class="col-md-3">
                                     <div class="d-flex flex-column gap-2">
@@ -247,7 +280,7 @@
                                     <div class="small text-secondary">Giá vé từ</div>
                                     <div class="fs-4 fw-bold text-brass mb-2">@item.GiaCoBan.ToString("N0") đ</div>
                                     <div class="d-flex justify-content-md-end gap-2">
-                                        <a href="@Url.Action("Details", "TauHoa", new { id = item.MaChuyenDi })" class="btn btn-glass btn-sm">Chi tiết</a>
+                                        <a href="@Url.Action("Details", "TauHoa", new { id = item.MaChuyenDi, date = dateVal })" class="btn btn-glass btn-sm">Chi tiết</a>
                                         <button type="button"
                                                 class="btn btn-gradient-success btn-sm"
                                                 data-seatmap="true"
@@ -272,3 +305,6 @@
     </div>
     </div>
 </div>
+@section scripts {
+    <script defer src="@Url.Content("~/Scripts/train-advisor.js?v=20261215e")"></script>
+}

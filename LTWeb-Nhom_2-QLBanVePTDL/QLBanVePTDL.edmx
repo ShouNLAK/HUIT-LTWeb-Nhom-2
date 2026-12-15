@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
   <!-- EF Runtime content -->
   <edmx:Runtime>
@@ -193,9 +193,9 @@
           <Property Name="MatKhau" Type="nvarchar" MaxLength="100" Nullable="false" />
           <Property Name="HoTen" Type="nvarchar" MaxLength="100" Nullable="false" />
           <Property Name="Email" Type="nvarchar" MaxLength="100" Nullable="false" />
-          <Property Name="SoDienThoai" Type="nvarchar" MaxLength="20" Nullable="false" />
-          <Property Name="CCCD" Type="nvarchar" MaxLength="20" Nullable="false" />
-          <Property Name="NgaySinh" Type="date" Nullable="false" />
+          <Property Name="SoDienThoai" Type="nvarchar" MaxLength="20" Nullable="true" />
+          <Property Name="CCCD" Type="nvarchar" MaxLength="20" Nullable="true" />
+          <Property Name="NgaySinh" Type="date" Nullable="true" />
           <Property Name="GioiTinh" Type="nvarchar" MaxLength="10" Nullable="false" />
           <Property Name="DiaChi" Type="nvarchar" MaxLength="255" Nullable="false" />
           <Property Name="AnhDaiDien" Type="nvarchar" MaxLength="255" Nullable="false" />
@@ -225,6 +225,7 @@
           <Property Name="HinhAnh" Type="nvarchar" MaxLength="255" Nullable="false" />
           <Property Name="NgayDang" Type="datetime" Nullable="false" />
           <Property Name="LuotXem" Type="int" Nullable="false" />
+          <Property Name="MaDiaDiem" Type="varchar" MaxLength="10" />
         </EntityType>
         <EntityType Name="tblTinhTrang">
           <Key>
@@ -269,6 +270,54 @@
           <Property Name="ThoiDiemGui" Type="datetime" Nullable="false" />
           <Property Name="ThoiDiemXuLy" Type="datetime" />
         </EntityType>
+        <EntityType Name="tblDiemDungXeKhach">
+          <Key>
+            <PropertyRef Name="MaDiemDung" />
+          </Key>
+          <Property Name="MaDiemDung" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="TenDiemDung" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="DiaChi" Type="nvarchar" MaxLength="300" Nullable="false" />
+          <Property Name="ViDo" Type="decimal" Precision="9" Scale="6" />
+          <Property Name="KinhDo" Type="decimal" Precision="9" Scale="6" />
+          <Property Name="TrangThai" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tblLoTrinhXeKhach">
+          <Key>
+            <PropertyRef Name="MaLoTrinh" />
+          </Key>
+          <Property Name="MaLoTrinh" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MaChuyenDi" Type="int" Nullable="false" />
+          <Property Name="MaDiemDung" Type="int" Nullable="false" />
+          <Property Name="ThuTu" Type="int" Nullable="false" />
+          <Property Name="PhutTuLucKhoiHanh" Type="int" Nullable="false" />
+          <Property Name="ThoiGianDungPhut" Type="int" Nullable="false" />
+          <Property Name="LoaiDiem" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="GhiChu" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <Association Name="FK_tblLoTrinhXeKhach_ChuyenDi">
+          <End Role="tblChuyenDi" Type="Self.tblChuyenDi" Multiplicity="1" />
+          <End Role="tblLoTrinhXeKhach" Type="Self.tblLoTrinhXeKhach" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tblChuyenDi">
+              <PropertyRef Name="MaChuyenDi" />
+            </Principal>
+            <Dependent Role="tblLoTrinhXeKhach">
+              <PropertyRef Name="MaChuyenDi" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tblLoTrinhXeKhach_DiemDung">
+          <End Role="tblDiemDungXeKhach" Type="Self.tblDiemDungXeKhach" Multiplicity="1" />
+          <End Role="tblLoTrinhXeKhach" Type="Self.tblLoTrinhXeKhach" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tblDiemDungXeKhach">
+              <PropertyRef Name="MaDiemDung" />
+            </Principal>
+            <Dependent Role="tblLoTrinhXeKhach">
+              <PropertyRef Name="MaDiemDung" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_CTHD_NguoiCheckIn">
           <End Role="tblNguoiDung" Type="Self.tblNguoiDung" Multiplicity="0..1" />
           <End Role="tblChiTietHoaDon" Type="Self.tblChiTietHoaDon" Multiplicity="*" />
@@ -565,6 +614,16 @@
           <EntitySet Name="tblTuyenDuong" EntityType="Self.tblTuyenDuong" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tblVaiTro" EntityType="Self.tblVaiTro" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tblYeuCauHoanTien" EntityType="Self.tblYeuCauHoanTien" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tblDiemDungXeKhach" EntityType="Self.tblDiemDungXeKhach" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tblLoTrinhXeKhach" EntityType="Self.tblLoTrinhXeKhach" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_tblLoTrinhXeKhach_ChuyenDi" Association="Self.FK_tblLoTrinhXeKhach_ChuyenDi">
+            <End Role="tblChuyenDi" EntitySet="tblChuyenDi" />
+            <End Role="tblLoTrinhXeKhach" EntitySet="tblLoTrinhXeKhach" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tblLoTrinhXeKhach_DiemDung" Association="Self.FK_tblLoTrinhXeKhach_DiemDung">
+            <End Role="tblDiemDungXeKhach" EntitySet="tblDiemDungXeKhach" />
+            <End Role="tblLoTrinhXeKhach" EntitySet="tblLoTrinhXeKhach" />
+          </AssociationSet>
           <AssociationSet Name="FK_CTHD_NguoiCheckIn" Association="Self.FK_CTHD_NguoiCheckIn">
             <End Role="tblNguoiDung" EntitySet="tblNguoiDung" />
             <End Role="tblChiTietHoaDon" EntitySet="tblChiTietHoaDon" />
@@ -726,6 +785,7 @@
           <NavigationProperty Name="tblHangVanChuyen" Relationship="Self.FK_tblChuyenDi_Hang" FromRole="tblChuyenDi" ToRole="tblHangVanChuyen" />
           <NavigationProperty Name="tblLoaiPhuongTien" Relationship="Self.FK_tblChuyenDi_LoaiPT" FromRole="tblChuyenDi" ToRole="tblLoaiPhuongTien" />
           <NavigationProperty Name="tblGhes" Relationship="Self.FK_tblGhe_ChuyenDi" FromRole="tblChuyenDi" ToRole="tblGhe" />
+          <NavigationProperty Name="tblLoTrinhXeKhaches" Relationship="Self.FK_tblLoTrinhXeKhach_ChuyenDi" FromRole="tblChuyenDi" ToRole="tblLoTrinhXeKhach" />
         </EntityType>
         <EntityType Name="tblDiaDiem">
           <Key>
@@ -885,9 +945,9 @@
           <Property Name="MatKhau" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="HoTen" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Email" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="SoDienThoai" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="CCCD" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="NgaySinh" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="SoDienThoai" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="true" />
+          <Property Name="CCCD" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="true" />
+          <Property Name="NgaySinh" Type="DateTime" Nullable="true" Precision="0" />
           <Property Name="GioiTinh" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="DiaChi" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="AnhDaiDien" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
@@ -922,6 +982,7 @@
           <Property Name="HinhAnh" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="NgayDang" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="LuotXem" Type="Int32" Nullable="false" />
+          <Property Name="MaDiaDiem" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
         </EntityType>
         <EntityType Name="tblTinhTrang">
           <Key>
@@ -1249,6 +1310,57 @@
           <NavigationProperty Name="tblHoaDon" Relationship="Self.FK_YeuCauHoan_HoaDon" FromRole="tblYeuCauHoanTien" ToRole="tblHoaDon" />
           <NavigationProperty Name="tblNguoiDung" Relationship="Self.FK_YeuCauHoan_NguoiXuLy" FromRole="tblYeuCauHoanTien" ToRole="tblNguoiDung" />
         </EntityType>
+        <EntityType Name="tblDiemDungXeKhach">
+          <Key>
+            <PropertyRef Name="MaDiemDung" />
+          </Key>
+          <Property Name="MaDiemDung" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="TenDiemDung" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="DiaChi" Type="String" MaxLength="300" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ViDo" Type="Decimal" Precision="9" Scale="6" />
+          <Property Name="KinhDo" Type="Decimal" Precision="9" Scale="6" />
+          <Property Name="TrangThai" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="tblLoTrinhXeKhaches" Relationship="Self.FK_tblLoTrinhXeKhach_DiemDung" FromRole="tblDiemDungXeKhach" ToRole="tblLoTrinhXeKhach" />
+        </EntityType>
+        <EntityType Name="tblLoTrinhXeKhach">
+          <Key>
+            <PropertyRef Name="MaLoTrinh" />
+          </Key>
+          <Property Name="MaLoTrinh" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MaChuyenDi" Type="Int32" Nullable="false" />
+          <Property Name="MaDiemDung" Type="Int32" Nullable="false" />
+          <Property Name="ThuTu" Type="Int32" Nullable="false" />
+          <Property Name="PhutTuLucKhoiHanh" Type="Int32" Nullable="false" />
+          <Property Name="ThoiGianDungPhut" Type="Int32" Nullable="false" />
+          <Property Name="LoaiDiem" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="GhiChu" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="tblChuyenDi" Relationship="Self.FK_tblLoTrinhXeKhach_ChuyenDi" FromRole="tblLoTrinhXeKhach" ToRole="tblChuyenDi" />
+          <NavigationProperty Name="tblDiemDungXeKhach" Relationship="Self.FK_tblLoTrinhXeKhach_DiemDung" FromRole="tblLoTrinhXeKhach" ToRole="tblDiemDungXeKhach" />
+        </EntityType>
+        <Association Name="FK_tblLoTrinhXeKhach_ChuyenDi">
+          <End Role="tblChuyenDi" Type="Self.tblChuyenDi" Multiplicity="1" />
+          <End Role="tblLoTrinhXeKhach" Type="Self.tblLoTrinhXeKhach" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tblChuyenDi">
+              <PropertyRef Name="MaChuyenDi" />
+            </Principal>
+            <Dependent Role="tblLoTrinhXeKhach">
+              <PropertyRef Name="MaChuyenDi" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tblLoTrinhXeKhach_DiemDung">
+          <End Role="tblDiemDungXeKhach" Type="Self.tblDiemDungXeKhach" Multiplicity="1" />
+          <End Role="tblLoTrinhXeKhach" Type="Self.tblLoTrinhXeKhach" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tblDiemDungXeKhach">
+              <PropertyRef Name="MaDiemDung" />
+            </Principal>
+            <Dependent Role="tblLoTrinhXeKhach">
+              <PropertyRef Name="MaDiemDung" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <EntityContainer Name="QLBanVePTDLEntities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="tblChiTietHoaDons" EntityType="Self.tblChiTietHoaDon" />
           <EntitySet Name="tblChinhSachHoans" EntityType="Self.tblChinhSachHoan" />
@@ -1269,6 +1381,16 @@
           <EntitySet Name="tblTuyenDuongs" EntityType="Self.tblTuyenDuong" />
           <EntitySet Name="tblVaiTroes" EntityType="Self.tblVaiTro" />
           <EntitySet Name="tblYeuCauHoanTiens" EntityType="Self.tblYeuCauHoanTien" />
+          <EntitySet Name="tblDiemDungXeKhaches" EntityType="Self.tblDiemDungXeKhach" />
+          <EntitySet Name="tblLoTrinhXeKhaches" EntityType="Self.tblLoTrinhXeKhach" />
+          <AssociationSet Name="FK_tblLoTrinhXeKhach_ChuyenDi" Association="Self.FK_tblLoTrinhXeKhach_ChuyenDi">
+            <End Role="tblChuyenDi" EntitySet="tblChuyenDis" />
+            <End Role="tblLoTrinhXeKhach" EntitySet="tblLoTrinhXeKhaches" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tblLoTrinhXeKhach_DiemDung" Association="Self.FK_tblLoTrinhXeKhach_DiemDung">
+            <End Role="tblDiemDungXeKhach" EntitySet="tblDiemDungXeKhaches" />
+            <End Role="tblLoTrinhXeKhach" EntitySet="tblLoTrinhXeKhaches" />
+          </AssociationSet>
           <AssociationSet Name="FK_CTHD_NguoiCheckIn" Association="Self.FK_CTHD_NguoiCheckIn">
             <End Role="tblNguoiDung" EntitySet="tblNguoiDungs" />
             <End Role="tblChiTietHoaDon" EntitySet="tblChiTietHoaDons" />
@@ -1601,6 +1723,7 @@
                 <ScalarProperty Name="HinhAnh" ColumnName="HinhAnh" />
                 <ScalarProperty Name="NgayDang" ColumnName="NgayDang" />
                 <ScalarProperty Name="LuotXem" ColumnName="LuotXem" />
+                <ScalarProperty Name="MaDiaDiem" ColumnName="MaDiaDiem" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -1648,6 +1771,32 @@
                 <ScalarProperty Name="MaNDXuLy" ColumnName="MaNDXuLy" />
                 <ScalarProperty Name="ThoiDiemGui" ColumnName="ThoiDiemGui" />
                 <ScalarProperty Name="ThoiDiemXuLy" ColumnName="ThoiDiemXuLy" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tblDiemDungXeKhaches">
+            <EntityTypeMapping TypeName="QLBanVePTDLModel.tblDiemDungXeKhach">
+              <MappingFragment StoreEntitySet="tblDiemDungXeKhach">
+                <ScalarProperty Name="MaDiemDung" ColumnName="MaDiemDung" />
+                <ScalarProperty Name="TenDiemDung" ColumnName="TenDiemDung" />
+                <ScalarProperty Name="DiaChi" ColumnName="DiaChi" />
+                <ScalarProperty Name="ViDo" ColumnName="ViDo" />
+                <ScalarProperty Name="KinhDo" ColumnName="KinhDo" />
+                <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tblLoTrinhXeKhaches">
+            <EntityTypeMapping TypeName="QLBanVePTDLModel.tblLoTrinhXeKhach">
+              <MappingFragment StoreEntitySet="tblLoTrinhXeKhach">
+                <ScalarProperty Name="MaLoTrinh" ColumnName="MaLoTrinh" />
+                <ScalarProperty Name="MaChuyenDi" ColumnName="MaChuyenDi" />
+                <ScalarProperty Name="MaDiemDung" ColumnName="MaDiemDung" />
+                <ScalarProperty Name="ThuTu" ColumnName="ThuTu" />
+                <ScalarProperty Name="PhutTuLucKhoiHanh" ColumnName="PhutTuLucKhoiHanh" />
+                <ScalarProperty Name="ThoiGianDungPhut" ColumnName="ThoiGianDungPhut" />
+                <ScalarProperty Name="LoaiDiem" ColumnName="LoaiDiem" />
+                <ScalarProperty Name="GhiChu" ColumnName="GhiChu" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

@@ -11,6 +11,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
         public string GhiChu { get; set; }
         public int? MaPTTT { get; set; }
         public bool DongYDieuKhoan { get; set; }
+        public bool LuuLienHe { get; set; }
         public decimal? TongHienThi { get; set; }
         public string MaGuiForm { get; set; }
     }

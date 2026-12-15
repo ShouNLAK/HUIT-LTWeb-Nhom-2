@@ -1,7 +1,12 @@
-﻿@model LTWeb_Nhom_2_QLBanVePTDL.tblTinTuc
+@model LTWeb_Nhom_2_QLBanVePTDL.tblTinTuc
 @{
     ViewBag.Title = Model.TieuDe + " - Cẩm Nang Viet Travel Hub";
     var tinKhac = ViewBag.TinKhac as List<LTWeb_Nhom_2_QLBanVePTDL.tblTinTuc> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblTinTuc>();
+    var diemDen = ViewBag.DiemDen as LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem;
+    bool coMayBay = ViewBag.CoMayBay == null || (bool)ViewBag.CoMayBay;
+    bool coTauHoa = ViewBag.CoTauHoa == null || (bool)ViewBag.CoTauHoa;
+    bool coXeKhach = ViewBag.CoXeKhach == null || (bool)ViewBag.CoXeKhach;
+    object routeTo = diemDen != null ? (object)new { to = diemDen.MaDiaDiem } : null;
     string anhBia = !string.IsNullOrEmpty(Model.HinhAnh) ? Url.Content("~/" + Model.HinhAnh) : Url.Content("~/Content/img/Phu-Quoc.jpg");
     string[] paragraphs = (Model.NoiDung ?? "").Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
 }
@@ -88,9 +93,46 @@
                 }
 
                 <div class="p-3 rounded-4 mt-4" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(14, 165, 233, 0.12)); border: 1px solid rgba(245, 158, 11, 0.3);">
-                    <div class="text-warning fw-bold small mb-1">Lên kế hoạch ngay</div>
-                    <p class="text-secondary small mb-3">Đặt vé máy bay, tàu hỏa hoặc xe Limousine tuyến này với sơ đồ ghế trực quan.</p>
-                    <a href="@Url.Action("Index", "MayBay")" class="btn btn-gradient-primary btn-sm w-100">Tìm chuyến khởi hành</a>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                        <div class="text-warning fw-bold small">Lên kế hoạch ngay</div>
+                        @if (diemDen != null)
+                        {
+                            <span class="vth-weather-inline d-none" data-weather-code="@diemDen.MaDiaDiem" data-weather-name="@diemDen.TenDiaDiem" data-weather-mode="inline"></span>
+                        }
+                    </div>
+                    @if (diemDen != null)
+                    {
+                        <p class="text-secondary small mb-3">
+                            Chọn phương tiện để xem ngay các chuyến đi đến <strong class="text-white">@diemDen.TenDiaDiem (@diemDen.MaDiaDiem)</strong>:
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-secondary small mb-3">Chọn phương tiện để tìm chuyến và đặt vé với sơ đồ ghế trực quan:</p>
+                    }
+                    <div class="d-grid gap-2">
+                        @if (coMayBay)
+                        {
+                            <a href="@Url.Action("Index", "MayBay", routeTo)" class="btn btn-gradient-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-airplane"></i>
+                                <span>Đặt vé Máy bay@(diemDen != null ? " đến " + diemDen.TenDiaDiem : "")</span>
+                            </a>
+                        }
+                        @if (coTauHoa)
+                        {
+                            <a href="@Url.Action("Index", "TauHoa", routeTo)" class="btn btn-gradient-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-train-front"></i>
+                                <span>Đặt vé Tàu hỏa@(diemDen != null ? " đến " + diemDen.TenDiaDiem : "")</span>
+                            </a>
+                        }
+                        @if (coXeKhach)
+                        {
+                            <a href="@Url.Action("Index", "XeKhach", routeTo)" class="btn btn-gradient-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-bus-front"></i>
+                                <span>Đặt vé Xe khách@(diemDen != null ? " đến " + diemDen.TenDiaDiem : "")</span>
+                            </a>
+                        }
+                    </div>
                 </div>
             </div>
         </div>

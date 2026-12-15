@@ -363,6 +363,16 @@
                             </div>
                         </div>
 
+                        @if (user != null && (user.SoDienThoai == null || user.CCCD == null))
+                        {
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="LuuLienHe" name="LuuLienHe" value="true" />
+                                <label class="form-check-label small text-info" for="LuuLienHe">
+                                    Lưu SĐT và CCCD này vào hồ sơ tài khoản cho những lần đặt vé sau
+                                </label>
+                            </div>
+                        }
+
                         <div class="form-check mb-4">
                             <input class="form-check-input @(!string.IsNullOrEmpty(layLoi("DongYDieuKhoan")) ? "is-invalid" : "")"
                                    type="checkbox"

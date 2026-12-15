@@ -95,7 +95,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             return View(list);
         }
 
-        public ActionResult Details(int? id)
+        public ActionResult Details(int? id, string date)
         {
             if (!id.HasValue || id.Value <= 0)
             {
@@ -130,6 +130,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 lienQuan.AddRange(cungLoai);
             }
             SoDoCho.DongBoDanhSach(db, lienQuan.Concat(new[] { chuyen }));
+            VnValidation.TryNormalizeFutureDate(date, out string ngayHopLe);
+            ViewBag.Date = ngayHopLe;
             ViewBag.ChuyenLienQuan = lienQuan;
 
             return View(chuyen);

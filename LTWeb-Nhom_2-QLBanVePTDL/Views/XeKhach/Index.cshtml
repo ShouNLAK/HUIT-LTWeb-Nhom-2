@@ -1,18 +1,27 @@
 @model IEnumerable<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>
+@using System.Globalization
 @{
     ViewBag.Title = "Đặt Vé Xe Khách & Limousine VIP - Viet Travel Hub";
     var diaDiems = ViewBag.DiaDiems as List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem>();
     var nhaXes = ViewBag.NhaXes as List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen>();
     string fromVal = ViewBag.From ?? "";
     string toVal = ViewBag.To ?? "";
-    string dateVal = ViewBag.Date ?? DateTime.Now.ToString("yyyy-MM-dd");
+    string minDate = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string maxDate = DateTime.Today.AddYears(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    bool dateInvalid = ViewBag.DateInvalid == true;
+    string dateError = ViewBag.DateError as string;
+    string dateRaw = ViewBag.DateRaw as string ?? "";
+    string dateVal = dateInvalid ? "" : (!string.IsNullOrWhiteSpace(ViewBag.Date as string) ? ViewBag.Date.ToString() : minDate);
     string nhaXeVal = ViewBag.NhaXe ?? "";
     string giaVal = ViewBag.Gia ?? "";
     string gioVal = ViewBag.Gio ?? "";
     string loaiXeVal = ViewBag.LoaiXe ?? "";
     string sortVal = ViewBag.Sort ?? "";
     string qVal = ViewBag.Q ?? "";
-    string minDate = DateTime.Now.ToString("yyyy-MM-dd");
+}
+
+@section styles {
+    <link href="@Url.Content("~/Content/xekhach-sosanh.css?v=20261215f")" rel="stylesheet" />
 }
 
 <div class="container-xxl py-4">
@@ -62,8 +71,8 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label-vth">Ngày khởi hành</label>
-                    <input type="date" name="date" value="@dateVal" min="@minDate" max="@DateTime.Today.AddYears(2).ToString("yyyy-MM-dd")" class="form-control form-control-vth" />
+                    <label class="form-label-vth" for="busSearchDate">Ngày khởi hành</label>
+                    <input type="date" id="busSearchDate" name="date" value="@dateVal" min="@minDate" max="@maxDate" class="form-control form-control-vth" />
                 </div>
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-gradient-brass w-100 py-2">
@@ -85,12 +94,21 @@
                 </div>
             }
             <div class="row g-2 mt-2 pt-2 border-top border-secondary border-opacity-25 align-items-center">
-                <div class="col-md-9">
+                <div class="col-md-8">
                     <input type="search" name="q" value="@qVal" maxlength="100" class="form-control form-control-sm form-control-vth" placeholder="Tìm theo mã chuyến, tên tuyến, dòng xe (Limousine, Cabin VIP), nhà xe..." />
                 </div>
-                <div class="col-md-3 text-md-end small text-secondary">
-                    Tìm theo tên, nhà xe, dòng xe
+                <div class="col-md-4 text-md-end">
+                    <a id="btnBusSuggestSearch"
+                       href="@Url.Action("GoiY", "XeKhach", new { from = fromVal, to = toVal, date = string.IsNullOrEmpty(dateVal) ? null : dateVal, nhaXe = nhaXeVal, gio = gioVal, loaiXe = loaiXeVal })"
+                       class="btn btn-glass btn-sm text-warning border-warning border-opacity-50 w-100 w-md-auto">
+                        <i class="bi bi-sliders2-vertical"></i>
+                        <span>Gợi ý chuyến xe phù hợp</span>
+                    </a>
                 </div>
+            </div>
+            <div id="busIndexDateError" class="alert alert-danger py-2 px-3 small mt-3 mb-0 @(dateInvalid ? "" : "d-none")" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                <span id="busIndexDateErrorText">@(!string.IsNullOrEmpty(dateError) ? (dateError + (string.IsNullOrEmpty(dateRaw) ? "" : " (Giá trị đã nhập: " + dateRaw + ")")) : "")</span>
             </div>
         </form>
     </div>
@@ -100,7 +118,7 @@
             <div class="card-vth p-4" data-vth-swap="sidebar">
                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
                     <h6 class="text-white fw-bold mb-0">Bộ Lọc Nhà Xe</h6>
-                    <a href="@Url.Action("Index", "XeKhach")" class="small text-warning text-decoration-none" data-vth-partial="true">Đặt lại</a>
+                    <a href="@Url.Action("Index", "XeKhach", new { date = string.IsNullOrEmpty(dateVal) ? null : dateVal })" class="small text-warning text-decoration-none" data-vth-partial="true">Đặt lại</a>
                 </div>
 
                 <div class="mb-4">
@@ -185,10 +203,17 @@
         </div>
 
         <div class="col-lg-9">
-            <div id="vthResultsPane" data-vth-swap="results" class="vth-partial-pane">
+            <div id="vthResultsPane" data-vth-swap="results" data-compare-date="@dateVal" data-compare-url="@Url.Action("SoSanh", "XeKhach")" class="vth-partial-pane">
+            <div id="busCompareMeta" class="d-none" data-compare-date="@dateVal" data-compare-url="@Url.Action("SoSanh", "XeKhach")"></div>
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div class="small text-secondary">
                     Tìm thấy <strong class="text-white">@(Model != null ? Model.Count() : 0)</strong> chuyến xe phù hợp
+                    <span class="mx-2 opacity-50">|</span>
+                    <a id="linkBusSuggestResults"
+                       href="@Url.Action("GoiY", "XeKhach", new { from = fromVal, to = toVal, date = string.IsNullOrEmpty(dateVal) ? null : dateVal, nhaXe = nhaXeVal, gio = gioVal, loaiXe = loaiXeVal })"
+                       class="text-warning fw-semibold text-decoration-none">
+                        <i class="bi bi-stars me-1"></i>Gợi ý chuyến xe phù hợp
+                    </a>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="@Url.Action("Index", "XeKhach", new { from = fromVal, to = toVal, date = dateVal, nhaXe = nhaXeVal, gia = giaVal, gio = gioVal, loaiXe = loaiXeVal, sort = "", q = qVal })"
@@ -208,7 +233,7 @@
                 <div class="card-vth p-5 text-center">
                     <h4 class="text-white fw-bold mb-2">Không tìm thấy chuyến xe khách nào</h4>
                     <p class="text-secondary small mb-4">Vui lòng đổi điểm đón/trả hoặc đặt lại bộ lọc để xem toàn bộ lịch xe chạy.</p>
-                    <a href="@Url.Action("Index", "XeKhach")" class="btn btn-gradient-brass" data-vth-partial="true">Xem tất cả nhà xe</a>
+                    <a href="@Url.Action("Index", "XeKhach", new { date = string.IsNullOrEmpty(dateVal) ? null : dateVal })" class="btn btn-gradient-brass" data-vth-partial="true">Xem tất cả nhà xe</a>
                 </div>
             }
             else
@@ -220,8 +245,14 @@
                         string hangLogo = (item.tblHangVanChuyen != null && !string.IsNullOrEmpty(item.tblHangVanChuyen.Logo))
                             ? item.tblHangVanChuyen.Logo
                             : (!string.IsNullOrEmpty(item.HinhAnh) ? item.HinhAnh : "Content/img/Phuong-Trang.png");
+                        string tenDiemDi = item.tblDiaDiem1 != null && !string.IsNullOrWhiteSpace(item.tblDiaDiem1.TenDiaDiem)
+                            ? item.tblDiaDiem1.TenDiaDiem
+                            : item.MaDiemDi;
+                        string tenDiemDen = item.tblDiaDiem != null && !string.IsNullOrWhiteSpace(item.tblDiaDiem.TenDiaDiem)
+                            ? item.tblDiaDiem.TenDiaDiem
+                            : item.MaDiemDen;
 
-                        <div class="ticket-item reveal">
+                        <div class="ticket-item reveal" data-trip-id="@item.MaChuyenDi">
                             <div class="row align-items-center g-3">
                                 <div class="col-md-3">
                                     <div class="d-flex flex-column gap-2">
@@ -268,10 +299,25 @@
                                 <div class="col-md-4 text-md-end">
                                     <div class="small text-secondary">Giá vé trọn gói</div>
                                     <div class="fs-4 fw-bold text-brass mb-2">@item.GiaCoBan.ToString("N0") đ</div>
-                                    <div class="d-flex justify-content-md-end gap-2">
-                                        <a href="@Url.Action("Details", "XeKhach", new { id = item.MaChuyenDi })" class="btn btn-glass btn-sm">Chi tiết</a>
+                                    <div class="d-flex justify-content-md-end align-items-center flex-wrap gap-2">
+                                        <label class="vth-compare-toggle" title="Chọn để so sánh chuyến xe">
+                                            <input type="checkbox"
+                                                   class="vth-compare-checkbox"
+                                                   data-id="@item.MaChuyenDi"
+                                                   data-name="@item.TenChuyenDi"
+                                                   data-code="@item.SoHieuChuyen"
+                                                   data-carrier="@hangTen"
+                                                   data-from="@item.MaDiemDi"
+                                                   data-to="@item.MaDiemDen"
+                                                   data-route-label="@tenDiemDi → @tenDiemDen"
+                                                   data-depart="@item.GioKhoiHanh"
+                                                   data-date="@dateVal" />
+                                            <span>So sánh</span>
+                                        </label>
+                                        <a href="@Url.Action("Details", "XeKhach", new { id = item.MaChuyenDi, date = string.IsNullOrEmpty(dateVal) ? null : dateVal })" class="btn btn-glass btn-sm js-bus-detail-link">Chi tiết</a>
                                         <button type="button"
                                                 class="btn btn-gradient-brass btn-sm"
+                                                @(dateInvalid ? "disabled" : "")
                                                 data-seatmap="true"
                                                 data-loai="bus"
                                                 data-id="@item.MaChuyenDi"
@@ -294,3 +340,160 @@
     </div>
     </div>
 </div>
+
+<div id="busCompareBar" class="vth-compare-bar" aria-hidden="true" role="region" aria-label="Thanh so sánh chuyến xe khách">
+    <div class="container-xxl">
+        <div class="vth-compare-bar-inner">
+            <div class="vth-compare-bar-meta">
+                <span id="busCompareCountBadge" class="vth-compare-count-badge">So sánh (0/3 chuyến)</span>
+                <span id="busCompareRouteInfo" class="vth-compare-route-info">Chọn 2 đến 3 chuyến cùng tuyến</span>
+                <span id="busCompareHint" class="small text-warning d-none"></span>
+            </div>
+            <div id="busCompareChips" class="vth-compare-chips"></div>
+            <div class="vth-compare-bar-actions">
+                <button type="button" id="busCompareClearBtn" class="btn btn-glass btn-sm">Xóa tất cả</button>
+                <button type="button" id="busCompareSubmitBtn" class="btn btn-gradient-brass btn-sm" disabled>
+                    <i class="bi bi-layout-split"></i>
+                    <span>So sánh ngay</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/xekhach-sosanh.js?v=20261215e")"></script>
+    <script>
+        (function () {
+            var btn = document.getElementById("btnBusSuggestSearch");
+            var form = document.querySelector("form[data-vth-sync-form]");
+            var dateInput = document.getElementById("busSearchDate");
+            var errBox = document.getElementById("busIndexDateError");
+            var errText = document.getElementById("busIndexDateErrorText");
+            if (!form) return;
+
+            function isValidCalendarDate(raw) {
+                var m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(String(raw || ""));
+                if (!m) return false;
+                var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+                var dt = new Date(Date.UTC(y, mo - 1, d));
+                return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === mo && dt.getUTCDate() === d;
+            }
+
+            function validateDateValue(raw) {
+                if (!raw || !isValidCalendarDate(raw)) {
+                    return { ok: false, message: "Vui lòng chọn ngày khởi hành hợp lệ (định dạng yyyy-MM-dd)." };
+                }
+                var minD = dateInput ? dateInput.getAttribute("min") : "";
+                var maxD = dateInput ? dateInput.getAttribute("max") : "";
+                if (minD && raw < minD) {
+                    return { ok: false, message: "Ngày khởi hành không được nằm trong quá khứ. Vui lòng chọn từ ngày hôm nay trở đi." };
+                }
+                if (maxD && raw > maxD) {
+                    return { ok: false, message: "Ngày khởi hành vượt quá giới hạn đặt trước (tối đa 2 năm)." };
+                }
+                return { ok: true, value: raw };
+            }
+
+            function setLinkQueryDate(link, val) {
+                if (!link) return;
+                try {
+                    var u = new URL(link.getAttribute("href"), window.location.origin);
+                    if (val) u.searchParams.set("date", val);
+                    else u.searchParams.delete("date");
+                    link.setAttribute("href", u.pathname + u.search + u.hash);
+                } catch (err) { }
+            }
+
+            function syncSuggestHref(link) {
+                if (!link) return;
+                try {
+                    var target = new URL(link.getAttribute("href"), window.location.origin);
+                    ["from", "to", "date", "nhaXe", "gio", "loaiXe"].forEach(function (name) {
+                        var el = form.querySelector("[name='" + name + "']");
+                        if (el) {
+                            if (el.value) target.searchParams.set(name, el.value);
+                            else target.searchParams.delete(name);
+                        }
+                    });
+                    link.setAttribute("href", target.pathname + target.search + target.hash);
+                } catch (err) { }
+            }
+
+            function syncAllPageDates(rawDate, updateHistory) {
+                var check = validateDateValue(rawDate);
+                var validVal = check.ok ? check.value : "";
+
+                if (errBox && errText) {
+                    if (!check.ok) {
+                        errText.textContent = check.message;
+                        errBox.classList.remove("d-none");
+                    } else {
+                        errText.textContent = "";
+                        errBox.classList.add("d-none");
+                    }
+                }
+
+                var pane = document.getElementById("vthResultsPane");
+                var meta = document.getElementById("busCompareMeta");
+                if (pane) pane.setAttribute("data-compare-date", validVal);
+                if (meta) meta.setAttribute("data-compare-date", validVal);
+
+                document.querySelectorAll(".js-bus-detail-link").forEach(function (a) {
+                    setLinkQueryDate(a, validVal);
+                });
+                document.querySelectorAll("#vthResultsPane [data-seatmap], form[data-vth-sync-form] ~ .row [data-seatmap]").forEach(function (seatBtn) {
+                    seatBtn.setAttribute("data-ngay", validVal);
+                    seatBtn.disabled = !check.ok;
+                });
+                document.querySelectorAll(".vth-compare-checkbox").forEach(function (cb) {
+                    cb.setAttribute("data-date", validVal);
+                });
+                document.querySelectorAll('[data-vth-partial-zone="xekhach"] a[data-vth-partial="true"]').forEach(function (filterLink) {
+                    setLinkQueryDate(filterLink, validVal);
+                });
+                setLinkQueryDate(btn, validVal);
+                setLinkQueryDate(document.getElementById("linkBusSuggestResults"), validVal);
+
+                if (window.VthBusCompare && typeof window.VthBusCompare.syncDate === "function") {
+                    window.VthBusCompare.syncDate(validVal);
+                }
+
+                if (updateHistory && check.ok && window.history && window.history.replaceState) {
+                    try {
+                        var curUrl = new URL(window.location.href);
+                        curUrl.searchParams.set("date", validVal);
+                        window.history.replaceState(window.history.state || {}, "", curUrl.pathname + curUrl.search + curUrl.hash);
+                    } catch (err) { }
+                }
+            }
+
+            if (dateInput) {
+                dateInput.addEventListener("change", function () {
+                    syncAllPageDates(String(dateInput.value || "").trim(), true);
+                });
+            }
+
+            form.addEventListener("submit", function (e) {
+                if (!dateInput) return;
+                var check = validateDateValue(String(dateInput.value || "").trim());
+                if (!check.ok) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    if (errBox && errText) {
+                        errText.textContent = check.message;
+                        errBox.classList.remove("d-none");
+                    }
+                    dateInput.focus();
+                }
+            }, true);
+
+            document.addEventListener("click", function (e) {
+                var suggestLink = e.target.closest("#btnBusSuggestSearch, #linkBusSuggestResults");
+                if (suggestLink) {
+                    syncSuggestHref(suggestLink);
+                }
+            });
+        })();
+    </script>
+}

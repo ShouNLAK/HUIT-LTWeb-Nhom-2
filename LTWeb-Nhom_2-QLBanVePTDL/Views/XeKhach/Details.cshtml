@@ -1,8 +1,18 @@
 @model LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Serialization
+@using System.Globalization
 @{
     ViewBag.Title = "Chi Tiết Xe Khách " + Model.SoHieuChuyen + " - Viet Travel Hub";
     var chuyenLienQuan = ViewBag.ChuyenLienQuan as List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>();
-    string ngayMacDinh = DateTime.Now.ToString("yyyy-MM-dd");
+    var loTrinh = ViewBag.LoTrinh as LoTrinhXeKhachViewModel ?? new LoTrinhXeKhachViewModel { HopLe = true, CoLoTrinh = false, ThongBaoRong = LoTrinhXeKhachService.ThongBaoChuaCapNhat };
+    string homNay = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string maxDate = DateTime.Today.AddYears(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    bool dateInvalid = ViewBag.DateInvalid == true;
+    string dateError = ViewBag.DateError as string;
+    string dateRaw = ViewBag.DateRaw as string ?? "";
+    string ngayMacDinh = dateInvalid ? "" : (!string.IsNullOrWhiteSpace(ViewBag.Date as string) ? ViewBag.Date.ToString() : homNay);
     string tenHang = Model.tblHangVanChuyen != null ? Model.tblHangVanChuyen.TenHang : "Nhà xe đối tác";
     string mauXe = LTWeb_Nhom_2_QLBanVePTDL.Models.SoDoCho.XacDinhMauXeKhach(Model);
     bool xeMotTang = mauXe == "LIMO_11" || mauXe == "LIMO_20";
@@ -16,16 +26,30 @@
     string logoHang = Model.tblHangVanChuyen != null && !string.IsNullOrEmpty(Model.tblHangVanChuyen.Logo)
         ? Model.tblHangVanChuyen.Logo
         : (string.IsNullOrEmpty(Model.HinhAnh) ? "Content/img/Phuong-Trang.png" : Model.HinhAnh);
+    string jsonLoTrinh = JsonConvert.SerializeObject(loTrinh, new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver(), StringEscapeHandling = StringEscapeHandling.EscapeHtml });
+}
+
+@section styles {
+    <link href="@Url.Content("~/Content/xekhach-lotrinh.css?v=20261215e")" rel="stylesheet" />
+    @if (loTrinh.CoBanDo)
+    {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    }
 }
 
 <div class="container-xxl py-4">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0 small">
             <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-secondary text-decoration-none">Trang chủ</a></li>
-            <li class="breadcrumb-item"><a href="@Url.Action("Index", "XeKhach")" class="text-secondary text-decoration-none">Vé xe khách</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "XeKhach", new { date = string.IsNullOrEmpty(ngayMacDinh) ? null : ngayMacDinh })" class="text-secondary text-decoration-none js-detail-date-link">Vé xe khách</a></li>
             <li class="breadcrumb-item active text-warning" aria-current="page">Chuyến @Model.SoHieuChuyen</li>
         </ol>
     </nav>
+
+    <div id="detailDateError" class="alert alert-danger py-2 px-3 small mb-3 @(dateInvalid ? "" : "d-none")" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+        <span id="detailDateErrorText">@(!string.IsNullOrEmpty(dateError) ? (dateError + (string.IsNullOrEmpty(dateRaw) ? "" : " (Giá trị đã nhập: " + dateRaw + ")")) : "")</span>
+    </div>
 
     <div class="vth-hero-mini mb-4 reveal">
         <img src="@Url.Content("~/Content/img/Bus-Limousine.jpg")" alt="@Model.TenChuyenDi" class="vth-hero-mini-bg" />
@@ -86,7 +110,7 @@
                 </div>
             </div>
 
-            <div class="card-vth p-4 reveal">
+            <div class="card-vth p-4 mb-4 reveal">
                 <h5 class="text-white fw-bold mb-3">Cấu Trúc Tầng &amp; Chính Sách Hành Khách</h5>
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -103,6 +127,142 @@
                     </div>
                 </div>
             </div>
+
+            <div class="card-vth p-4 reveal" id="busItinerarySection">
+                <div class="vth-itinerary-header">
+                    <div>
+                        <span class="badge-type badge-bus mb-2">Hành trình chi tiết</span>
+                        <h5 class="text-white fw-bold mb-1">Lộ trình &amp; điểm dừng</h5>
+                        @if (loTrinh.CoLoTrinh)
+                        {
+                            <div class="small text-secondary">
+                                Lịch trình dự kiến cho ngày khởi hành <strong id="busItineraryDateDisplay" class="text-white">@loTrinh.NgayKhoiHanhHienThi</strong> (xuất phát lúc <strong class="text-warning">@Model.GioKhoiHanh</strong>)
+                            </div>
+                        }
+                    </div>
+                    @if (loTrinh.CoLoTrinh)
+                    {
+                        <div class="vth-itinerary-stats">
+                            <span class="vth-itinerary-stat-pill">
+                                <i class="bi bi-clock text-warning"></i>
+                                <span>Tổng dự kiến: <strong class="text-white">@loTrinh.TongThoiGianHienThi</strong></span>
+                            </span>
+                            <span class="vth-itinerary-stat-pill">
+                                <i class="bi bi-signpost-split text-info"></i>
+                                <span>@loTrinh.SoDiemDungTrungGian điểm dừng/nghỉ</span>
+                            </span>
+                            @if (loTrinh.TongThoiGianDungPhut > 0)
+                            {
+                                <span class="vth-itinerary-stat-pill">
+                                    <i class="bi bi-cup-hot text-warning"></i>
+                                    <span>Tổng nghỉ @loTrinh.TongThoiGianDungPhut phút</span>
+                                </span>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (!loTrinh.HopLe && VnValidation.LaMaLoiNgay(loTrinh.MaLoi))
+                {
+                    <div class="vth-itinerary-empty border-danger border-opacity-50">
+                        <i class="bi bi-calendar-x fs-3 text-danger d-block mb-2"></i>
+                        <div class="text-danger fw-semibold">@loTrinh.ThongBaoLoi</div>
+                        <div class="small text-secondary mt-1">Vui lòng chọn lại ngày khởi hành hợp lệ ở khung bên phải để tính lịch trình dự kiến chính xác.</div>
+                    </div>
+                }
+                else if (!loTrinh.CoLoTrinh)
+                {
+                    <div class="vth-itinerary-empty">
+                        <i class="bi bi-signpost-2 fs-3 text-secondary d-block mb-2"></i>
+                        <div class="text-white fw-semibold">@loTrinh.ThongBaoRong</div>
+                        <div class="small text-secondary mt-1">Thông tin giờ khởi hành và điểm đi/đến cơ bản vẫn được hiển thị ở phần trên.</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="vth-itinerary-timeline">
+                        @foreach (var stop in loTrinh.DanhSachDiem)
+                        {
+                            string nodeCls = stop.LoaiDiem == LoaiDiemLoTrinh.XuatPhat
+                                ? "is-start"
+                                : (stop.LoaiDiem == LoaiDiemLoTrinh.TramNghi
+                                    ? "is-rest"
+                                    : (stop.LoaiDiem == LoaiDiemLoTrinh.DiemDen ? "is-end" : "is-stop"));
+                            string iconCls = stop.LoaiDiem == LoaiDiemLoTrinh.XuatPhat
+                                ? "bi-geo-alt-fill"
+                                : (stop.LoaiDiem == LoaiDiemLoTrinh.TramNghi
+                                    ? "bi-cup-hot-fill"
+                                    : (stop.LoaiDiem == LoaiDiemLoTrinh.DiemDen ? "bi-flag-fill" : "bi-signpost-split-fill"));
+
+                            <div class="vth-itinerary-node @nodeCls" data-stop-order="@stop.ThuTu">
+                                <span class="vth-itinerary-marker">
+                                    <i class="bi @iconCls"></i>
+                                </span>
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <span class="vth-itinerary-type-badge">@stop.TenLoaiDiem</span>
+                                        <strong class="text-white">@stop.TenDiemDung</strong>
+                                    </div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <span class="fw-bold text-warning js-itinerary-time">@stop.GioDenDuKien</span>
+                                        <span class="small text-secondary js-itinerary-date">@stop.NgayDenDuKien</span>
+                                        <span class="vth-itinerary-day-badge js-itinerary-daybadge @(string.IsNullOrEmpty(stop.NhanLechNgayDen) ? "d-none" : "")">@stop.NhanLechNgayDen</span>
+                                    </div>
+                                </div>
+                                <div class="small text-secondary mb-1">
+                                    <i class="bi bi-pin-map me-1 text-warning"></i>@stop.DiaChi
+                                </div>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                                    <div class="small">
+                                        @if (stop.ThoiGianDungPhut > 0)
+                                        {
+                                            <span class="text-info me-3 js-itinerary-leave">Nghỉ @stop.ThoiGianDungPhut phút (rời lúc @stop.GioRoiDuKien · @stop.NgayRoiDuKien)</span>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(stop.GhiChu))
+                                        {
+                                            <span class="text-secondary">@stop.GhiChu</span>
+                                        }
+                                    </div>
+                                    @if (stop.CoToaDoHopLe)
+                                    {
+                                        <button type="button" class="btn btn-glass btn-sm py-1 px-2" data-focus-stop="@stop.ThuTu">
+                                            <i class="bi bi-map"></i>
+                                            <span>Xem trên bản đồ</span>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="vth-itinerary-map-wrap">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <h6 class="text-white fw-bold mb-0">Bản đồ minh họa các điểm dừng</h6>
+                            @if (loTrinh.CoBanDo)
+                            {
+                                <span class="small text-secondary">Hiển thị @loTrinh.SoDiemCoToaDo/@loTrinh.DanhSachDiem.Count điểm có tọa độ hợp lệ</span>
+                            }
+                        </div>
+
+                        @if (loTrinh.CoBanDo)
+                        {
+                            <div id="busItineraryTileNotice" class="vth-itinerary-map-fallback d-none mb-2"></div>
+                            <div id="busItineraryMapFallback" class="vth-itinerary-map-fallback d-none"></div>
+                            <div id="busItineraryMap" class="vth-itinerary-map" aria-label="Bản đồ vị trí các điểm dừng xe khách"></div>
+                            <div class="vth-itinerary-map-note">
+                                <i class="bi bi-info-circle text-warning me-1"></i>
+                                Đường nối nét đứt chỉ minh họa thứ tự các điểm dừng, không phải tuyến đường giao thông thực tế hay vị trí GPS theo thời gian thực. Nguồn bản đồ: OpenStreetMap.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="vth-itinerary-map-fallback">
+                                Các điểm dừng trong lộ trình hiện chưa có tọa độ hợp lệ để hiển thị trên bản đồ. Danh sách lịch trình bên trên vẫn đầy đủ.
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
         </div>
 
         <div class="col-lg-4">
@@ -112,15 +272,16 @@
                 <div class="small text-success mb-3">Cam kết không tăng giá lễ bất thường</div>
 
                 <div class="mb-3">
-                    <label class="form-label-vth">Chọn ngày đi</label>
-                    <input type="date" id="detailDepartureDate" class="form-control form-control-vth" value="@ngayMacDinh" min="@ngayMacDinh" max="@DateTime.Today.AddYears(2).ToString("yyyy-MM-dd")" onchange="capNhatNgaySeatMap(this.value)" />
+                    <label class="form-label-vth" for="detailDepartureDate">Chọn ngày đi</label>
+                    <input type="date" id="detailDepartureDate" class="form-control form-control-vth" value="@ngayMacDinh" min="@homNay" max="@maxDate" data-server-invalid="@(dateInvalid ? "true" : "false")" />
+                    <div id="detailDateInlineError" class="small text-danger mt-1 @(dateInvalid ? "" : "d-none")">@dateError</div>
                 </div>
 
-                <button type="button" id="btnDetailSeatMap" class="btn btn-gradient-brass w-100 py-3 mb-2" data-seatmap="true" data-loai="bus" data-id="@Model.MaChuyenDi" data-sohieu="@Model.SoHieuChuyen" data-ten="@tenHang" data-tuyen="@Model.MaDiemDi - @Model.MaDiemDen" data-gia="@Model.GiaCoBan.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-ngay="@ngayMacDinh">
+                <button type="button" id="btnDetailSeatMap" class="btn btn-gradient-brass w-100 py-3 mb-2" @(dateInvalid ? "disabled" : "") data-seatmap="true" data-loai="bus" data-id="@Model.MaChuyenDi" data-sohieu="@Model.SoHieuChuyen" data-ten="@tenHang" data-tuyen="@Model.MaDiemDi - @Model.MaDiemDen" data-gia="@Model.GiaCoBan.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-ngay="@ngayMacDinh">
                     Chọn Giường / Cabin
                 </button>
 
-                <a href="@Url.Action("Index", "XeKhach")" class="btn btn-glass w-100">
+                <a href="@Url.Action("Index", "XeKhach", new { date = string.IsNullOrEmpty(ngayMacDinh) ? null : ngayMacDinh })" class="btn btn-glass w-100 js-detail-date-link">
                     Tìm chuyến xe khác
                 </a>
             </div>
@@ -138,7 +299,7 @@
                             </div>
                             <div class="text-end">
                                 <div class="text-warning fw-bold small">@clq.GiaCoBan.ToString("N0") đ</div>
-                                <a href="@Url.Action("Details", "XeKhach", new { id = clq.MaChuyenDi })" class="small text-warning text-decoration-none">Xem chi tiết</a>
+                                <a href="@Url.Action("Details", "XeKhach", new { id = clq.MaChuyenDi, date = string.IsNullOrEmpty(ngayMacDinh) ? null : ngayMacDinh })" class="small text-warning text-decoration-none js-detail-date-link">Xem chi tiết</a>
                             </div>
                         </div>
                     }
@@ -149,12 +310,120 @@
 </div>
 
 @section scripts {
+    <script type="application/json" id="busItineraryData">@Html.Raw(jsonLoTrinh)</script>
+    @if (loTrinh.CoBanDo)
+    {
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    }
+    <script src="@Url.Content("~/Scripts/xekhach-lotrinh.js?v=20261215e")"></script>
     <script>
-        function capNhatNgaySeatMap(ngay) {
+        (function () {
+            var inputEl = document.getElementById('detailDepartureDate');
             var btn = document.getElementById('btnDetailSeatMap');
-            if (btn && ngay) {
-                btn.setAttribute('data-ngay', ngay);
+            var topErr = document.getElementById('detailDateError');
+            var topErrText = document.getElementById('detailDateErrorText');
+            var inlineErr = document.getElementById('detailDateInlineError');
+
+            function isValidCalendarDate(raw) {
+                var m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(String(raw || ''));
+                if (!m) return false;
+                var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+                var dt = new Date(Date.UTC(y, mo - 1, d));
+                return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === mo && dt.getUTCDate() === d;
             }
-        }
+
+            function validateDetailDate(raw) {
+                if (!raw || !isValidCalendarDate(raw)) {
+                    return { ok: false, message: 'Vui lòng chọn ngày khởi hành hợp lệ (định dạng yyyy-MM-dd).' };
+                }
+                var minD = inputEl ? inputEl.getAttribute('min') : '';
+                var maxD = inputEl ? inputEl.getAttribute('max') : '';
+                if (minD && raw < minD) {
+                    return { ok: false, message: 'Ngày khởi hành không được nằm trong quá khứ. Vui lòng chọn từ ngày hôm nay trở đi.' };
+                }
+                if (maxD && raw > maxD) {
+                    return { ok: false, message: 'Ngày khởi hành vượt quá giới hạn đặt trước (tối đa 2 năm).' };
+                }
+                return { ok: true, value: raw };
+            }
+
+            function setDetailLinksDate(ngay) {
+                document.querySelectorAll('.js-detail-date-link').forEach(function (link) {
+                    try {
+                        var u = new URL(link.getAttribute('href'), window.location.origin);
+                        if (ngay) u.searchParams.set('date', ngay);
+                        else u.searchParams.delete('date');
+                        link.setAttribute('href', u.pathname + u.search + u.hash);
+                    } catch (err) { }
+                });
+            }
+
+            window.capNhatNgaySeatMap = function (ngayRaw) {
+                var raw = String(ngayRaw || '').trim();
+                var check = validateDetailDate(raw);
+                if (!check.ok) {
+                    if (btn) {
+                        btn.setAttribute('data-ngay', '');
+                        btn.disabled = true;
+                    }
+                    if (inlineErr) {
+                        inlineErr.textContent = check.message;
+                        inlineErr.classList.remove('d-none');
+                    }
+                    if (topErr && topErrText) {
+                        topErrText.textContent = check.message;
+                        topErr.classList.remove('d-none');
+                    }
+                    setDetailLinksDate('');
+                    if (window.VthSeatMap && typeof window.VthSeatMap.onDateChanged === 'function') {
+                        window.VthSeatMap.onDateChanged('');
+                    }
+                    return;
+                }
+
+                var ngay = check.value;
+                if (inputEl && inputEl.getAttribute('data-server-invalid') === 'true') {
+                    var target = new URL(window.location.href);
+                    target.searchParams.set('date', ngay);
+                    window.location.assign(target.pathname + target.search + target.hash);
+                    return;
+                }
+
+                if (inlineErr) {
+                    inlineErr.textContent = '';
+                    inlineErr.classList.add('d-none');
+                }
+                if (topErr && topErrText) {
+                    topErrText.textContent = '';
+                    topErr.classList.add('d-none');
+                }
+                if (btn) {
+                    btn.setAttribute('data-ngay', ngay);
+                    btn.disabled = false;
+                }
+                setDetailLinksDate(ngay);
+
+                if (window.history && window.history.replaceState) {
+                    try {
+                        var curUrl = new URL(window.location.href);
+                        curUrl.searchParams.set('date', ngay);
+                        window.history.replaceState(window.history.state || {}, '', curUrl.pathname + curUrl.search + curUrl.hash);
+                    } catch (err) { }
+                }
+
+                if (window.VthBusItinerary && typeof window.VthBusItinerary.updateDate === 'function') {
+                    window.VthBusItinerary.updateDate(ngay);
+                }
+                if (window.VthSeatMap && typeof window.VthSeatMap.onDateChanged === 'function') {
+                    window.VthSeatMap.onDateChanged(ngay);
+                }
+            };
+
+            if (inputEl) {
+                inputEl.addEventListener('change', function () {
+                    window.capNhatNgaySeatMap(inputEl.value);
+                });
+            }
+        })();
     </script>
 }

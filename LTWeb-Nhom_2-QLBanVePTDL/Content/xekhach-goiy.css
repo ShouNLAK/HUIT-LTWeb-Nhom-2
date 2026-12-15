@@ -1,0 +1,156 @@
+/* Giao diện Hệ thống Gợi ý Chuyến Xe Khách - Viet Travel Hub */
+
+.vth-suggest-hero {
+    background: linear-gradient(135deg, rgba(19, 24, 35, 0.96), rgba(22, 29, 43, 0.94));
+    border: 1px solid rgba(245, 158, 11, 0.24);
+    border-radius: 20px;
+    padding: 1.5rem 1.65rem;
+}
+
+.vth-suggest-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.vth-suggest-mode-card {
+    position: relative;
+    display: block;
+    background: #161d2b;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 14px;
+    padding: 0.85rem 0.95rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    height: 100%;
+}
+
+.vth-suggest-mode-card:hover {
+    border-color: rgba(251, 191, 36, 0.5);
+    transform: translateY(-2px);
+}
+
+.vth-suggest-mode-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.vth-suggest-mode-card.is-selected {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.28);
+}
+
+.vth-suggest-weights-line {
+    font-size: 0.72rem;
+    color: #9aa5b5;
+    margin-top: 0.35rem;
+}
+
+.vth-suggest-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 1.35rem 1.45rem;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.vth-suggest-card.is-rank-1 {
+    border-color: rgba(251, 191, 36, 0.52);
+    background: linear-gradient(135deg, rgba(19, 24, 35, 0.98), rgba(245, 158, 11, 0.06));
+}
+
+.vth-rank-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+
+.vth-rank-badge.is-top1 {
+    background: linear-gradient(135deg, #d97706, #fbbf24);
+    color: #0b0e14;
+}
+
+.vth-rank-badge.is-other {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+}
+
+.vth-score-meter {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 0.75rem 0.95rem;
+    min-width: 205px;
+}
+
+.vth-score-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    margin-top: 0.42rem;
+}
+
+.vth-score-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0ea5e9, #10b981, #fbbf24);
+}
+
+.vth-criteria-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+
+.vth-criteria-box {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 0.65rem 0.75rem;
+}
+
+.vth-reason-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.25rem;
+}
+
+.vth-suggest-loading {
+    background: rgba(19, 24, 35, 0.92);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+}
+
+@media (max-width: 991.98px) {
+    .vth-suggest-mode-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vth-criteria-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .vth-suggest-mode-grid,
+    .vth-criteria-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .vth-score-meter {
+        width: 100%;
+    }
+}
+

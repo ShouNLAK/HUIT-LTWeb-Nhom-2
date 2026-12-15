@@ -8,8 +8,14 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
     {
         private QLBanVePTDLEntities db = new QLBanVePTDLEntities();
 
-        public JsonResult LayGheDaDat(int id)
+        public JsonResult LayGheDaDat(int id, string date = null)
         {
+            var kqNgay = VnValidation.PhanTichNgayKhoiHanh(date, batBuoc: false);
+            if (!kqNgay.HopLe)
+            {
+                return Json(new { success = false, maLoi = kqNgay.MaLoi, message = kqNgay.ThongBaoLoi }, JsonRequestBehavior.AllowGet);
+            }
+
             DonHangService.XuLyDonHetHan(db);
             var chuyen = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == id && c.TrangThai);
             if (chuyen == null)
@@ -37,6 +43,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             return Json(new
             {
                 success = true,
+                ngayDi = kqNgay.NgayChuanHoa,
+                ngayDiHienThi = kqNgay.NgayHienThi,
                 maChuyen = chuyen.MaChuyenDi,
                 maLoaiPT = chuyen.MaLoaiPT,
                 maHang = chuyen.MaHang,

@@ -32,9 +32,114 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
             return s.Length <= 100 && Regex.IsMatch(s, EmailPattern);
         }
 
+        public sealed class KetQuaNgayKhoiHanh
+        {
+            public bool HopLe { get; set; }
+            public bool LaMacDinh { get; set; }
+            public DateTime? Ngay { get; set; }
+            public string NgayChuanHoa { get; set; }
+            public string NgayHienThi { get; set; }
+            public string MaLoi { get; set; }
+            public string ThongBaoLoi { get; set; }
+        }
+
+        public static bool LaMaLoiNgay(string maLoi)
+        {
+            return maLoi == "NGAY_TRONG"
+                || maLoi == "NGAY_SAI_DINH_DANG"
+                || maLoi == "NGAY_QUA_KHU"
+                || maLoi == "NGAY_QUA_XA";
+        }
+
+        public static KetQuaNgayKhoiHanh PhanTichNgayKhoiHanh(string value, bool batBuoc = false)
+        {
+            DateTime today = DateTime.Today;
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                if (batBuoc)
+                {
+                    return new KetQuaNgayKhoiHanh
+                    {
+                        HopLe = false,
+                        LaMacDinh = false,
+                        Ngay = null,
+                        NgayChuanHoa = string.Empty,
+                        NgayHienThi = string.Empty,
+                        MaLoi = "NGAY_TRONG",
+                        ThongBaoLoi = "Vui lòng chọn ngày khởi hành hợp lệ (định dạng yyyy-MM-dd)."
+                    };
+                }
+
+                return new KetQuaNgayKhoiHanh
+                {
+                    HopLe = true,
+                    LaMacDinh = true,
+                    Ngay = today,
+                    NgayChuanHoa = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    NgayHienThi = today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+                    MaLoi = null,
+                    ThongBaoLoi = null
+                };
+            }
+
+            DateTime parsed;
+            if (!DateTime.TryParseExact(value.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))
+            {
+                return new KetQuaNgayKhoiHanh
+                {
+                    HopLe = false,
+                    LaMacDinh = false,
+                    Ngay = null,
+                    NgayChuanHoa = string.Empty,
+                    NgayHienThi = string.Empty,
+                    MaLoi = "NGAY_SAI_DINH_DANG",
+                    ThongBaoLoi = "Ngày khởi hành không đúng định dạng yyyy-MM-dd. Vui lòng chọn lại ngày hợp lệ."
+                };
+            }
+
+            if (parsed.Date < today)
+            {
+                return new KetQuaNgayKhoiHanh
+                {
+                    HopLe = false,
+                    LaMacDinh = false,
+                    Ngay = null,
+                    NgayChuanHoa = string.Empty,
+                    NgayHienThi = string.Empty,
+                    MaLoi = "NGAY_QUA_KHU",
+                    ThongBaoLoi = "Ngày khởi hành không được nằm trong quá khứ. Vui lòng chọn từ ngày hôm nay trở đi."
+                };
+            }
+
+            if (parsed.Date > today.AddYears(2))
+            {
+                return new KetQuaNgayKhoiHanh
+                {
+                    HopLe = false,
+                    LaMacDinh = false,
+                    Ngay = null,
+                    NgayChuanHoa = string.Empty,
+                    NgayHienThi = string.Empty,
+                    MaLoi = "NGAY_QUA_XA",
+                    ThongBaoLoi = "Ngày khởi hành vượt quá giới hạn đặt trước (tối đa 2 năm). Vui lòng chọn lại."
+                };
+            }
+
+            return new KetQuaNgayKhoiHanh
+            {
+                HopLe = true,
+                LaMacDinh = false,
+                Ngay = parsed.Date,
+                NgayChuanHoa = parsed.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                NgayHienThi = parsed.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+                MaLoi = null,
+                ThongBaoLoi = null
+            };
+        }
+
         public static bool TryNormalizeFutureDate(string value, out string normalized)
         {
-            normalized = DateTime.Today.ToString("yyyy-MM-dd");
+            normalized = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             if (string.IsNullOrWhiteSpace(value))
             {
                 return true;
@@ -48,7 +153,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
             {
                 return false;
             }
-            normalized = parsed.ToString("yyyy-MM-dd");
+            normalized = parsed.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             return true;
         }
 

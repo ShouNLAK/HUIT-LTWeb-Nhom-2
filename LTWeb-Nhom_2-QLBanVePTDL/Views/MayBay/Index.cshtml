@@ -223,7 +223,7 @@
                                     <div class="small text-secondary">Giá vé tiêu chuẩn</div>
                                     <div class="fs-4 fw-bold text-brass mb-2">@item.GiaCoBan.ToString("N0") đ</div>
                                     <div class="d-flex justify-content-md-end gap-2">
-                                        <a href="@Url.Action("Details", "MayBay", new { id = item.MaChuyenDi })" class="btn btn-glass btn-sm">Chi tiết</a>
+                                        <a href="@Url.Action("Details", "MayBay", new { id = item.MaChuyenDi, date = dateVal })" class="btn btn-glass btn-sm">Chi tiết</a>
                                         <button type="button"
                                                 class="btn btn-gradient-primary btn-sm"
                                                 data-seatmap="true"

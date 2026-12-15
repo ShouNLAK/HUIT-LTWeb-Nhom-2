@@ -2,7 +2,7 @@
 @{
     ViewBag.Title = "Chi Tiết Chuyến Bay " + Model.SoHieuChuyen + " - Viet Travel Hub";
     var chuyenLienQuan = ViewBag.ChuyenLienQuan as List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblChuyenDi>();
-    string ngayMacDinh = DateTime.Now.ToString("yyyy-MM-dd");
+    string ngayMacDinh = ViewBag.Date as string ?? DateTime.Now.ToString("yyyy-MM-dd");
     string tenHang = Model.tblHangVanChuyen != null ? Model.tblHangVanChuyen.TenHang : "Hãng hàng không đối tác";
 }
 
@@ -10,7 +10,7 @@
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0 small">
             <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-secondary text-decoration-none">Trang chủ</a></li>
-            <li class="breadcrumb-item"><a href="@Url.Action("Index", "MayBay")" class="text-secondary text-decoration-none">Vé máy bay</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "MayBay", new { from = Model.MaDiemDi, to = Model.MaDiemDen, date = ngayMacDinh })" class="text-secondary text-decoration-none">Vé máy bay</a></li>
             <li class="breadcrumb-item active text-warning" aria-current="page">Chuyến @Model.SoHieuChuyen</li>
         </ol>
     </nav>
@@ -108,7 +108,7 @@
                     Chọn Ghế Trên Sơ Đồ
                 </button>
 
-                <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass w-100">
+                <a href="@Url.Action("Index", "MayBay", new { from = Model.MaDiemDi, to = Model.MaDiemDen, date = ngayMacDinh })" class="btn btn-glass w-100">
                     Tìm chuyến bay khác
                 </a>
             </div>
@@ -126,7 +126,7 @@
                             </div>
                             <div class="text-end">
                                 <div class="text-warning fw-bold small">@clq.GiaCoBan.ToString("N0") đ</div>
-                                <a href="@Url.Action("Details", "MayBay", new { id = clq.MaChuyenDi })" class="small text-info text-decoration-none">Xem chi tiết</a>
+                                <a href="@Url.Action("Details", "MayBay", new { id = clq.MaChuyenDi, date = ngayMacDinh })" class="small text-info text-decoration-none">Xem chi tiết</a>
                             </div>
                         </div>
                     }

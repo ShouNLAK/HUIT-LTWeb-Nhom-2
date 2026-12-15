@@ -1,0 +1,440 @@
+@model LTWeb_Nhom_2_QLBanVePTDL.Models.SoSanhXeKhachViewModel
+@using System.Linq
+@using System.Globalization
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
+@{
+    ViewBag.Title = "So Sánh Chuyến Xe Khách - Viet Travel Hub";
+    var dsChuyen = Model != null && Model.DanhSachChuyen != null
+        ? Model.DanhSachChuyen
+        : new System.Collections.Generic.List<LTWeb_Nhom_2_QLBanVePTDL.Models.ChuyenXeKhachSoSanhItem>();
+    string idsRaw = ViewBag.IdsRaw as string ?? "";
+    string homNay = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string maxDate = DateTime.Today.AddYears(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    bool laLoiNgay = Model != null && !Model.HopLe && VnValidation.LaMaLoiNgay(Model.MaLoi);
+    string ngayBack = Model != null && !string.IsNullOrWhiteSpace(Model.NgayDaChon) ? Model.NgayDaChon : null;
+    string backUrl = Model != null && Model.HopLe
+        ? Url.Action("Index", "XeKhach", new { from = Model.MaDiemDi, to = Model.MaDiemDen, date = Model.NgayDaChon })
+        : Url.Action("Index", "XeKhach", new { date = ngayBack });
+}
+
+@section styles {
+    <link href="@Url.Content("~/Content/xekhach-sosanh.css?v=20261215a")" rel="stylesheet" />
+}
+
+<div class="container-xxl py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-secondary text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@backUrl" class="text-secondary text-decoration-none">Vé xe khách</a></li>
+            <li class="breadcrumb-item active text-warning" aria-current="page">So sánh chuyến xe</li>
+        </ol>
+    </nav>
+
+    @if (Model == null || !Model.HopLe)
+    {
+        <div class="card-vth p-5 text-center reveal">
+            <div class="mb-3">
+                <span class="badge-type badge-bus">Không thể so sánh chuyến xe</span>
+            </div>
+            <h2 class="text-white fw-bold fs-4 mb-2">@(Model != null && !string.IsNullOrWhiteSpace(Model.ThongBaoLoi) ? Model.ThongBaoLoi : "Dữ liệu so sánh không hợp lệ.")</h2>
+            <p class="text-secondary small mx-auto mb-4" style="max-width: 560px;">
+                @(laLoiNgay
+                    ? "Vui lòng chọn lại ngày khởi hành hợp lệ (từ hôm nay trở đi) để tiếp tục so sánh các chuyến xe đã chọn."
+                    : "Chức năng chỉ hỗ trợ so sánh từ 2 đến 3 chuyến xe khách đang hoạt động, không trùng lặp và có cùng điểm đi, điểm đến.")
+            </p>
+            @if (laLoiNgay && !string.IsNullOrEmpty(idsRaw))
+            {
+                <form action="@Url.Action("SoSanh", "XeKhach")" method="get" class="d-inline-flex flex-wrap justify-content-center align-items-center gap-2 mb-4">
+                    <input type="hidden" name="ids" value="@idsRaw" />
+                    <input type="date" name="date" value="@homNay" min="@homNay" max="@maxDate" required class="form-control form-control-vth" style="width: 190px;" />
+                    <button type="submit" class="btn btn-gradient-brass">So sánh với ngày mới</button>
+                </form>
+                <div class="w-100"></div>
+            }
+            <a href="@backUrl" class="btn btn-glass">
+                <i class="bi bi-arrow-left"></i>
+                <span>Quay lại danh sách xe khách</span>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="vth-cmp-summary-card mb-4 reveal">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <span class="badge-type badge-bus mb-2">So sánh @dsChuyen.Count chuyến xe khách</span>
+                    <h1 class="text-white fw-bold fs-3 mb-1">@Model.TenDiemDi (@Model.MaDiemDi) &rarr; @Model.TenDiemDen (@Model.MaDiemDen)</h1>
+                    <div class="small text-secondary">
+                        Ngày đi đã chọn: <strong class="text-white">@Model.NgayDaChonHienThi</strong>
+                        @if (Model.NgayDuocChuanHoa)
+                        {
+                            <span class="text-warning ms-2">(Ngày không hợp lệ đã được đưa về ngày gần nhất)</span>
+                        }
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="@backUrl" class="btn btn-glass btn-sm">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Chọn lại chuyến</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="vth-cmp-legend-list">
+                <span class="vth-cmp-badge vth-cmp-badge-price"><i class="bi bi-tag-fill"></i> Giá thấp nhất</span>
+                <span class="vth-cmp-badge vth-cmp-badge-fast"><i class="bi bi-lightning-charge-fill"></i> Thời gian ngắn nhất</span>
+                <span class="vth-cmp-badge vth-cmp-badge-seats"><i class="bi bi-check-circle-fill"></i> Nhiều chỗ trống nhất</span>
+            </div>
+        </div>
+
+        @* Giao diện bảng so sánh cho Desktop / Tablet *@
+        <div class="vth-cmp-table-wrap d-none d-md-block reveal">
+            <table class="vth-cmp-table">
+                <thead>
+                    <tr>
+                        <th class="vth-cmp-label-col">Tiêu chí so sánh</th>
+                        @foreach (var item in dsChuyen)
+                        {
+                            string logoUrl = Url.Content("~/" + item.LogoHang.TrimStart('~', '/'));
+                            string removeUrl = null;
+                            if (dsChuyen.Count > 2)
+                            {
+                                var remaining = dsChuyen.Where(x => x.MaChuyenDi != item.MaChuyenDi).Select(x => x.MaChuyenDi);
+                                removeUrl = Url.Action("SoSanh", "XeKhach", new { ids = string.Join(",", remaining), date = Model.NgayDaChon });
+                            }
+                            <th class="vth-cmp-trip-head">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div class="carrier-logo-pill">
+                                        <img src="@logoUrl" alt="@item.TenHang" />
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(removeUrl))
+                                    {
+                                        <a href="@removeUrl" class="btn btn-glass btn-sm py-1 px-2" title="Bỏ chuyến này khỏi bảng so sánh">
+                                            <i class="bi bi-x-lg"></i>
+                                        </a>
+                                    }
+                                </div>
+                                <div class="text-white fw-bold">@item.TenHang</div>
+                                <div class="mt-1 mb-2">
+                                    <span class="badge-type badge-bus">@item.SoHieuChuyen</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @if (item.LaGiaThapNhat)
+                                    {
+                                        <span class="vth-cmp-badge vth-cmp-badge-price">
+                                            @(item.DongHangGiaThapNhat ? "Đồng hạng giá thấp nhất" : "Giá thấp nhất")
+                                        </span>
+                                    }
+                                    @if (item.LaThoiGianNganNhat)
+                                    {
+                                        <span class="vth-cmp-badge vth-cmp-badge-fast">
+                                            @(item.DongHangThoiGianNganNhat ? "Đồng hạng nhanh nhất" : "Nhanh nhất")
+                                        </span>
+                                    }
+                                    @if (item.LaNhieuChoTrongNhat)
+                                    {
+                                        <span class="vth-cmp-badge vth-cmp-badge-seats">
+                                            @(item.DongHangNhieuChoTrongNhat ? "Đồng hạng nhiều chỗ nhất" : "Nhiều chỗ trống nhất")
+                                        </span>
+                                    }
+                                    @if (item.HetCho)
+                                    {
+                                        <span class="vth-cmp-badge vth-cmp-badge-soldout">Hết chỗ</span>
+                                    }
+                                </div>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="vth-cmp-label-col">Tên chuyến xe</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            <td class="text-white fw-semibold">@item.TenChuyenDi</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td class="vth-cmp-label-col">Điểm đi &amp; Điểm đến</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            <td>
+                                <div class="text-white fw-semibold small">@item.TenDiemDi (@item.MaDiemDi) &rarr; @item.TenDiemDen (@item.MaDiemDen)</div>
+                                @if (!string.IsNullOrWhiteSpace(item.TenBenXeDi) || !string.IsNullOrWhiteSpace(item.TenBenXeDen))
+                                {
+                                    <div class="text-secondary mt-1" style="font-size: 0.76rem;">
+                                        @item.TenBenXeDi &rarr; @item.TenBenXeDen
+                                    </div>
+                                }
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        <td class="vth-cmp-label-col">Giờ khởi hành &amp; Giờ đến</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fs-5 fw-bold text-white">@item.GioKhoiHanh</span>
+                                    <i class="bi bi-arrow-right text-warning"></i>
+                                    <span class="fs-5 fw-bold text-info">@item.GioDen</span>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        <td class="vth-cmp-label-col">Thời gian di chuyển</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            <td class="@(item.LaThoiGianNganNhat ? "vth-cmp-cell-fastest" : "")">
+                                <div class="fw-bold text-white">@item.ThoiGianDiChuyen</div>
+                                @if (item.LaThoiGianNganNhat)
+                                {
+                                    <div class="mt-1">
+                                        <span class="vth-cmp-badge vth-cmp-badge-fast">
+                                            @(item.DongHangThoiGianNganNhat ? "Đồng hạng thời gian ngắn nhất" : "Thời gian ngắn nhất")
+                                        </span>
+                                    </div>
+                                }
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        <td class="vth-cmp-label-col">Giá vé cơ bản</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            <td class="@(item.LaGiaThapNhat ? "vth-cmp-cell-best-price" : "")">
+                                <div class="fs-4 fw-bold text-brass">@item.GiaCoBan.ToString("N0") đ</div>
+                                @if (item.LaGiaThapNhat)
+                                {
+                                    <div class="mt-1">
+                                        <span class="vth-cmp-badge vth-cmp-badge-price">
+                                            @(item.DongHangGiaThapNhat ? "Đồng hạng giá thấp nhất" : "Giá thấp nhất")
+                                        </span>
+                                    </div>
+                                }
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        <td class="vth-cmp-label-col">Loại xe</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            <td>
+                                <div class="text-white fw-semibold">@item.LoaiXe</div>
+                                <div class="small text-secondary">@item.PhuongTien (@item.LoaiChuyen)</div>
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        <td class="vth-cmp-label-col">Số tầng</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            <td class="text-white fw-semibold">@item.MoTaSoTang</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td class="vth-cmp-label-col">Tổng số chỗ</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            <td class="text-white fw-semibold">@item.TongSoCho chỗ</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td class="vth-cmp-label-col">Số chỗ còn trống</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            int percent = item.TongSoCho > 0 ? (int)System.Math.Round((double)item.SoChoTrong * 100.0 / item.TongSoCho) : 0;
+                            string cellCls = item.HetCho
+                                ? "vth-cmp-cell-soldout"
+                                : (item.LaNhieuChoTrongNhat ? "vth-cmp-cell-best-seats" : "");
+                            <td class="@cellCls">
+                                @if (item.HetCho)
+                                {
+                                    <div class="fw-bold text-danger">0/@item.TongSoCho chỗ</div>
+                                    <div class="mt-1">
+                                        <span class="vth-cmp-badge vth-cmp-badge-soldout">Hết chỗ</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="fw-bold text-white">@item.SoChoTrong/@item.TongSoCho chỗ</div>
+                                    <div class="vth-seat-meter-bar my-2">
+                                        <span style="width: @percent%;"></span>
+                                    </div>
+                                    if (item.LaNhieuChoTrongNhat)
+                                    {
+                                        <span class="vth-cmp-badge vth-cmp-badge-seats">
+                                            @(item.DongHangNhieuChoTrongNhat ? "Đồng hạng nhiều chỗ nhất" : "Nhiều chỗ trống nhất")
+                                        </span>
+                                    }
+                                }
+                            </td>
+                        }
+                    </tr>
+                    @if (Model.CoDuLieuTienNghi)
+                    {
+                        <tr>
+                            <td class="vth-cmp-label-col">Tiện ích</td>
+                            @foreach (var item in dsChuyen)
+                            {
+                                <td>
+                                    @if (item.DanhSachTienNghi.Any())
+                                    {
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @foreach (var tn in item.DanhSachTienNghi)
+                                            {
+                                                <span class="vth-cmp-amenity-pill">@tn</span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-secondary">Không có thông tin</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                    <tr>
+                        <td class="vth-cmp-label-col">Hành động</td>
+                        @foreach (var item in dsChuyen)
+                        {
+                            <td>
+                                <a href="@Url.Action("Details", "XeKhach", new { id = item.MaChuyenDi, date = Model.NgayDaChon })"
+                                   class="btn btn-gradient-brass w-100">
+                                    Chọn chuyến
+                                </a>
+                            </td>
+                        }
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        @* Giao diện thẻ so sánh cho Mobile *@
+        <div class="d-flex flex-column gap-3 d-md-none reveal">
+            @foreach (var item in dsChuyen)
+            {
+                string logoUrl = Url.Content("~/" + item.LogoHang.TrimStart('~', '/'));
+                string removeUrl = null;
+                if (dsChuyen.Count > 2)
+                {
+                    var remaining = dsChuyen.Where(x => x.MaChuyenDi != item.MaChuyenDi).Select(x => x.MaChuyenDi);
+                    removeUrl = Url.Action("SoSanh", "XeKhach", new { ids = string.Join(",", remaining), date = Model.NgayDaChon });
+                }
+
+                <div class="vth-cmp-mobile-card">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="carrier-logo-pill" style="width: 82px; height: 36px;">
+                                <img src="@logoUrl" alt="@item.TenHang" />
+                            </div>
+                            <div>
+                                <div class="text-white fw-bold small">@item.TenHang</div>
+                                <span class="badge-type badge-bus mt-1">@item.SoHieuChuyen</span>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(removeUrl))
+                        {
+                            <a href="@removeUrl" class="btn btn-glass btn-sm py-1 px-2" title="Bỏ chuyến này">
+                                <i class="bi bi-x-lg"></i>
+                            </a>
+                        }
+                    </div>
+
+                    <div class="text-white fw-bold mb-2">@item.TenChuyenDi</div>
+
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        @if (item.LaGiaThapNhat)
+                        {
+                            <span class="vth-cmp-badge vth-cmp-badge-price">
+                                @(item.DongHangGiaThapNhat ? "Đồng hạng giá thấp nhất" : "Giá thấp nhất")
+                            </span>
+                        }
+                        @if (item.LaThoiGianNganNhat)
+                        {
+                            <span class="vth-cmp-badge vth-cmp-badge-fast">
+                                @(item.DongHangThoiGianNganNhat ? "Đồng hạng nhanh nhất" : "Nhanh nhất")
+                            </span>
+                        }
+                        @if (item.LaNhieuChoTrongNhat)
+                        {
+                            <span class="vth-cmp-badge vth-cmp-badge-seats">
+                                @(item.DongHangNhieuChoTrongNhat ? "Đồng hạng nhiều chỗ nhất" : "Nhiều chỗ trống nhất")
+                            </span>
+                        }
+                        @if (item.HetCho)
+                        {
+                            <span class="vth-cmp-badge vth-cmp-badge-soldout">Hết chỗ</span>
+                        }
+                    </div>
+
+                    <div class="vth-cmp-mobile-grid mb-3">
+                        <div class="vth-cmp-mobile-stat">
+                            <div class="small text-secondary">Điểm đi &rarr; Điểm đến</div>
+                            <div class="text-white fw-semibold small">@item.TenDiemDi &rarr; @item.TenDiemDen</div>
+                        </div>
+                        <div class="vth-cmp-mobile-stat">
+                            <div class="small text-secondary">Giờ chạy</div>
+                            <div class="text-white fw-bold">@item.GioKhoiHanh &rarr; @item.GioDen</div>
+                        </div>
+                        <div class="vth-cmp-mobile-stat @(item.LaThoiGianNganNhat ? "vth-cmp-cell-fastest" : "")">
+                            <div class="small text-secondary">Thời gian</div>
+                            <div class="text-white fw-bold">@item.ThoiGianDiChuyen</div>
+                        </div>
+                        <div class="vth-cmp-mobile-stat @(item.LaGiaThapNhat ? "vth-cmp-cell-best-price" : "")">
+                            <div class="small text-secondary">Giá vé cơ bản</div>
+                            <div class="text-brass fw-bold">@item.GiaCoBan.ToString("N0") đ</div>
+                        </div>
+                        <div class="vth-cmp-mobile-stat">
+                            <div class="small text-secondary">Loại xe</div>
+                            <div class="text-white fw-semibold small">@item.LoaiXe</div>
+                        </div>
+                        <div class="vth-cmp-mobile-stat">
+                            <div class="small text-secondary">Số tầng / Tổng chỗ</div>
+                            <div class="text-white fw-semibold small">@item.MoTaSoTang · @item.TongSoCho chỗ</div>
+                        </div>
+                        <div class="vth-cmp-mobile-stat @(item.HetCho ? "vth-cmp-cell-soldout" : (item.LaNhieuChoTrongNhat ? "vth-cmp-cell-best-seats" : ""))" style="grid-column: 1 / -1;">
+                            <div class="small text-secondary">Số chỗ còn trống</div>
+                            @if (item.HetCho)
+                            {
+                                <div class="text-danger fw-bold">Hết chỗ (0/@item.TongSoCho)</div>
+                            }
+                            else
+                            {
+                                <div class="text-white fw-bold">@item.SoChoTrong/@item.TongSoCho chỗ trống</div>
+                            }
+                        </div>
+                    </div>
+
+                    @if (Model.CoDuLieuTienNghi)
+                    {
+                        <div class="mb-3">
+                            <div class="small text-secondary mb-1">Tiện ích</div>
+                            @if (item.DanhSachTienNghi.Any())
+                            {
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var tn in item.DanhSachTienNghi)
+                                    {
+                                        <span class="vth-cmp-amenity-pill">@tn</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="small text-secondary">Không có thông tin</span>
+                            }
+                        </div>
+                    }
+
+                    <a href="@Url.Action("Details", "XeKhach", new { id = item.MaChuyenDi, date = Model.NgayDaChon })"
+                       class="btn btn-gradient-brass w-100">
+                        Chọn chuyến
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>
+

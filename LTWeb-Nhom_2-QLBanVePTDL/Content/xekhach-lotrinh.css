@@ -1,0 +1,244 @@
+/* Lộ trình & điểm dừng xe khách (Admin & Khách hàng) - đồng bộ Viet Travel Hub */
+
+.vth-itinerary-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vth-itinerary-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.vth-itinerary-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.34rem 0.72rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #dbe4f0;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.vth-itinerary-timeline {
+    position: relative;
+    padding-left: 2.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.vth-itinerary-timeline::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 14px;
+    bottom: 14px;
+    width: 2px;
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.65), rgba(245, 158, 11, 0.55), rgba(14, 165, 233, 0.65));
+}
+
+.vth-itinerary-node {
+    position: relative;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 14px;
+    padding: 0.9rem 1.05rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.vth-itinerary-node:hover {
+    border-color: rgba(251, 191, 36, 0.36);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.vth-itinerary-marker {
+    position: absolute;
+    left: -2.35rem;
+    top: 0.92rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    border: 2px solid #0b0e14;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    z-index: 2;
+}
+
+.vth-itinerary-node.is-start .vth-itinerary-marker {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #ffffff;
+}
+
+.vth-itinerary-node.is-stop .vth-itinerary-marker {
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    color: #0b0e14;
+}
+
+.vth-itinerary-node.is-rest .vth-itinerary-marker {
+    background: linear-gradient(135deg, #ea580c, #fb923c);
+    color: #ffffff;
+}
+
+.vth-itinerary-node.is-end .vth-itinerary-marker {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    color: #ffffff;
+}
+
+.vth-itinerary-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.18rem 0.56rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.vth-itinerary-node.is-start .vth-itinerary-type-badge {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.vth-itinerary-node.is-stop .vth-itinerary-type-badge {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.vth-itinerary-node.is-rest .vth-itinerary-type-badge {
+    background: rgba(249, 115, 22, 0.18);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.4);
+}
+
+.vth-itinerary-node.is-end .vth-itinerary-type-badge {
+    background: rgba(14, 165, 233, 0.16);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.vth-itinerary-day-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.46rem;
+    border-radius: 6px;
+    background: rgba(251, 191, 36, 0.18);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.vth-itinerary-empty {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+}
+
+/* Bản đồ Leaflet / OpenStreetMap */
+.vth-itinerary-map-wrap {
+    margin-top: 1.35rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vth-itinerary-map {
+    width: 100%;
+    height: 360px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #101622;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+.vth-itinerary-map-note {
+    margin-top: 0.65rem;
+    font-size: 0.76rem;
+    color: #9aa5b5;
+}
+
+.vth-itinerary-map-fallback {
+    padding: 1.25rem;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    color: #fde68a;
+    font-size: 0.85rem;
+}
+
+.vth-leaflet-pin {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.vth-leaflet-pin.is-start { background: #10b981; }
+.vth-leaflet-pin.is-stop { background: #f59e0b; color: #0b0e14; }
+.vth-leaflet-pin.is-rest { background: #f97316; }
+.vth-leaflet-pin.is-end { background: #0ea5e9; }
+
+.vth-map-popup-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #0f172a;
+    margin-bottom: 0.2rem;
+}
+
+.vth-map-popup-meta {
+    font-size: 0.78rem;
+    color: #334155;
+    margin-bottom: 0.15rem;
+}
+
+.vth-admin-route-row td {
+    vertical-align: middle;
+}
+
+@media (max-width: 767.98px) {
+    .vth-itinerary-timeline {
+        padding-left: 2.05rem;
+    }
+
+    .vth-itinerary-marker {
+        left: -2.05rem;
+        width: 28px;
+        height: 28px;
+        font-size: 0.8rem;
+    }
+
+    .vth-itinerary-timeline::before {
+        left: 13px;
+    }
+
+    .vth-itinerary-map {
+        height: 270px;
+    }
+}
+

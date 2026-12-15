@@ -29,7 +29,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public string Email { get; set; }
         public string SoDienThoai { get; set; }
         public string CCCD { get; set; }
-        public System.DateTime NgaySinh { get; set; }
+        public System.DateTime? NgaySinh { get; set; }
         public string GioiTinh { get; set; }
         public string DiaChi { get; set; }
         public string AnhDaiDien { get; set; }

@@ -26,7 +26,14 @@ $vstest = Join-Path $vsPath 'Common7\IDE\Extensions\TestPlatform\vstest.console.
 if ($ResetDb) {
     Write-Host '== Dung lai CSDL tren LocalDB'
     sqllocaldb start MSSQLLocalDB | Out-Null
-    foreach ($sql in @('CSDL_QLBanVePTDL.sql', 'CSDL_ThanhToan_ALTER.sql')) {
+    foreach ($sql in @(
+        'CSDL_QLBanVePTDL.sql',
+        'CSDL_ThanhToan_ALTER.sql',
+        'CSDL_LoTrinhXeKhach_ALTER.sql',
+        'Alter_tblTinTuc_Add_MaDiaDiem.sql',
+        'CSDL_GoogleLogin_ALTER.sql',
+        'CSDL_ThongBao_ALTER.sql'
+    )) {
         if (Test-Path $sql) {
             sqlcmd -S '(localdb)\MSSQLLocalDB' -E -b -l 60 -f 65001 -i $sql | Out-Null
             if ($LASTEXITCODE -ne 0) { Stop-Loi "chay $sql" }

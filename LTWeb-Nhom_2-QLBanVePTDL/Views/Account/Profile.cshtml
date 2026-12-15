@@ -40,7 +40,14 @@
     <div class="row g-4">
         <div class="col-lg-4">
             <div class="card-vth p-4 text-center reveal">
-                <img src="@Url.Content("~/" + (string.IsNullOrEmpty(Model.AnhDaiDien) ? "Content/img/Logo.jpg" : Model.AnhDaiDien))" alt="@Model.HoTen" class="brand-crest-img mx-auto mb-3" style="width: 92px; height: 92px;" />
+                @{
+                    string avatarSrc = string.IsNullOrEmpty(Model.AnhDaiDien)
+                        ? Url.Content("~/Content/img/Logo.jpg")
+                        : (Model.AnhDaiDien.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                            ? Model.AnhDaiDien
+                            : Url.Content("~/" + Model.AnhDaiDien.TrimStart('~', '/')));
+                }
+                <img src="@avatarSrc" referrerpolicy="no-referrer" alt="@Model.HoTen" class="brand-crest-img mx-auto mb-3" style="width: 92px; height: 92px; object-fit: cover;" />
                 <h4 class="text-white fw-bold mb-1">@Model.HoTen</h4>
                 <div class="text-secondary small mb-3">@Model.Email</div>
                 <span class="badge-type badge-bus mb-4">
@@ -54,7 +61,11 @@
                     </div>
                     <div class="d-flex justify-content-between">
                         <span class="text-secondary">Số CCCD:</span>
-                        <span class="text-warning fw-semibold">@Model.CCCD</span>
+                        <span class="text-warning fw-semibold">@(string.IsNullOrEmpty(Model.CCCD) ? "Chưa bổ sung" : Model.CCCD)</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-secondary">Ngày sinh:</span>
+                        <span class="text-white">@(Model.NgaySinh.HasValue ? Model.NgaySinh.Value.ToString("dd/MM/yyyy") : "Chưa bổ sung")</span>
                     </div>
                     <div class="d-flex justify-content-between">
                         <span class="text-secondary">Ngày gia nhập:</span>

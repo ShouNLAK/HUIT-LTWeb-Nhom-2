@@ -1,0 +1,384 @@
+@model LTWeb_Nhom_2_QLBanVePTDL.Models.KetQuaGoiYChuyenXeViewModel
+@using LTWeb_Nhom_2_QLBanVePTDL.Models
+@using System.Globalization
+@{
+    ViewBag.Title = "Gợi Ý Chuyến Xe Khách Phù Hợp - Viet Travel Hub";
+    var diaDiems = ViewBag.DiaDiems as List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblDiaDiem>();
+    var nhaXes = ViewBag.NhaXes as List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen> ?? new List<LTWeb_Nhom_2_QLBanVePTDL.tblHangVanChuyen>();
+    var bangTrongSo = ViewBag.BangTrongSo as IReadOnlyList<BoTrongSoGoiY> ?? GoiYChuyenXeService.LayTatCaBoTrongSo();
+    var nhuCau = Model != null && Model.NhuCau != null ? Model.NhuCau : new NhuCauHanhKhachViewModel();
+    string minDate = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string maxDate = DateTime.Today.AddYears(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    bool dateInvalid = Model != null && !Model.HopLe && VnValidation.LaMaLoiNgay(Model.MaLoi);
+    string ngayVal = dateInvalid
+        ? ""
+        : (Model != null && !string.IsNullOrWhiteSpace(Model.NgayDaChon) ? Model.NgayDaChon : minDate);
+    string backDate = string.IsNullOrEmpty(ngayVal) ? null : ngayVal;
+    string compareUrl = Url.Action("SoSanh", "XeKhach");
+}
+
+@section styles {
+    <link href="@Url.Content("~/Content/xekhach-sosanh.css?v=20261215a")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/xekhach-goiy.css?v=20261215a")" rel="stylesheet" />
+}
+
+<div class="container-xxl py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-secondary text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "XeKhach", new { from = nhuCau.MaDiemDi, to = nhuCau.MaDiemDen, date = backDate })" class="text-secondary text-decoration-none js-goiy-back-link">Vé xe khách</a></li>
+            <li class="breadcrumb-item active text-warning" aria-current="page">Gợi ý chuyến xe phù hợp</li>
+        </ol>
+    </nav>
+
+    <div class="vth-suggest-hero mb-4 reveal">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <span class="badge-type badge-bus mb-2">Hỗ trợ ra quyết định đa tiêu chí</span>
+                <h1 class="text-white fw-bold fs-3 mb-1">Gợi Ý Chuyến Xe Khách Phù Hợp Nhu Cầu</h1>
+                <p class="text-secondary small mb-0" style="max-width: 720px;">
+                    Hệ thống lọc các điều kiện bắt buộc, chuẩn hóa tiêu chí về thang 0–1 và chấm điểm theo bộ trọng số bạn chọn (không dùng dữ liệu đánh giá giả hay mô hình AI đen).
+                </p>
+            </div>
+            <a href="@Url.Action("Index", "XeKhach", new { from = nhuCau.MaDiemDi, to = nhuCau.MaDiemDen, date = backDate })" class="btn btn-glass btn-sm js-goiy-back-link">
+                <i class="bi bi-arrow-left"></i>
+                <span>Quay lại danh sách</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="search-box mb-4 reveal">
+        <form id="busSuggestForm" action="@Url.Action("GoiY", "XeKhach")" method="get" data-api-url="@Url.Action("DuLieuGoiY", "XeKhach")">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label-vth">Điểm đi</label>
+                    <select name="MaDiemDi" class="form-select form-select-vth">
+                        <option value="">Tất cả bến xe</option>
+                        @foreach (var d in diaDiems)
+                        {
+                            <option value="@d.MaDiaDiem" @(nhuCau.MaDiemDi == d.MaDiaDiem ? "selected" : "")>@d.TenDiaDiem</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-vth">Điểm đến</label>
+                    <select name="MaDiemDen" class="form-select form-select-vth">
+                        <option value="">Tất cả điểm đến</option>
+                        @foreach (var d in diaDiems)
+                        {
+                            <option value="@d.MaDiaDiem" @(nhuCau.MaDiemDen == d.MaDiaDiem ? "selected" : "")>@d.TenDiaDiem</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-vth" for="busSuggestDate">Ngày khởi hành</label>
+                    <input type="date" id="busSuggestDate" name="NgayKhoiHanh" value="@ngayVal" min="@minDate" max="@maxDate" class="form-control form-control-vth" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-vth">Số hành khách</label>
+                    <input type="number" name="SoHanhKhach" min="1" max="20" value="@(nhuCau.SoHanhKhach > 0 ? nhuCau.SoHanhKhach : 1)" required class="form-control form-control-vth" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label-vth">Ngân sách tối đa / người (VNĐ)</label>
+                    <input type="number" name="NganSachToiDa" min="10000" step="10000" value="@(nhuCau.NganSachToiDa.HasValue ? ((long)nhuCau.NganSachToiDa.Value).ToString() : "")" placeholder="VD: 350000" class="form-control form-control-vth" />
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" name="BatBuocNganSach" id="cbBatBuocNganSach" value="true" @(nhuCau.BatBuocNganSach ? "checked" : "") />
+                        <input type="hidden" name="BatBuocNganSach" value="false" />
+                        <label class="form-check-label small text-secondary" for="cbBatBuocNganSach">Bắt buộc không vượt ngân sách</label>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label-vth">Khung giờ khởi hành</label>
+                    <select name="KhungGio" class="form-select form-select-vth">
+                        <option value="">Mọi khung giờ</option>
+                        <option value="sang" @(nhuCau.KhungGio == "sang" ? "selected" : "")>Buổi sáng (00:00 - 11:59)</option>
+                        <option value="chieu" @(nhuCau.KhungGio == "chieu" ? "selected" : "")>Buổi chiều (12:00 - 17:59)</option>
+                        <option value="toi" @(nhuCau.KhungGio == "toi" ? "selected" : "")>Buổi tối &amp; đêm (18:00 - 23:59)</option>
+                    </select>
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" name="BatBuocKhungGio" id="cbBatBuocKhungGio" value="true" @(nhuCau.BatBuocKhungGio ? "checked" : "") />
+                        <input type="hidden" name="BatBuocKhungGio" value="false" />
+                        <label class="form-check-label small text-secondary" for="cbBatBuocKhungGio">Bắt buộc đúng khung giờ</label>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label-vth">Loại xe mong muốn</label>
+                    <select name="LoaiXeMongMuon" class="form-select form-select-vth">
+                        <option value="">Tất cả loại xe</option>
+                        <option value="giuong40" @(nhuCau.LoaiXeMongMuon == "giuong40" ? "selected" : "")>Giường nằm 40 chỗ</option>
+                        <option value="limo34" @(nhuCau.LoaiXeMongMuon == "limo34" ? "selected" : "")>Limousine 34 giường</option>
+                        <option value="cabin" @(nhuCau.LoaiXeMongMuon == "cabin" ? "selected" : "")>Cabin VIP / Cabin Đôi</option>
+                        <option value="ghevip" @(nhuCau.LoaiXeMongMuon == "ghevip" ? "selected" : "")>Ghế VIP Limousine (1 tầng)</option>
+                    </select>
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" name="BatBuocLoaiXe" id="cbBatBuocLoaiXe" value="true" @(nhuCau.BatBuocLoaiXe ? "checked" : "") />
+                        <input type="hidden" name="BatBuocLoaiXe" value="false" />
+                        <label class="form-check-label small text-secondary" for="cbBatBuocLoaiXe">Bắt buộc đúng loại xe</label>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label-vth">Nhà xe ưu tiên</label>
+                    <select name="MaHangUuTien" class="form-select form-select-vth">
+                        <option value="">Tất cả nhà xe</option>
+                        @foreach (var nx in nhaXes)
+                        {
+                            <option value="@nx.MaHang" @(nhuCau.MaHangUuTien == nx.MaHang ? "selected" : "")>@nx.TenHang</option>
+                        }
+                    </select>
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" name="BatBuocNhaXe" id="cbBatBuocNhaXe" value="true" @(nhuCau.BatBuocNhaXe ? "checked" : "") />
+                        <input type="hidden" name="BatBuocNhaXe" value="false" />
+                        <label class="form-check-label small text-secondary" for="cbBatBuocNhaXe">Bắt buộc đúng nhà xe</label>
+                    </div>
+                </div>
+
+                <div class="col-12 pt-2 border-top border-secondary border-opacity-25">
+                    <label class="form-label-vth mb-2">Chế độ ưu tiên (Trọng số chấm điểm)</label>
+                    <div class="vth-suggest-mode-grid">
+                        @foreach (var mode in bangTrongSo)
+                        {
+                            bool isSelected = string.Equals(nhuCau.CheDoUuTien, mode.MaCheDo, StringComparison.OrdinalIgnoreCase);
+                            <label class="vth-suggest-mode-card @(isSelected ? "is-selected" : "")">
+                                <input type="radio" name="CheDoUuTien" value="@mode.MaCheDo" @(isSelected ? "checked" : "") />
+                                <div class="text-white fw-bold small">@mode.TenCheDo</div>
+                                <div class="vth-suggest-weights-line">
+                                    Giá @Math.Round(mode.TrongSoGia * 100)% · T.Gian @Math.Round(mode.TrongSoThoiGian * 100)% · Xe @Math.Round(mode.TrongSoLoaiXe * 100)% · Chỗ @Math.Round(mode.TrongSoChoTrong * 100)%
+                                </div>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                    <a href="@Url.Action("GoiY", "XeKhach", new { date = backDate })" class="btn btn-glass js-goiy-reset-link">Đặt lại nhu cầu</a>
+                    <button type="submit" class="btn btn-gradient-brass px-4">
+                        <i class="bi bi-stars"></i>
+                        <span>Phân tích &amp; Gợi ý chuyến xe</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div id="busSuggestLoading" class="vth-suggest-loading d-none mb-4">
+        <div class="spinner-border text-warning mb-2" role="status" aria-hidden="true"></div>
+        <div class="text-white fw-semibold">Đang lọc điều kiện bắt buộc và tính điểm gợi ý...</div>
+    </div>
+
+    <div id="vthResultsPane" data-compare-date="@ngayVal" data-compare-url="@compareUrl" class="vth-partial-pane">
+        <div id="busCompareMeta" class="d-none" data-compare-date="@ngayVal" data-compare-url="@compareUrl"></div>
+
+        @if (Model == null || !Model.HopLe)
+        {
+            <div class="card-vth p-4 text-center">
+                <h5 class="text-danger fw-bold mb-2">Dữ liệu nhu cầu chưa hợp lệ</h5>
+                <p class="text-secondary small mb-0">@(Model != null ? Model.ThongBaoLoi : "Vui lòng kiểm tra lại thông tin đã nhập.")</p>
+            </div>
+        }
+        else
+        {
+            var bo = Model.BoTrongSoApDung;
+            <div class="vth-cmp-summary-card mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge-type badge-bus mb-2">Đề xuất theo chế độ: @bo.TenCheDo</span>
+                        <h2 class="text-white fw-bold fs-4 mb-1">
+                            @if (Model.DanhSachGoiY.Any())
+                            {
+                                @:Đề xuất @Model.DanhSachGoiY.Count chuyến phù hợp nhất (từ @Model.TongUngVienDatDieuKien/@Model.TongChuyenCungTuyen chuyến đạt điều kiện)
+                            }
+                            else
+                            {
+                                @:Không tìm thấy chuyến xe khách đáp ứng đầy đủ điều kiện bắt buộc
+                            }
+                        </h2>
+                        <div class="small text-secondary">
+                            Ngày khởi hành: <strong class="text-white">@Model.NgayDaChonHienThi</strong> · Phương pháp: Weighted Scoring (@Math.Round(bo.TrongSoGia * 100)% Giá · @Math.Round(bo.TrongSoThoiGian * 100)% Thời gian · @Math.Round(bo.TrongSoLoaiXe * 100)% Loại xe · @Math.Round(bo.TrongSoChoTrong * 100)% Chỗ trống)
+                        </div>
+                    </div>
+                </div>
+                <div class="small text-secondary mt-2 pt-2 border-top border-secondary border-opacity-25">
+                    @Model.GhiChuMinhBach
+                </div>
+            </div>
+
+            if (!Model.DanhSachGoiY.Any())
+            {
+                <div class="card-vth p-4 p-md-5 text-center">
+                    <h4 class="text-white fw-bold mb-2">Không có chuyến xe đáp ứng điều kiện bắt buộc</h4>
+                    <p class="text-secondary small mx-auto mb-4" style="max-width: 640px;">
+                        Hệ thống không tự động nới lỏng các điều kiện bắt buộc hoặc đổi tuyến/ngày đi của bạn. Bạn có thể chọn một gợi ý điều chỉnh bên dưới rồi xác nhận tìm lại:
+                    </p>
+                    @if (Model.GoiYDieuChinh.Any())
+                    {
+                        <div class="d-flex flex-column gap-2 mx-auto text-start mb-2" style="max-width: 680px;">
+                            @foreach (var g in Model.GoiYDieuChinh)
+                            {
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09);">
+                                    <div class="small text-light">@g.NoiDung</div>
+                                    @if (g.LoaiDieuChinh != "giam_so_khach")
+                                    {
+                                        <button type="button"
+                                                class="btn btn-gradient-brass btn-sm js-apply-suggest-adj"
+                                                data-adj-type="@g.LoaiDieuChinh"
+                                                data-adj-budget="@(g.GiaTriNganSachDeXuat.HasValue ? ((long)g.GiaTriNganSachDeXuat.Value).ToString() : "")">
+                                            @g.NhanNut
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="small text-warning mb-0">Tuyến đường này hiện chưa có chuyến xe khách phù hợp với số hành khách hoặc chưa được mở bán.</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var item in Model.DanhSachGoiY)
+                    {
+                        string logoUrl = Url.Content("~/" + item.LogoHang.TrimStart('~', '/'));
+                        string detailUrl = Url.Action("Details", "XeKhach", new { id = item.MaChuyenDi, date = Model.NgayDaChon });
+                        string itineraryUrl = detailUrl + "#busItinerarySection";
+                        string scorePct = item.DiemTong.ToString("0.##", CultureInfo.InvariantCulture);
+
+                        <div class="vth-suggest-card @(item.Hang == 1 ? "is-rank-1" : "")">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="carrier-logo-pill">
+                                        <img src="@logoUrl" alt="@item.TenHang" />
+                                    </div>
+                                    <div>
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                            <span class="vth-rank-badge @(item.Hang == 1 ? "is-top1" : "is-other")">Đề xuất #@item.Hang</span>
+                                            <span class="badge-type badge-bus">@item.SoHieuChuyen</span>
+                                            @if (item.CoLoTrinh)
+                                            {
+                                                <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25">Có lộ trình @item.SoDiemLoTrinh điểm</span>
+                                            }
+                                        </div>
+                                        <div class="text-white fw-bold fs-5">@item.TenChuyenDi</div>
+                                        <div class="small text-secondary">@item.TenHang · @item.TenDiemDi &rarr; @item.TenDiemDen</div>
+                                    </div>
+                                </div>
+
+                                <div class="vth-score-meter">
+                                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                                        <span class="small text-secondary fw-semibold">Điểm phù hợp</span>
+                                        <strong class="fs-4 text-brass">@item.DiemTong.ToString("0.00", CultureInfo.InvariantCulture)/100</strong>
+                                    </div>
+                                    <div class="vth-score-bar">
+                                        <span style="width: @scorePct%;"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 align-items-center py-2 px-3 rounded-3 mb-3" style="background: rgba(255,255,255,0.03);">
+                                <div class="col-md-4">
+                                    <div class="small text-secondary">Giờ chạy &amp; Thời gian</div>
+                                    <div class="text-white fw-bold">@item.GioKhoiHanh &rarr; @item.GioDen (@item.ThoiGianDiChuyen)</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="small text-secondary">Loại xe &amp; Tồn chỗ hiện tại</div>
+                                    <div class="text-white fw-semibold small">@item.LoaiXe (@item.SoTang tầng) · Còn @item.SoChoTrong/@item.TongSoCho chỗ</div>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <div class="small text-secondary">Giá vé cơ bản</div>
+                                    <div class="fs-4 fw-bold text-brass">@item.GiaCoBan.ToString("N0") đ</div>
+                                </div>
+                            </div>
+
+                            <div class="vth-criteria-grid mb-3">
+                                @foreach (var ct in item.ChiTietDiem)
+                                {
+                                    <div class="vth-criteria-box">
+                                        <div class="small text-secondary">@ct.TenTieuChi (@Math.Round(ct.TrongSo * 100)%)</div>
+                                        <div class="text-white fw-bold small">@ct.GiaTriThucTe</div>
+                                        <div class="small text-info mt-1">
+                                            Chuẩn hóa: @ct.DiemChuanHoa.ToString("0.00", CultureInfo.InvariantCulture) · Đóng góp: +@ct.DiemDongGop.ToString("0.00", CultureInfo.InvariantCulture)
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="p-3 rounded-3 mb-3" style="background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.22);">
+                                <div class="small text-success fw-bold mb-1">Lý do được đề xuất</div>
+                                <ul class="vth-reason-list small text-light">
+                                    @foreach (var lyDo in item.LyDoDeXuat)
+                                    {
+                                        <li>@lyDo</li>
+                                    }
+                                </ul>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <label class="vth-compare-toggle" title="Chọn để so sánh chuyến xe">
+                                    <input type="checkbox"
+                                           class="vth-compare-checkbox"
+                                           data-id="@item.MaChuyenDi"
+                                           data-name="@item.TenChuyenDi"
+                                           data-code="@item.SoHieuChuyen"
+                                           data-carrier="@item.TenHang"
+                                           data-from="@item.MaDiemDi"
+                                           data-to="@item.MaDiemDen"
+                                           data-route-label="@item.TenDiemDi → @item.TenDiemDen"
+                                           data-depart="@item.GioKhoiHanh"
+                                           data-date="@Model.NgayDaChon" />
+                                    <span>So sánh</span>
+                                </label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="@itineraryUrl" class="btn btn-glass btn-sm">Xem chi tiết &amp; lộ trình</a>
+                                    <button type="button"
+                                            class="btn btn-gradient-brass btn-sm"
+                                            data-seatmap="true"
+                                            data-loai="bus"
+                                            data-id="@item.MaChuyenDi"
+                                            data-sohieu="@item.SoHieuChuyen"
+                                            data-ten="@item.TenHang"
+                                            data-tuyen="@item.MaDiemDi - @item.MaDiemDen"
+                                            data-gia="@item.GiaCoBan"
+                                            data-ngay="@Model.NgayDaChon">
+                                        Chọn chuyến
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<div id="busCompareBar" class="vth-compare-bar" aria-hidden="true" role="region" aria-label="Thanh so sánh chuyến xe khách">
+    <div class="container-xxl">
+        <div class="vth-compare-bar-inner">
+            <div class="vth-compare-bar-meta">
+                <span id="busCompareCountBadge" class="vth-compare-count-badge">So sánh (0/3 chuyến)</span>
+                <span id="busCompareRouteInfo" class="vth-compare-route-info">Chọn 2 đến 3 chuyến cùng tuyến</span>
+                <span id="busCompareHint" class="small text-warning d-none"></span>
+            </div>
+            <div id="busCompareChips" class="vth-compare-chips"></div>
+            <div class="vth-compare-bar-actions">
+                <button type="button" id="busCompareClearBtn" class="btn btn-glass btn-sm">Xóa tất cả</button>
+                <button type="button" id="busCompareSubmitBtn" class="btn btn-gradient-brass btn-sm" disabled>
+                    <i class="bi bi-layout-split"></i>
+                    <span>So sánh ngay</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/xekhach-sosanh.js?v=20261215b")"></script>
+    <script src="@Url.Content("~/Scripts/xekhach-goiy.js?v=20261215b")"></script>
+}
+

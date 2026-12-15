@@ -19,6 +19,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         {
             this.tblChiTietHoaDons = new HashSet<tblChiTietHoaDon>();
             this.tblGhes = new HashSet<tblGhe>();
+            this.tblLoTrinhXeKhaches = new HashSet<tblLoTrinhXeKhach>();
         }
     
         public int MaChuyenDi { get; set; }
@@ -50,5 +51,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL
         public virtual tblLoaiPhuongTien tblLoaiPhuongTien { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<tblGhe> tblGhes { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<tblLoTrinhXeKhach> tblLoTrinhXeKhaches { get; set; }
     }
 }

@@ -160,6 +160,14 @@
                                             onclick="moModalSuaChuyen(this)">
                                         Sửa
                                     </button>
+                                    @if (item.MaLoaiPT == 3)
+                                    {
+                                        <a href="@Url.Action("LoTrinhXeKhach", "Admin", new { maChuyenDi = item.MaChuyenDi })"
+                                           class="btn btn-glass btn-sm text-warning"
+                                           title="Quản lý lộ trình và điểm dừng xe khách">
+                                            Lộ trình
+                                        </a>
+                                    }
                                     <form action="@Url.Action("ChuyenDi_Delete", "Admin")" method="post" data-vth-confirm="Xóa chuyến đi @item.SoHieuChuyen?" class="d-inline">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@item.MaChuyenDi" />

@@ -118,10 +118,12 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 return Json(new { success = false, message = "Vui lòng chọn mã ghế hợp lệ." });
             }
 
-            if (!VnValidation.TryNormalizeFutureDate(ngayDi, out string ngay))
+            var kqNgay = VnValidation.PhanTichNgayKhoiHanh(ngayDi, batBuoc: true);
+            if (!kqNgay.HopLe)
             {
-                return Json(new { success = false, message = "Ngày khởi hành không hợp lệ hoặc đã ở quá khứ." });
+                return Json(new { success = false, maLoi = kqNgay.MaLoi, message = kqNgay.ThongBaoLoi });
             }
+            string ngay = kqNgay.NgayChuanHoa;
 
             var chuyen = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == maChuyen && c.TrangThai);
             if (chuyen == null)
@@ -192,7 +194,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             Session.Remove("DonVuaDat");
             Session.Remove("DonVuaDatToken");
 
-            return Json(new { success = true, totalCount = cart.Items.Sum(x => x.SoLuong), message = $"Đã thêm vé {maCho} vào giỏ hàng!" });
+            return Json(new { success = true, ngayDi = ngay, totalCount = cart.Items.Sum(x => x.SoLuong), message = $"Đã thêm vé {maCho} vào giỏ hàng!" });
         }
 
         [HttpPost]
@@ -492,6 +494,26 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 try
                 {
                     DateTime now = DateTime.Now;
+                    tblNguoiDung dbUserCapNhatLienHe = null;
+                    if (currentUser != null && model.LuuLienHe && (currentUser.SoDienThoai == null || currentUser.CCCD == null))
+                    {
+                        dbUserCapNhatLienHe = db.tblNguoiDungs.FirstOrDefault(u => u.MaND == currentUser.MaND);
+                        if (dbUserCapNhatLienHe != null && (dbUserCapNhatLienHe.SoDienThoai == null || dbUserCapNhatLienHe.CCCD == null))
+                        {
+                            if (dbUserCapNhatLienHe.SoDienThoai == null && db.tblNguoiDungs.Any(u => u.SoDienThoai == sdt && u.MaND != dbUserCapNhatLienHe.MaND))
+                                loiForm["SoDienThoai"] = "Số này đã có trong hồ sơ khác. Bỏ chọn lưu thông tin để tiếp tục.";
+                            if (dbUserCapNhatLienHe.CCCD == null && db.tblNguoiDungs.Any(u => u.CCCD == cccd && u.MaND != dbUserCapNhatLienHe.MaND))
+                                loiForm["CCCD"] = "Giấy tờ này đã có trong hồ sơ khác. Bỏ chọn lưu thông tin để tiếp tục.";
+                            if (loiForm.Count > 0)
+                            {
+                                trans.Rollback();
+                                ChuanBiViewBagGioHang(cart, model, loiForm);
+                                return View("Index", cart);
+                            }
+                            dbUserCapNhatLienHe.SoDienThoai = dbUserCapNhatLienHe.SoDienThoai ?? sdt;
+                            dbUserCapNhatLienHe.CCCD = dbUserCapNhatLienHe.CCCD ?? cccd;
+                        }
+                    }
                     int soDonDangCho = currentUser != null
                         ? db.tblHoaDons.Count(h => h.MaND == currentUser.MaND && h.MaTinhTrang == TinhTrangDon.ChoThanhToan && h.HanThanhToan != null && h.HanThanhToan > now)
                         : db.tblHoaDons.Count(h => h.SoDienThoai == sdt && h.MaTinhTrang == TinhTrangDon.ChoThanhToan && h.HanThanhToan != null && h.HanThanhToan > now);
@@ -682,6 +704,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                     SoDoCho.DongBoDanhSach(db, touchedChuyens);
                     db.SaveChanges();
                     trans.Commit();
+                    if (dbUserCapNhatLienHe != null) Session["TaiKhoan"] = dbUserCapNhatLienHe;
 
                     Session.Remove("VeVuaGo");
                     Session["DonVuaDat"] = maDon;
