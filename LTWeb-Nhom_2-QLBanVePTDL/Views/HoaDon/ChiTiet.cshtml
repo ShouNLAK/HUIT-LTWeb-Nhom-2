@@ -61,7 +61,7 @@
             .OrderBy(g => g.ThoiDiemTao)
             .ToList();
         var yeuCauHoan = Model.tblYeuCauHoanTiens.OrderByDescending(y => y.ThoiDiemGui).FirstOrDefault();
-        var gdHoanTheoYeuCau = gdHoans.FirstOrDefault(g => g.TrangThai == "THANH_CONG" && g.MaThamChieu.Contains("H"));
+        var gdHoanTheoYeuCau = gdHoans.FirstOrDefault(g => g.TrangThai == "THANH_CONG" && System.Text.RegularExpressions.Regex.IsMatch(g.MaThamChieu ?? "", "H[0-9]+$"));
         var danhSachGhe = Model.tblChiTietHoaDons
             .Select(ct => SoDoCho.LayMaCho(ct.ThongTinChoNgoi))
             .Where(g => !string.IsNullOrWhiteSpace(g))
@@ -131,7 +131,7 @@
             {
                 <div class="alert alert-info small mb-4" role="status">
                     <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
-                    @if (yeuCauHoan != null)
+                    @if (xemDayDu && yeuCauHoan != null)
                     {
                         <span>Yêu cầu hoàn <strong>@yeuCauHoan.SoTienHoan.ToString("N0") đ</strong> gửi lúc @yeuCauHoan.ThoiDiemGui.ToString("HH:mm dd/MM/yyyy") đang chờ nhân viên duyệt (trong 24 giờ).</span>
                     }
@@ -142,7 +142,7 @@
                     Trong lúc chờ duyệt, vé tạm thời không soát được. Bị từ chối thì vé dùng lại bình thường.
                 </div>
             }
-            @if (yeuCauHoan != null && yeuCauHoan.TrangThai == HoanTienService.TrangThaiTuChoi)
+            @if (xemDayDu && yeuCauHoan != null && yeuCauHoan.TrangThai == HoanTienService.TrangThaiTuChoi)
             {
                 <div class="alert alert-warning small mb-4" role="status">
                     <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
@@ -162,7 +162,7 @@
                     <i class="bi bi-info-circle me-1" aria-hidden="true"></i>@lyDoKhongHoan
                 </p>
             }
-            @if (Model.MaTinhTrang == TinhTrangDon.DaHuy && !string.IsNullOrWhiteSpace(Model.LyDoHuy))
+            @if (xemDayDu && Model.MaTinhTrang == TinhTrangDon.DaHuy && !string.IsNullOrWhiteSpace(Model.LyDoHuy))
             {
                 <div class="alert alert-danger small mb-4" role="status">
                     <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
@@ -173,7 +173,7 @@
             {
                 <div class="alert alert-secondary small mb-4" role="status">
                     <i class="bi bi-cash-coin me-1" aria-hidden="true"></i>
-                    @if (yeuCauHoan != null && yeuCauHoan.TrangThai == HoanTienService.DaHoan)
+                    @if (xemDayDu && yeuCauHoan != null && yeuCauHoan.TrangThai == HoanTienService.DaHoan)
                     {
                         <span>
                             Đã hoàn <strong>@yeuCauHoan.SoTienHoan.ToString("N0") đ</strong>@(yeuCauHoan.ThoiDiemXuLy.HasValue ? " lúc " + yeuCauHoan.ThoiDiemXuLy.Value.ToString("HH:mm dd/MM/yyyy") : "")@(gdHoanTheoYeuCau != null && !string.IsNullOrEmpty(gdHoanTheoYeuCau.MaGDCong) ? " (mã " + gdHoanTheoYeuCau.MaGDCong + ")" : "").
@@ -181,7 +181,7 @@
                     }
                     else
                     {
-                        <span>Đơn hàng đã được hoàn tiền. @(string.IsNullOrWhiteSpace(Model.LyDoHuy) ? "" : Model.LyDoHuy)</span>
+                        <span>Đơn hàng đã được hoàn tiền.@((xemDayDu && !string.IsNullOrWhiteSpace(Model.LyDoHuy)) ? " " + Model.LyDoHuy : "")</span>
                     }
                 </div>
             }
@@ -327,7 +327,7 @@
                                     </tr>
                                     <tr>
                                         <td colspan="2" class="text-secondary">
-                                            Giảm giá@(Model.tblKhuyenMai != null ? " (" + Model.tblKhuyenMai.CodeKM + ")" : "")
+                                            Giảm giá@((xemDayDu && Model.tblKhuyenMai != null) ? " (" + Model.tblKhuyenMai.CodeKM + ")" : "")
                                         </td>
                                         <td class="text-end text-success fw-semibold text-nowrap">-@Model.GiamGia.ToString("N0") đ</td>
                                     </tr>
@@ -344,11 +344,11 @@
                 <div class="col-lg-4">
                     <div class="p-3 p-md-4 rounded-3 mb-4" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
                         <h2 class="h6 text-warning fw-bold mb-2">Người đặt</h2>
-                        <div class="small text-light mb-1">Họ tên: <strong>@Model.HoTenNguoiDat</strong></div>
+                        <div class="small text-light mb-1">Họ tên: <strong>@(xemDayDu ? Model.HoTenNguoiDat : VnValidation.MaskName(Model.HoTenNguoiDat))</strong></div>
                         <div class="small text-secondary mb-1">Điện thoại: <span class="text-white">@(xemDayDu ? Model.SoDienThoai : VnValidation.MaskPhone(Model.SoDienThoai))</span></div>
                         <div class="small text-secondary mb-1">Email: <span class="text-white">@(xemDayDu ? Model.Email : VnValidation.MaskEmail(Model.Email))</span></div>
                         <div class="small text-secondary mb-1">CCCD: <span class="text-white">@VnValidation.MaskCccd(Model.CCCD)</span></div>
-                        @if (!string.IsNullOrEmpty(Model.GhiChu))
+                        @if (xemDayDu && !string.IsNullOrEmpty(Model.GhiChu))
                         {
                             <div class="small text-secondary mt-1">Ghi chú: <span class="text-white">@Model.GhiChu</span></div>
                         }

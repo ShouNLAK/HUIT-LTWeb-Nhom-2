@@ -20,6 +20,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
         public int SoDonChoThanhToan { get; set; }
         public int SoDonDaHuy { get; set; }
         public int SoDonHoanTien { get; set; }
+        public int SoDonChoDuyetHoan { get; set; }
         public int TongSoVeBan { get; set; }
 
         public List<DoanhThuThangItem> TheoThang { get; set; } = new List<DoanhThuThangItem>();

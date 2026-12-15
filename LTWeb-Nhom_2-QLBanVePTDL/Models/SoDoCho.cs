@@ -213,20 +213,21 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
         public static ThongTinCho Tinh(tblChuyenDi chuyen, string soCho)
         {
             ThongTinCho ketQua = new ThongTinCho { HopLe = false };
-            if (chuyen == null || string.IsNullOrEmpty(soCho))
+            if (chuyen == null || string.IsNullOrWhiteSpace(soCho))
             {
                 return ketQua;
             }
 
+            string maCho = soCho.Trim().ToUpperInvariant();
             if (chuyen.MaLoaiPT == 1)
             {
-                return TinhMayBay(chuyen, soCho);
+                return TinhMayBay(chuyen, maCho);
             }
             if (chuyen.MaLoaiPT == 2)
             {
-                return TinhTauHoa(chuyen, soCho);
+                return TinhTauHoa(chuyen, maCho);
             }
-            return TinhXeKhach(chuyen, soCho);
+            return TinhXeKhach(chuyen, maCho);
         }
 
         private static ThongTinCho TinhMayBay(tblChuyenDi chuyen, string soCho)

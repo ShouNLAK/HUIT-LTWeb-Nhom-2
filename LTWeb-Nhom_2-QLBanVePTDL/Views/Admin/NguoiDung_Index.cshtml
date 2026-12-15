@@ -62,9 +62,16 @@
                                 <div class="text-white fw-bold">@u.HoTen</div>
                                 <div class="text-info small">@("@" + u.TenDangNhap)</div>
                             </td>
+                            @{
+                                bool laQuanTriND = ViewBag.LaQuanTri != null && (bool)ViewBag.LaQuanTri;
+                                bool anPii = !laQuanTriND && u.MaVaiTro == 1;
+                            }
                             <td>
-                                <div class="text-light small">@u.Email</div>
-                                <div class="text-secondary" style="font-size: 0.75rem;">SĐT: @u.SoDienThoai | CCCD: @u.CCCD</div>
+                                <div class="text-light small">@(anPii ? LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.MaskEmail(u.Email) : u.Email)</div>
+                                <div class="text-secondary" style="font-size: 0.75rem;">
+                                    SĐT: @(anPii ? LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.MaskPhone(u.SoDienThoai) : u.SoDienThoai) |
+                                    CCCD: @(anPii ? LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.MaskCccd(u.CCCD) : u.CCCD)
+                                </div>
                             </td>
                             <td>
                                 <span class="badge-type @roleBadge">@roleName</span>
@@ -93,7 +100,7 @@
                                 }
                                 else
                                 {
-                                    <form action="@Url.Action("NguoiDung_ToggleTrangThai", "Admin")" method="post" onsubmit="return confirm('Thay đổi trạng thái tài khoản @u.TenDangNhap?');" class="d-inline">
+                                    <form action="@Url.Action("NguoiDung_ToggleTrangThai", "Admin")" method="post" data-vth-confirm="Thay đổi trạng thái tài khoản @u.TenDangNhap?" class="d-inline">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@u.MaND" />
                                         <button type="submit" class="btn @(u.TrangThai ? "btn-outline-danger" : "btn-outline-success") btn-sm">

@@ -7,11 +7,11 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
     public static class VnValidation
     {
         public const string PhonePattern = @"^(0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}|02\d{8,9})$";
-        public const string CccdPattern = @"^((00[12468]|01[0124579]|02[024567]|03[01345678]|04[0245689]|05[12468]|06[024678]|07[024579]|08[0234679]|09[1-6])[0-3]\d{2}(?!000000)\d{6}|\d{9})$";
-        public const string EmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+        public const string CccdPattern = @"^((00[12468]|01[0124579]|02[024567]|03[01345678]|04[0245689]|05[12468]|06[024678]|07[024579]|08[0234679]|09[1-6])[0-3]\d{2}(?!000000)\d{6}|(?!000000000)\d{9})$";
+        public const string EmailPattern = @"^(?!.*\.\.)[a-zA-Z0-9._%+\-]{1,64}@(?!-)[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)*\.[a-zA-Z]{2,}$";
 
         public const string HtmlPhonePattern = "(0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])[0-9]{7}|02[0-9]{8,9})";
-        public const string HtmlCccdPattern = "((00[12468]|01[0124579]|02[024567]|03[01345678]|04[0245689]|05[12468]|06[024678]|07[024579]|08[0234679]|09[1-6])[0-3][0-9]{2}[0-9]{6}|[0-9]{9})";
+        public const string HtmlCccdPattern = "((00[12468]|01[0124579]|02[024567]|03[01345678]|04[0245689]|05[12468]|06[024678]|07[024579]|08[0234679]|09[1-6])[0-3][0-9]{2}(?!000000)[0-9]{6}|(?!000000000)[0-9]{9})";
 
         public static bool IsValidPhone(string value)
         {
@@ -76,6 +76,25 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
             if (at <= 1) return "***" + (at >= 0 ? s.Substring(at) : "");
             int keep = Math.Min(2, at - 1);
             return s.Substring(0, keep) + new string('*', at - keep) + s.Substring(at);
+        }
+
+        public static string MaskName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "";
+            string[] parts = name.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string p = parts[i];
+                if (p.Length <= 1)
+                {
+                    parts[i] = "*";
+                }
+                else
+                {
+                    parts[i] = p.Substring(0, 1) + new string('*', p.Length - 1);
+                }
+            }
+            return string.Join(" ", parts);
         }
     }
 }

@@ -84,7 +84,7 @@
                                             onclick="moModalSuaTuyen(this)">
                                         Sửa
                                     </button>
-                                    <form action="@Url.Action("TuyenDuong_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa tuyến đường @item.MaTuyenCode?');" class="d-inline">
+                                    <form action="@Url.Action("TuyenDuong_Delete", "Admin")" method="post" data-vth-confirm="Xóa tuyến đường @item.MaTuyenCode?" class="d-inline">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@item.MaTuyen" />
                                         <button type="submit" class="btn btn-outline-danger btn-sm">
@@ -113,7 +113,7 @@
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label class="form-label-vth">Mã Tuyến Code <span class="text-danger">*</span></label>
-                        <input type="text" name="MaTuyenCode" class="form-control form-control-vth" placeholder="Ví dụ: MB-SGN-HAN" required />
+                        <input type="text" name="MaTuyenCode" class="form-control form-control-vth" maxlength="20" placeholder="Ví dụ: MB-SGN-HAN" required />
                     </div>
                     <div class="mb-3">
                         <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
@@ -137,9 +137,11 @@
                         <div class="col-6">
                             <label class="form-label-vth">Điểm đến <span class="text-danger">*</span></label>
                             <select name="MaDiemDen" class="form-select form-control-vth" required>
+                                @{ int idxDenTuyen = 0; }
                                 @foreach (var d in diaDiems)
                                 {
-                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                    <option value="@d.MaDiaDiem" @(idxDenTuyen == 1 ? "selected" : "")>@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                    idxDenTuyen++;
                                 }
                             </select>
                         </div>
@@ -147,16 +149,16 @@
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label class="form-label-vth">Thời gian chạy <span class="text-danger">*</span></label>
-                            <input type="text" name="ThoiGianChay" class="form-control form-control-vth" placeholder="2h 15m" required />
+                            <input type="text" name="ThoiGianChay" class="form-control form-control-vth" maxlength="50" placeholder="2h 15m" required />
                         </div>
                         <div class="col-6">
                             <label class="form-label-vth">Khoảng thời gian</label>
-                            <input type="text" name="KhoangThoiGian" class="form-control form-control-vth" placeholder="2-3 giờ" />
+                            <input type="text" name="KhoangThoiGian" class="form-control form-control-vth" maxlength="50" placeholder="2-3 giờ" />
                         </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label-vth">Giá khởi điểm (VNĐ) <span class="text-danger">*</span></label>
-                        <input type="number" name="GiaTu" class="form-control form-control-vth" placeholder="790000" required min="10000" />
+                        <input type="number" name="GiaTu" class="form-control form-control-vth" placeholder="790000" required min="10000" max="100000000" />
                     </div>
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
@@ -181,7 +183,7 @@
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label class="form-label-vth">Mã Tuyến Code <span class="text-danger">*</span></label>
-                        <input type="text" name="MaTuyenCode" id="editMaTuyenCode" class="form-control form-control-vth" required />
+                        <input type="text" name="MaTuyenCode" id="editMaTuyenCode" class="form-control form-control-vth" maxlength="20" required />
                     </div>
                     <div class="mb-3">
                         <label class="form-label-vth">Loại Phương Tiện <span class="text-danger">*</span></label>
@@ -214,17 +216,17 @@
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="form-label-vth">Thời gian chạy</label>
-                            <input type="text" name="ThoiGianChay" id="editThoiGianChay" class="form-control form-control-vth" required />
+                            <label class="form-label-vth">Thời gian chạy <span class="text-danger">*</span></label>
+                            <input type="text" name="ThoiGianChay" id="editThoiGianChay" class="form-control form-control-vth" maxlength="50" required />
                         </div>
                         <div class="col-6">
                             <label class="form-label-vth">Khoảng thời gian</label>
-                            <input type="text" name="KhoangThoiGian" id="editKhoangThoiGian" class="form-control form-control-vth" />
+                            <input type="text" name="KhoangThoiGian" id="editKhoangThoiGian" class="form-control form-control-vth" maxlength="50" />
                         </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label-vth">Giá khởi điểm (VNĐ) <span class="text-danger">*</span></label>
-                        <input type="number" name="GiaTu" id="editGiaTu" class="form-control form-control-vth" required min="10000" />
+                        <input type="number" name="GiaTu" id="editGiaTu" class="form-control form-control-vth" required min="10000" max="100000000" />
                     </div>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" name="TrangThai" id="editTrangThai" value="true" />

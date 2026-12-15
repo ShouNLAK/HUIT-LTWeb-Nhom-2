@@ -243,8 +243,26 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 return RedirectToAction("Index");
             }
 
+            decimal tyLeMoi = Math.Round(tyLePhanTram.Value / 100m, 2, MidpointRounding.AwayFromZero);
+            var cungLoai = db.tblChinhSachHoans
+                .Where(c => c.MaLoaiPT == cs.MaLoaiPT && c.MaCS != cs.MaCS)
+                .ToList();
+            if (cungLoai.Any(c => c.SoGioToiThieu == soGioToiThieu.Value))
+            {
+                TempData["Loi"] = "Loại phương tiện này đã có một mức với cùng số giờ.";
+                return RedirectToAction("Index");
+            }
+            bool nguocThuTu = cungLoai.Any(c =>
+                (c.SoGioToiThieu > soGioToiThieu.Value && c.TyLeHoan < tyLeMoi) ||
+                (c.SoGioToiThieu < soGioToiThieu.Value && c.TyLeHoan > tyLeMoi));
+            if (nguocThuTu)
+            {
+                TempData["Loi"] = "Tỷ lệ hoàn phải không giảm khi số giờ trước khởi hành tăng lên.";
+                return RedirectToAction("Index");
+            }
+
             cs.SoGioToiThieu = soGioToiThieu.Value;
-            cs.TyLeHoan = Math.Round(tyLePhanTram.Value / 100m, 2, MidpointRounding.AwayFromZero);
+            cs.TyLeHoan = tyLeMoi;
             try
             {
                 db.SaveChanges();

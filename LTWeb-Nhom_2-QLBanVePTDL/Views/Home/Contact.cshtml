@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewBag.Title = "Hỗ Trợ & Liên Hệ - Viet Travel Hub";
 }
 
@@ -96,7 +96,7 @@
                         </button>
                         <div class="vth-faq-body">
                             <div class="vth-faq-body-inner">
-                                Hệ thống hỗ trợ áp dụng đồng thời 1 mã khuyến mãi hợp lệ và ưu đãi chiết khấu trực tiếp theo phương thức thanh toán tương ứng trong giỏ vé.
+                                Hệ thống hỗ trợ áp dụng mã khuyến mãi hợp lệ và ưu đãi chiết khấu trực tiếp theo phương thức thanh toán đang mở trên giỏ vé.
                             </div>
                         </div>
                     </div>
@@ -143,23 +143,23 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label-vth">Họ và tên <span class="text-danger">*</span></label>
-                            <input type="text" name="HoTen" class="form-control form-control-vth" placeholder="Nguyễn Văn A" maxlength="100" required minlength="2" />
+                            <input type="text" name="HoTen" value="@TempData["LienHe_HoTen"]" class="form-control form-control-vth" placeholder="Nguyễn Văn A" maxlength="100" required minlength="2" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label-vth">Số điện thoại</label>
-                            <input type="tel" name="SoDienThoai" class="form-control form-control-vth" placeholder="0901234567" maxlength="15" pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlPhonePattern" title="Số điện thoại hợp lệ tại Việt Nam (đầu số di động 10 số hoặc cố định 02x)" />
+                            <input type="tel" name="SoDienThoai" value="@TempData["LienHe_SDT"]" class="form-control form-control-vth" placeholder="0901234567" maxlength="15" pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlPhonePattern" title="Số điện thoại hợp lệ tại Việt Nam (đầu số di động 10 số hoặc cố định 02x)" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label-vth">Email nhận phản hồi <span class="text-danger">*</span></label>
-                            <input type="email" name="Email" class="form-control form-control-vth" placeholder="email@domain.com" maxlength="100" required />
+                            <input type="email" name="Email" value="@TempData["LienHe_Email"]" class="form-control form-control-vth" placeholder="email@domain.com" maxlength="100" required />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label-vth">Tiêu đề <span class="text-danger">*</span></label>
-                            <input type="text" name="TieuDe" id="contactSubject" class="form-control form-control-vth" value="Hỗ trợ đặt vé & giữ chỗ" maxlength="200" required />
+                            <input type="text" name="TieuDe" id="contactSubject" class="form-control form-control-vth" value="@(TempData["LienHe_TieuDe"] ?? "Hỗ trợ đặt vé & giữ chỗ")" maxlength="200" required />
                         </div>
                         <div class="col-12">
                             <label class="form-label-vth">Nội dung chi tiết <span class="text-danger">*</span></label>
-                            <textarea name="NoiDung" rows="5" class="form-control form-control-vth" placeholder="Mô tả mã đơn hàng hoặc thông tin chuyến đi cần được hỗ trợ..." maxlength="4000" required minlength="5"></textarea>
+                            <textarea name="NoiDung" rows="5" class="form-control form-control-vth" placeholder="Mô tả mã đơn hàng hoặc thông tin chuyến đi cần được hỗ trợ..." maxlength="4000" required minlength="5">@TempData["LienHe_NoiDung"]</textarea>
                         </div>
                     </div>
                     <div class="mt-4">

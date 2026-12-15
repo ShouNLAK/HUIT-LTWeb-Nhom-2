@@ -78,14 +78,14 @@
                                     <td class="text-end">
                                         <div class="d-flex flex-wrap justify-content-end gap-2">
                                             <form action="@Url.Action("DoiSoat", "HoanTien")" method="post" class="m-0"
-                                                  onsubmit="return confirm('Xác nhận VNPAY ĐÃ hoàn @gd.SoTien.ToString("N0") đ cho giao dịch @maGuiVnpay?');">
+                                                  data-vth-confirm="Xác nhận VNPAY ĐÃ hoàn @gd.SoTien.ToString("N0") đ cho giao dịch @maGuiVnpay?">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="maGD" value="@gd.MaGD" />
                                                 <input type="hidden" name="daHoan" value="true" />
                                                 <button type="submit" class="btn btn-success btn-sm" style="min-height: 44px;">VNPAY đã hoàn</button>
                                             </form>
                                             <form action="@Url.Action("DoiSoat", "HoanTien")" method="post" class="m-0"
-                                                  onsubmit="return confirm('Xác nhận VNPAY CHƯA hoàn giao dịch @maGuiVnpay? Sau đó có thể gửi lệnh hoàn lại.');">
+                                                  data-vth-confirm="Xác nhận VNPAY CHƯA hoàn giao dịch @maGuiVnpay? Sau đó có thể gửi lệnh hoàn lại.">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="maGD" value="@gd.MaGD" />
                                                 <input type="hidden" name="daHoan" value="false" />
@@ -136,7 +136,7 @@
                                 {
                                     <td class="text-end">
                                         <form action="@Url.Action("HoanTienThua", "HoanTien")" method="post" class="m-0"
-                                              onsubmit="return confirm('Gửi lệnh hoàn @gd.SoTien.ToString("N0") đ cho giao dịch @gd.MaThamChieu qua VNPAY?');">
+                                              data-vth-confirm="Gửi lệnh hoàn @gd.SoTien.ToString("N0") đ cho giao dịch @gd.MaThamChieu qua VNPAY?">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="maGD" value="@gd.MaGD" />
                                             <button type="submit" class="btn btn-outline-danger btn-sm" style="min-height: 44px;">Gửi lệnh hoàn</button>

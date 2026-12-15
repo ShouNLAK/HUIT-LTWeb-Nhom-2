@@ -112,7 +112,7 @@
                             <a href="@Url.Action("Index", "MayBay")" class="btn btn-glass btn-sm" style="min-height: 44px;">
                                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Mua thêm vé
                             </a>
-                            <form action="@Url.Action("XoaHet", "Cart")" method="post" onsubmit="return confirm('Xóa toàn bộ vé khỏi giỏ?');" class="d-inline">
+                            <form action="@Url.Action("XoaHet", "Cart")" method="post" data-vth-confirm="Xóa toàn bộ vé khỏi giỏ?" class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <button type="submit" class="btn btn-outline-danger btn-sm" style="min-height: 44px;">
                                     Xóa toàn bộ giỏ
@@ -241,7 +241,8 @@
                                         }
                                         else
                                         {
-                                            <li><a href="#@kv.Key" class="link-light">@kv.Value</a></li>
+                                            string anchorId = kv.Key == "MaPTTT" ? "vthPtttGroup" : kv.Key;
+                                            <li><a href="#@anchorId" class="link-light">@kv.Value</a></li>
                                         }
                                     }
                                 </ul>
@@ -515,7 +516,7 @@
 @section scripts {
     <script>
         function dinhDangVnd(so) {
-            return Number(so || 0).toLocaleString('vi-VN').replace(/\./g, ',') + ' đ';
+            return Number(so || 0).toLocaleString('vi-VN') + ' đ';
         }
 
         function chonVoucherNhanh(maCode) {
@@ -544,6 +545,8 @@
             if (csrf) {
                 body.append('__RequestVerificationToken', csrf.value);
             }
+            var btnDat = document.getElementById('btnDatCho');
+            if (btnDat) btnDat.disabled = true;
             fetch('@Url.Action("ChonPTTT", "Cart")', {
                 method: 'POST',
                 credentials: 'same-origin',
@@ -568,8 +571,9 @@
                     if (elTong) elTong.textContent = dinhDangVnd(res.tongThanhToan);
                     if (elBtn) elBtn.textContent = 'Đặt chỗ và thanh toán ' + dinhDangVnd(res.tongThanhToan);
                     if (elHiddenTong) elHiddenTong.value = String(Math.round(res.tongThanhToan || 0));
-                });
+                })
+                .then(function () { if (btnDat) btnDat.disabled = false; }, function () { if (btnDat) btnDat.disabled = false; });
         }
     </script>
-    <script src="@Url.Content("~/Scripts/thanhtoan.js?v=20261214b")"></script>
+    <script src="@Url.Content("~/Scripts/thanhtoan.js?v=20261215")"></script>
 }

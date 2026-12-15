@@ -9,9 +9,30 @@
     function countAvailableCoach(ctx, coach) {
         var booked = 0;
         var prefix = coachPrefix(coach.toa);
-        ctx.bookedSet.forEach(function (code) {
-            if (code.indexOf(prefix) === 0) {
-                booked++;
+        var isSoft = coach.type === "soft" || coach.type === "hp_vip";
+        var maxNum = coach.count || 64;
+        var maxKhoang = coach.khoangCount || 7;
+        var bedsPerKhoang = coach.type === "k6" ? 6 : (coach.type === "k4" ? 4 : (coach.type === "vip2" ? 2 : 6));
+        ctx.bookedSet.forEach(function (raw) {
+            var code = String(raw || "").trim().toUpperCase();
+            if (code.indexOf(prefix) !== 0) {
+                return;
+            }
+            var rest = code.substring(prefix.length);
+            if (isSoft) {
+                var n = parseInt(rest, 10);
+                if (/^\d+$/.test(rest) && n >= 1 && n <= maxNum) {
+                    booked++;
+                }
+            } else {
+                var m = /^K(\d+)-G(\d+)$/.exec(rest);
+                if (m) {
+                    var k = parseInt(m[1], 10);
+                    var g = parseInt(m[2], 10);
+                    if (k >= 1 && k <= maxKhoang && g >= 1 && g <= bedsPerKhoang) {
+                        booked++;
+                    }
+                }
             }
         });
         return Math.max(0, coach.count - booked);

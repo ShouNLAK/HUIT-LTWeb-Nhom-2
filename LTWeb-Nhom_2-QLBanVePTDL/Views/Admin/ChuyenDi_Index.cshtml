@@ -161,7 +161,7 @@
                                             onclick="moModalSuaChuyen(this)">
                                         Sửa
                                     </button>
-                                    <form action="@Url.Action("ChuyenDi_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa chuyến đi @item.SoHieuChuyen?');" class="d-inline">
+                                    <form action="@Url.Action("ChuyenDi_Delete", "Admin")" method="post" data-vth-confirm="Xóa chuyến đi @item.SoHieuChuyen?" class="d-inline">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@item.MaChuyenDi" />
                                         <button type="submit" class="btn btn-outline-danger btn-sm">
@@ -235,20 +235,22 @@
                         <div class="col-md-6">
                             <label class="form-label-vth">Điểm đến <span class="text-danger">*</span></label>
                             <select name="MaDiemDen" class="form-select form-control-vth" required>
+                                @{ int idxDenChuyen = 0; }
                                 @foreach (var d in diaDiems)
                                 {
-                                    <option value="@d.MaDiaDiem">@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                    <option value="@d.MaDiaDiem" @(idxDenChuyen == 1 ? "selected" : "")>@d.TenDiaDiem (@d.MaDiaDiem)</option>
+                                    idxDenChuyen++;
                                 }
                             </select>
                         </div>
 
                         <div class="col-md-4">
                             <label class="form-label-vth">Giờ Khởi Hành <span class="text-danger">*</span></label>
-                            <input type="text" name="GioKhoiHanh" class="form-control form-control-vth" maxlength="10" placeholder="08:30" required />
+                            <input type="text" name="GioKhoiHanh" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 08:30)" placeholder="08:30" required />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Giờ Đến Dự Kiến <span class="text-danger">*</span></label>
-                            <input type="text" name="GioDen" class="form-control form-control-vth" maxlength="10" placeholder="10:45" required />
+                            <input type="text" name="GioDen" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 10:45)" placeholder="10:45" required />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Thời Gian Di Chuyển <span class="text-danger">*</span></label>
@@ -257,11 +259,11 @@
 
                         <div class="col-md-4">
                             <label class="form-label-vth">Giá Cơ Bản (VNĐ) <span class="text-danger">*</span></label>
-                            <input type="number" name="GiaCoBan" class="form-control form-control-vth" placeholder="890000" required min="10000" />
+                            <input type="number" name="GiaCoBan" class="form-control form-control-vth" placeholder="890000" required min="10000" max="100000000" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Số Chỗ Trống (tự động theo sơ đồ) <span class="text-danger">*</span></label>
-                            <input type="number" name="SoChoTrong" class="form-control form-control-vth" value="40" required min="1" />
+                            <label class="form-label-vth">Số Chỗ Trống (tự tính theo sơ đồ)</label>
+                            <input type="text" class="form-control form-control-vth text-secondary" value="Tự động theo sơ đồ ghế" readonly />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Trạng thái mở bán (Radio)</label>
@@ -405,24 +407,24 @@
 
                         <div class="col-md-4">
                             <label class="form-label-vth">Giờ Khởi Hành <span class="text-danger">*</span></label>
-                            <input type="text" name="GioKhoiHanh" id="editGioKhoiHanh" class="form-control form-control-vth" required />
+                            <input type="text" name="GioKhoiHanh" id="editGioKhoiHanh" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 08:30)" required />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Giờ Đến <span class="text-danger">*</span></label>
-                            <input type="text" name="GioDen" id="editGioDen" class="form-control form-control-vth" required />
+                            <input type="text" name="GioDen" id="editGioDen" class="form-control form-control-vth" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Định dạng HH:mm (ví dụ 10:45)" required />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Thời Gian Di Chuyển</label>
-                            <input type="text" name="ThoiGianDiChuyen" id="editThoiGianDiChuyen" class="form-control form-control-vth" required />
+                            <label class="form-label-vth">Thời Gian Di Chuyển <span class="text-danger">*</span></label>
+                            <input type="text" name="ThoiGianDiChuyen" id="editThoiGianDiChuyen" class="form-control form-control-vth" maxlength="50" required />
                         </div>
 
                         <div class="col-md-4">
                             <label class="form-label-vth">Giá Cơ Bản (VNĐ) <span class="text-danger">*</span></label>
-                            <input type="number" name="GiaCoBan" id="editGiaCoBan" class="form-control form-control-vth" required min="10000" />
+                            <input type="number" name="GiaCoBan" id="editGiaCoBan" class="form-control form-control-vth" required min="10000" max="100000000" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label-vth">Số Chỗ Trống (tự động theo sơ đồ) <span class="text-danger">*</span></label>
-                            <input type="number" name="SoChoTrong" id="editSoChoTrong" class="form-control form-control-vth" required min="0" />
+                            <label class="form-label-vth">Số Chỗ Trống (tự tính theo sơ đồ)</label>
+                            <input type="text" id="editSoChoTrong" class="form-control form-control-vth text-secondary" readonly />
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-vth">Trạng thái (Radio)</label>
@@ -593,11 +595,13 @@
 
             var imgPath = btn.getAttribute('data-img') || 'Content/img/Vietnam-Airlines.jpg';
             var imgSel = document.getElementById('editHinhAnh');
+            imgSel.querySelectorAll('option[data-custom-img="1"]').forEach(function (o) { o.remove(); });
             var hasOpt = Array.prototype.some.call(imgSel.options, function (o) { return o.value === imgPath; });
             if (!hasOpt && imgPath) {
                 var extraOpt = document.createElement('option');
                 extraOpt.value = imgPath;
                 extraOpt.textContent = imgPath;
+                extraOpt.setAttribute('data-custom-img', '1');
                 imgSel.appendChild(extraOpt);
             }
             imgSel.value = imgPath;
@@ -621,8 +625,7 @@
             document.getElementById('editTrangThaiMo').checked = isMo;
             document.getElementById('editTrangThaiDong').checked = !isMo;
 
-            var modal = new bootstrap.Modal(document.getElementById('modalSuaChuyen'));
-            modal.show();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSuaChuyen')).show();
         }
     </script>
 }

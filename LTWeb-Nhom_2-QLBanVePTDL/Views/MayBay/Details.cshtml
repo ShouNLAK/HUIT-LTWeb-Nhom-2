@@ -99,10 +99,10 @@
 
                 <div class="mb-3">
                     <label class="form-label-vth">Chọn ngày khởi hành</label>
-                    <input type="date" id="detailDepartureDate" class="form-control form-control-vth" value="@ngayMacDinh" min="@ngayMacDinh" onchange="capNhatNgaySeatMap(this.value)" />
+                    <input type="date" id="detailDepartureDate" class="form-control form-control-vth" value="@ngayMacDinh" min="@ngayMacDinh" max="@DateTime.Today.AddYears(2).ToString("yyyy-MM-dd")" onchange="capNhatNgaySeatMap(this.value)" />
                 </div>
 
-                <button type="button" id="btnDetailSeatMap" class="btn btn-gradient-primary w-100 py-3 mb-2" data-seatmap="true" data-loai="flight" data-id="@Model.MaChuyenDi" data-sohieu="@Model.SoHieuChuyen" data-ten="@tenHang" data-tuyen="@Model.MaDiemDi - @Model.MaDiemDen" data-gia="@Model.GiaCoBan" data-ngay="@ngayMacDinh">
+                <button type="button" id="btnDetailSeatMap" class="btn btn-gradient-primary w-100 py-3 mb-2" data-seatmap="true" data-loai="flight" data-id="@Model.MaChuyenDi" data-sohieu="@Model.SoHieuChuyen" data-ten="@tenHang" data-tuyen="@Model.MaDiemDi - @Model.MaDiemDen" data-gia="@Model.GiaCoBan.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-ngay="@ngayMacDinh">
                     Chọn Ghế Trên Sơ Đồ
                 </button>
 

@@ -374,7 +374,7 @@
                     btnEl.innerHTML = oldHtml;
                 }, 2200);
             }
-            hienThongBao(msg || ("Đã sao chép mã ưu đãi <strong>" + maCode + "</strong>"), "success");
+            hienThongBao(msg || ("Đã sao chép mã ưu đãi " + maCode), "success");
         }
 
         function khoiTaoHeroSlides() {
@@ -621,6 +621,10 @@
                     document.querySelectorAll(".vth-faq-item.is-open").forEach(function (other) {
                         if (other !== item) {
                             other.classList.remove("is-open");
+                            var otherBtn = other.querySelector(".vth-faq-btn");
+                            if (otherBtn) {
+                                otherBtn.setAttribute("aria-expanded", "false");
+                            }
                             var ob = other.querySelector(".vth-faq-body");
                             if (ob) {
                                 ob.style.maxHeight = null;
@@ -628,6 +632,7 @@
                         }
                     });
                     item.classList.toggle("is-open", !isOpen);
+                    btn.setAttribute("aria-expanded", !isOpen ? "true" : "false");
                     body.style.maxHeight = isOpen ? null : body.scrollHeight + "px";
                 });
             });
@@ -693,6 +698,36 @@
             });
         }
 
+        function khoiTaoHanhViDataAttr() {
+            document.addEventListener("submit", function (e) {
+                var form = e.target;
+                if (!form || !form.getAttribute) {
+                    return;
+                }
+                var msg = form.getAttribute("data-vth-confirm");
+                if (msg && !window.confirm(msg)) {
+                    e.preventDefault();
+                }
+            });
+
+            document.addEventListener("click", function (e) {
+                var copyBtn = e.target.closest("[data-vth-copy-code]");
+                if (copyBtn) {
+                    var code = copyBtn.getAttribute("data-vth-copy-code");
+                    var msg = copyBtn.getAttribute("data-vth-copy-msg") || null;
+                    copyPromoCode(code, msg, copyBtn);
+                    return;
+                }
+                var confirmEl = e.target.closest("a[data-vth-confirm], button[data-vth-confirm]");
+                if (confirmEl && confirmEl.tagName !== "FORM") {
+                    var cMsg = confirmEl.getAttribute("data-vth-confirm");
+                    if (cMsg && !window.confirm(cMsg)) {
+                        e.preventDefault();
+                    }
+                }
+            });
+        }
+
         document.addEventListener("DOMContentLoaded", function () {
             khoiTaoModalPortal();
             khoiTaoReveal();
@@ -703,5 +738,6 @@
             khoiTaoTuongTacTrangChu();
             khoiTaoFaq();
             khoiTaoMenuHaiCap();
+            khoiTaoHanhViDataAttr();
         });
     }) ();

@@ -18,7 +18,11 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             }
 
             var tatCaDaDat = db.tblGhes.Where(g => g.MaChuyenDi == id && g.DaDat).Select(g => g.SoGhe).ToList();
-            var daDat = tatCaDaDat.Where(s => SoDoCho.Tinh(chuyen, s).HopLe).Distinct(System.StringComparer.OrdinalIgnoreCase).ToList();
+            var daDat = tatCaDaDat
+                .Where(s => SoDoCho.Tinh(chuyen, s).HopLe)
+                .Select(s => s.Trim().ToUpperInvariant())
+                .Distinct(System.StringComparer.OrdinalIgnoreCase)
+                .ToList();
             int tongSoCho = SoDoCho.TongSoChoTheoSoDo(chuyen);
             int soChoTrong = SoDoCho.TinhSoChoTrongThucTe(chuyen, daDat);
             string tenHang = chuyen.tblHangVanChuyen != null ? chuyen.tblHangVanChuyen.TenHang : chuyen.TenChuyenDi;

@@ -427,7 +427,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
                             WHERE g.MaHD = tblYeuCauHoanTien.MaHD
                               AND g.LoaiGD = 'REFUND'
                               AND g.TrangThai IN ('KHOI_TAO', 'THANH_CONG')
-                              AND g.MaThamChieu LIKE '%H%'
+                              AND g.MaThamChieu LIKE '%H[0-9]%'
                         )",
                     new SqlParameter("@tuChoi", TrangThaiTuChoi),
                     new SqlParameter("@lyDo", lyDo),

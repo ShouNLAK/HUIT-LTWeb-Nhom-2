@@ -1,4 +1,4 @@
-﻿@model List<LTWeb_Nhom_2_QLBanVePTDL.tblTinTuc>
+@model List<LTWeb_Nhom_2_QLBanVePTDL.tblTinTuc>
 @{
     ViewBag.Title = "Cẩm Nang Du Lịch & Tin Tức - Viet Travel Hub";
     var tinNoiBat = Model != null && Model.Any() ? Model.First() : null;
@@ -16,7 +16,7 @@
                 <p class="text-light opacity-75 small mb-0">Cập nhật mẹo săn vé giờ vàng, lịch tàu Thống Nhất và gợi ý điểm đến bốn mùa.</p>
             </div>
             <div style="min-width: 260px;">
-                <input type="text" id="newsSearchInput" class="form-control form-control-vth" placeholder="Tìm bài viết cẩm nang..." oninput="locTinTuc(this.value)" />
+                <input type="text" id="newsSearchInput" maxlength="100" class="form-control form-control-vth" placeholder="Tìm bài viết cẩm nang..." oninput="locTinTuc(this.value)" />
             </div>
         </div>
     </div>

@@ -181,7 +181,7 @@
         if (m) {
             return m;
         }
-        var txt = (String((meta && meta.phuongTien) || "") + " " + String((meta && meta.loaiChuyen) || "")).toLowerCase();
+        var txt = (String((meta && meta.phuongTien) || "") + " " + String((meta && meta.loaiChuyen) || "") + " " + String((meta && meta.tenChuyenDi) || "")).toLowerCase();
         if (txt.indexOf("11 chỗ") >= 0 || txt.indexOf("massage") >= 0) { return "LIMO_11"; }
         if (txt.indexOf("tràng an") >= 0 || (txt.indexOf("ghế vip") >= 0 && txt.indexOf("giường") < 0 && txt.indexOf("cabin") < 0)) { return "LIMO_20"; }
         if (txt.indexOf("cabin đôi") >= 0 || (txt.indexOf("cabin") >= 0 && txt.indexOf("24") >= 0) || txt.indexOf("cao tốc") >= 0) { return "CABIN_24"; }

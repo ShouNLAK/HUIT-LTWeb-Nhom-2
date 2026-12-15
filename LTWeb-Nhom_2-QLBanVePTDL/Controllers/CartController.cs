@@ -112,7 +112,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult ThemVe(int maChuyen, string soGhe, string ngayDi)
         {
-            string maCho = (soGhe ?? "").Trim();
+            string maCho = (soGhe ?? "").Trim().ToUpperInvariant();
             if (string.IsNullOrEmpty(maCho) || maCho.Length > 20)
             {
                 return Json(new { success = false, message = "Vui lòng chọn mã ghế hợp lệ." });
@@ -127,6 +127,13 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             if (chuyen == null)
             {
                 return Json(new { success = false, message = "Chuyến đi không tồn tại, đã ngừng bán hoặc hết chỗ." });
+            }
+
+            DateTime ngayParsed = DateTime.ParseExact(ngay, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (!DonHangService.TryGhepNgayKhoiHanh(ngayParsed, chuyen.GioKhoiHanh, out DateTime ngayKhoiHanh)
+                || ngayKhoiHanh <= DateTime.Now.AddMinutes(DonHangService.ThoiGianGiuChoPhut))
+            {
+                return Json(new { success = false, message = $"Chuyến {chuyen.SoHieuChuyen} ngày {ngay} đã khởi hành hoặc quá sát giờ đặt (tối thiểu trước {DonHangService.ThoiGianGiuChoPhut} phút)." });
             }
 
             var daDatChuyen = db.tblGhes.Where(g => g.MaChuyenDi == maChuyen && g.DaDat).Select(g => g.SoGhe).ToList();
@@ -149,7 +156,14 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             }
 
             Cart cart = LayGioHang();
-            bool daTrongGio = cart.Items.Any(x => x.MaChuyenDi == maChuyen && SoDoCho.LayMaCho(x.ThongTinChoNgoi) == maCho);
+            if (cart.Items.Sum(x => x.SoLuong) >= 8)
+            {
+                return Json(new { success = false, message = "Mỗi đơn đặt tối đa 8 vé." });
+            }
+
+            bool daTrongGio = cart.Items.Any(x =>
+                x.MaChuyenDi == maChuyen &&
+                string.Equals(SoDoCho.LayMaCho(x.ThongTinChoNgoi), maCho, StringComparison.OrdinalIgnoreCase));
             if (daTrongGio)
             {
                 return Json(new { success = false, message = "Chỗ " + maCho + " đã có trong giỏ vé của bạn." });
@@ -173,7 +187,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             if (logoHang.Length > 255) logoHang = logoHang.Substring(0, 255);
 
             CartItem item = new CartItem(maChuyen, tenDV, tuyenDuong, thongTin.Gia, chiTiet, loaiPT, logoHang, 1);
-            item.NgayDi = DateTime.ParseExact(ngay, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            item.NgayDi = ngayParsed;
             cart.Them(item);
             Session.Remove("DonVuaDat");
             Session.Remove("DonVuaDatToken");
@@ -214,15 +228,50 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
             if (tam != null && tam.Ve != null && (DateTime.Now - tam.ThoiDiemGo).TotalSeconds <= 15)
             {
-                string soGhe = SoDoCho.LayMaCho(tam.Ve.ThongTinChoNgoi);
-                bool daCoTrongGio = cart.Items.Any(x =>
-                    x.MaChuyenDi == tam.Ve.MaChuyenDi
-                    && string.Equals(SoDoCho.LayMaCho(x.ThongTinChoNgoi), soGhe, StringComparison.OrdinalIgnoreCase));
-
-                if (!daCoTrongGio)
+                string soGhe = (SoDoCho.LayMaCho(tam.Ve.ThongTinChoNgoi) ?? "").Trim().ToUpperInvariant();
+                int maChuyen = tam.Ve.MaChuyenDi.GetValueOrDefault();
+                var chuyen = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == maChuyen && c.TrangThai);
+                if (chuyen == null)
                 {
-                    cart.Them(tam.Ve);
-                    TempData["ThanhCongVoucher"] = $"Đã khôi phục vé {(string.IsNullOrEmpty(soGhe) ? "" : soGhe + " ")}vào giỏ.";
+                    TempData["LoiVoucher"] = "Không thể khôi phục vé vì chuyến đi đã ngừng khai thác.";
+                }
+                else if (cart.Items.Sum(x => x.SoLuong) >= 8)
+                {
+                    TempData["LoiVoucher"] = "Không thể khôi phục vé vì mỗi đơn đặt tối đa 8 vé.";
+                }
+                else
+                {
+                    DateTime ngayDi = tam.Ve.NgayDi;
+                    if (ngayDi == default(DateTime))
+                    {
+                        DonHangService.TryDocNgayDi(tam.Ve.ThongTinChoNgoi, out ngayDi);
+                    }
+                    var daDatChuyen = db.tblGhes.Where(g => g.MaChuyenDi == maChuyen && g.DaDat).Select(g => g.SoGhe).ToList();
+                    int choTrongThucTe = SoDoCho.TinhSoChoTrongThucTe(chuyen, daDatChuyen);
+                    int soVeTrongGioChuyenNay = cart.Items.Where(x => x.MaChuyenDi == maChuyen).Sum(x => x.SoLuong);
+                    bool daBan = daDatChuyen.Any(g => string.Equals(g, soGhe, StringComparison.OrdinalIgnoreCase));
+                    bool daCoTrongGio = cart.Items.Any(x =>
+                        x.MaChuyenDi == maChuyen
+                        && string.Equals(SoDoCho.LayMaCho(x.ThongTinChoNgoi), soGhe, StringComparison.OrdinalIgnoreCase));
+                    ThongTinCho thongTin = SoDoCho.Tinh(chuyen, soGhe);
+                    bool conHanGio = DonHangService.TryGhepNgayKhoiHanh(ngayDi, chuyen.GioKhoiHanh, out DateTime nkh)
+                        && nkh > DateTime.Now.AddMinutes(DonHangService.ThoiGianGiuChoPhut);
+
+                    if (!thongTin.HopLe || !conHanGio)
+                    {
+                        TempData["LoiVoucher"] = "Không thể khôi phục vé vì chỗ ngồi hoặc giờ khởi hành không còn hợp lệ.";
+                    }
+                    else if (daBan || soVeTrongGioChuyenNay >= choTrongThucTe)
+                    {
+                        TempData["LoiVoucher"] = $"Chỗ {soGhe} vừa có người khác đặt hoặc chuyến đã hết chỗ.";
+                    }
+                    else if (!daCoTrongGio)
+                    {
+                        tam.Ve.DonGia = thongTin.Gia;
+                        tam.Ve.NgayDi = ngayDi;
+                        cart.Them(tam.Ve);
+                        TempData["ThanhCongVoucher"] = $"Đã khôi phục vé {(string.IsNullOrEmpty(soGhe) ? "" : soGhe + " ")}vào giỏ.";
+                    }
                 }
             }
 
@@ -405,11 +454,6 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             {
                 loiForm["MaPTTT"] = "Phương thức thanh toán không hợp lệ.";
             }
-            else
-            {
-                cart.MaPTTT = ptChon.MaPTTT;
-                cart.TyLeGiamPTTT = ptChon.TyLeGiam;
-            }
 
             if (!model.DongYDieuKhoan)
             {
@@ -428,6 +472,9 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 return View("Index", cart);
             }
 
+            cart.MaPTTT = ptChon.MaPTTT;
+            cart.TyLeGiamPTTT = ptChon.TyLeGiam;
+
             if (cart.Items.Sum(x => x.SoLuong) > 8)
             {
                 loiForm[""] = "Mỗi đơn đặt tối đa 8 vé.";
@@ -437,17 +484,6 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
             DonHangService.XuLyDonHetHan(db);
 
-            DateTime nowCheck = DateTime.Now;
-            int soDonDangCho = currentUser != null
-                ? db.tblHoaDons.Count(h => h.MaND == currentUser.MaND && h.MaTinhTrang == TinhTrangDon.ChoThanhToan && h.HanThanhToan != null && h.HanThanhToan > nowCheck)
-                : db.tblHoaDons.Count(h => h.SoDienThoai == sdt && h.MaTinhTrang == TinhTrangDon.ChoThanhToan && h.HanThanhToan != null && h.HanThanhToan > nowCheck);
-            if (soDonDangCho >= 2)
-            {
-                loiForm[""] = "Bạn đang có 2 đơn chờ thanh toán. Thanh toán hoặc huỷ bớt trước khi đặt thêm.";
-                ChuanBiViewBagGioHang(cart, model, loiForm);
-                return View("Index", cart);
-            }
-
             string maDon = null;
             string maTruyCap = null;
 
@@ -456,6 +492,17 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 try
                 {
                     DateTime now = DateTime.Now;
+                    int soDonDangCho = currentUser != null
+                        ? db.tblHoaDons.Count(h => h.MaND == currentUser.MaND && h.MaTinhTrang == TinhTrangDon.ChoThanhToan && h.HanThanhToan != null && h.HanThanhToan > now)
+                        : db.tblHoaDons.Count(h => h.SoDienThoai == sdt && h.MaTinhTrang == TinhTrangDon.ChoThanhToan && h.HanThanhToan != null && h.HanThanhToan > now);
+                    if (soDonDangCho >= 2)
+                    {
+                        trans.Rollback();
+                        loiForm[""] = "Bạn đang có 2 đơn chờ thanh toán. Thanh toán hoặc huỷ bớt trước khi đặt thêm.";
+                        ChuanBiViewBagGioHang(cart, model, loiForm);
+                        return View("Index", cart);
+                    }
+
                     var seenSeats = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     var touchedChuyens = new List<tblChuyenDi>();
                     var ngayKhoiHanhTheoItem = new Dictionary<string, DateTime>();
@@ -479,7 +526,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                             return View("Index", cart);
                         }
 
-                        string soCho = SoDoCho.LayMaCho(item.ThongTinChoNgoi);
+                        string soCho = (SoDoCho.LayMaCho(item.ThongTinChoNgoi) ?? "").Trim().ToUpperInvariant();
                         ThongTinCho thongTin = SoDoCho.Tinh(chuyenKiemTra, soCho);
                         if (!thongTin.HopLe)
                         {
@@ -562,6 +609,14 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                         }
                     }
 
+                    if (cart.TongThanhToan <= 0m)
+                    {
+                        trans.Rollback();
+                        loiForm[""] = "Tổng tiền đơn hàng phải lớn hơn 0 đ để thanh toán qua VNPAY. Vui lòng gỡ hoặc đổi mã khuyến mãi.";
+                        ChuanBiViewBagGioHang(cart, model, loiForm);
+                        return View("Index", cart);
+                    }
+
                     decimal tongHienThi = model.TongHienThi ?? 0m;
                     if (cart.TongThanhToan > tongHienThi)
                     {
@@ -638,9 +693,10 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
                     cart.XoaHet();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    trans.Rollback();
+                    System.Diagnostics.Trace.TraceError("DatCho error: " + ex);
+                    try { trans.Rollback(); } catch { }
                     TempData["LoiVoucher"] = "Có lỗi xảy ra khi xử lý đặt chỗ hoặc ghế vừa được đặt. Vui lòng thử lại.";
                     ChuanBiViewBagGioHang(cart, model);
                     return View("Index", cart);

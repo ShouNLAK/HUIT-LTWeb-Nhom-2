@@ -125,7 +125,7 @@
                                         }
                                         else
                                         {
-                                            <form action="@Url.Action("LoaiPT_Delete", "Admin")" method="post" class="d-inline" onsubmit="return confirm('Xóa loại phương tiện @item.TenLoaiPT?');">
+                                            <form action="@Url.Action("LoaiPT_Delete", "Admin")" method="post" class="d-inline" data-vth-confirm="Xóa loại phương tiện @item.TenLoaiPT?">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@item.MaLoaiPT" />
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>

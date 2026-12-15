@@ -1,5 +1,7 @@
 using System;
 using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web.Mvc;
@@ -32,6 +34,40 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             return user;
         }
 
+        private string LayIpKhach()
+        {
+            string ip = Request != null ? Request.UserHostAddress : null;
+            if (string.IsNullOrWhiteSpace(ip) || string.Equals(ip.Trim(), "::1", StringComparison.Ordinal))
+            {
+                return "127.0.0.1";
+            }
+            return ip.Trim();
+        }
+
+        private static bool LaLoiTrungKhoaUnique(DbUpdateException ex)
+        {
+            Exception current = ex;
+            while (current != null)
+            {
+                if (current is SqlException sqlEx && (sqlEx.Number == 2627 || sqlEx.Number == 2601))
+                {
+                    return true;
+                }
+                current = current.InnerException;
+            }
+            return false;
+        }
+
+        private void LuuFormDangKy(string username, string email, string hoTen, string sdt, string cccd, string diaChi)
+        {
+            ViewBag.TenDangNhap = username;
+            ViewBag.Email = email;
+            ViewBag.HoTen = hoTen;
+            ViewBag.SoDienThoai = sdt;
+            ViewBag.CCCD = cccd;
+            ViewBag.DiaChi = diaChi;
+        }
+
         public ActionResult Login(string returnUrl)
         {
             ViewBag.ReturnUrl = returnUrl;
@@ -46,6 +82,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             if (string.IsNullOrEmpty(taiKhoan) || string.IsNullOrEmpty(password) || taiKhoan.Length > 100 || password.Length > 100)
             {
                 ViewBag.ReturnUrl = returnUrl;
+                ViewBag.Username = taiKhoan;
                 ViewBag.Loi = "Vui lòng nhập đầy đủ tên đăng nhập/email và mật khẩu hợp lệ.";
                 return View("Login");
             }
@@ -56,6 +93,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 if (!user.TrangThai)
                 {
                     ViewBag.ReturnUrl = returnUrl;
+                    ViewBag.Username = taiKhoan;
                     ViewBag.Loi = "Tài khoản này đang tạm khóa. Vui lòng liên hệ quản trị viên.";
                     return View("Login");
                 }
@@ -87,6 +125,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             }
 
             ViewBag.ReturnUrl = returnUrl;
+            ViewBag.Username = taiKhoan;
             ViewBag.Loi = "Tài khoản hoặc mật khẩu không chính xác.";
             return View("Login");
         }
@@ -98,7 +137,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Register_Save(string TenDangNhap, string Email, string MatKhau, string NhapLaiMatKhau, string HoTen, string SoDienThoai, string CCCD, string DiaChi)
+        public ActionResult Register_Save(string TenDangNhap, string Email, string MatKhau, string NhapLaiMatKhau, string HoTen, string SoDienThoai, string CCCD, string DiaChi, bool DongYDieuKhoan = false)
         {
             string username = (TenDangNhap ?? "").Trim();
             string email = (Email ?? "").Trim();
@@ -106,10 +145,17 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             string sdt = (SoDienThoai ?? "").Trim();
             string cccd = (CCCD ?? "").Trim();
             string diaChi = (DiaChi ?? "").Trim();
+            LuuFormDangKy(username, email, hoTen, sdt, cccd, diaChi);
 
-            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(MatKhau) || string.IsNullOrEmpty(hoTen))
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(MatKhau) || string.IsNullOrEmpty(hoTen) || string.IsNullOrEmpty(sdt) || string.IsNullOrEmpty(cccd))
             {
-                ViewBag.Loi = "Vui lòng điền đầy đủ các thông tin bắt buộc.";
+                ViewBag.Loi = "Vui lòng điền đầy đủ các thông tin bắt buộc (bao gồm SĐT và CCCD/CMND).";
+                return View("Register");
+            }
+
+            if (!DongYDieuKhoan)
+            {
+                ViewBag.Loi = "Vui lòng đồng ý với Điều khoản dịch vụ và Chính sách bảo mật để đăng ký.";
                 return View("Register");
             }
 
@@ -137,9 +183,9 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 return View("Register");
             }
 
-            if (MatKhau.Length < 6 || MatKhau.Length > 100)
+            if (string.IsNullOrWhiteSpace(MatKhau) || MatKhau.Trim().Length < 6 || MatKhau.Length > 100)
             {
-                ViewBag.Loi = "Mật khẩu phải từ 6 đến 100 ký tự.";
+                ViewBag.Loi = "Mật khẩu phải từ 6 đến 100 ký tự và không được chỉ gồm khoảng trắng.";
                 return View("Register");
             }
 
@@ -149,13 +195,13 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 return View("Register");
             }
 
-            if (!string.IsNullOrEmpty(sdt) && !VnValidation.IsValidPhone(sdt))
+            if (!VnValidation.IsValidPhone(sdt))
             {
                 ViewBag.Loi = "Số điện thoại phải thuộc đầu số hợp pháp tại Việt Nam (10-11 chữ số).";
                 return View("Register");
             }
 
-            if (!string.IsNullOrEmpty(cccd) && !VnValidation.IsValidCccd(cccd))
+            if (!VnValidation.IsValidCccd(cccd))
             {
                 ViewBag.Loi = "Số CCCD (12 số theo mã 63 tỉnh thành) hoặc CMND (9 số) không hợp lệ.";
                 return View("Register");
@@ -173,32 +219,16 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 return View("Register");
             }
 
-            if (!string.IsNullOrEmpty(sdt) && db.tblNguoiDungs.Any(u => u.SoDienThoai == sdt))
+            if (db.tblNguoiDungs.Any(u => u.SoDienThoai == sdt))
             {
                 ViewBag.Loi = "Số điện thoại này đã được liên kết với tài khoản khác.";
                 return View("Register");
             }
 
-            if (!string.IsNullOrEmpty(cccd) && db.tblNguoiDungs.Any(u => u.CCCD == cccd))
+            if (db.tblNguoiDungs.Any(u => u.CCCD == cccd))
             {
                 ViewBag.Loi = "Số CCCD này đã được đăng ký trước đó.";
                 return View("Register");
-            }
-
-            Random rnd = new Random();
-            if (string.IsNullOrEmpty(sdt))
-            {
-                do
-                {
-                    sdt = "09" + rnd.Next(10000000, 99999999).ToString();
-                } while (db.tblNguoiDungs.Any(u => u.SoDienThoai == sdt));
-            }
-            if (string.IsNullOrEmpty(cccd))
-            {
-                do
-                {
-                    cccd = "079095" + rnd.Next(100001, 999999).ToString();
-                } while (db.tblNguoiDungs.Any(u => u.CCCD == cccd));
             }
 
             tblNguoiDung uMoi = new tblNguoiDung
@@ -218,8 +248,16 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 TrangThai = true
             };
 
-            db.tblNguoiDungs.Add(uMoi);
-            db.SaveChanges();
+            try
+            {
+                db.tblNguoiDungs.Add(uMoi);
+                db.SaveChanges();
+            }
+            catch (DbUpdateException ex) when (LaLoiTrungKhoaUnique(ex))
+            {
+                ViewBag.Loi = "Tên đăng nhập, email, số điện thoại hoặc CCCD vừa được tài khoản khác đăng ký.";
+                return View("Register");
+            }
 
             TempData["ThanhCong"] = "Đăng ký tài khoản thành công! Vui lòng đăng nhập.";
             TempData["ThongBao"] = "Đăng ký tài khoản thành công! Vui lòng đăng nhập.";
@@ -260,6 +298,10 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             string sdt = (SoDienThoai ?? "").Trim();
             string cccd = (CCCD ?? "").Trim();
             string diaChi = (DiaChi ?? "").Trim();
+            ViewBag.FormHoTen = hoTen;
+            ViewBag.FormSoDienThoai = sdt;
+            ViewBag.FormCCCD = cccd;
+            ViewBag.FormDiaChi = diaChi;
 
             if (hoTen.Length < 2 || hoTen.Length > 100)
             {
@@ -292,16 +334,22 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 return View("Profile", user);
             }
 
-            if (!string.IsNullOrEmpty(MatKhauMoi))
+            bool coNhapDoiMatKhau = !string.IsNullOrEmpty(MatKhauMoi) || !string.IsNullOrEmpty(XacNhanMatKhauMoi) || !string.IsNullOrEmpty(MatKhauCu);
+            if (coNhapDoiMatKhau)
             {
+                if (string.IsNullOrEmpty(MatKhauMoi))
+                {
+                    ViewBag.Loi = "Vui lòng nhập mật khẩu mới nếu muốn đổi mật khẩu.";
+                    return View("Profile", user);
+                }
                 if (!PasswordHasher.VerifyPassword(user.MatKhau, MatKhauCu ?? "", out _))
                 {
                     ViewBag.Loi = "Mật khẩu cũ không chính xác.";
                     return View("Profile", user);
                 }
-                if (MatKhauMoi.Length < 6 || MatKhauMoi.Length > 100)
+                if (string.IsNullOrWhiteSpace(MatKhauMoi) || MatKhauMoi.Trim().Length < 6 || MatKhauMoi.Length > 100)
                 {
-                    ViewBag.Loi = "Mật khẩu mới phải từ 6 đến 100 ký tự.";
+                    ViewBag.Loi = "Mật khẩu mới phải từ 6 đến 100 ký tự và không được chỉ gồm khoảng trắng.";
                     return View("Profile", user);
                 }
                 if (!string.Equals(MatKhauMoi, XacNhanMatKhauMoi ?? "", StringComparison.Ordinal))
@@ -315,12 +363,24 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             user.HoTen = hoTen;
             user.SoDienThoai = sdt;
             user.CCCD = cccd;
-            user.DiaChi = string.IsNullOrEmpty(diaChi) ? user.DiaChi : diaChi;
+            user.DiaChi = diaChi;
 
-            db.SaveChanges();
+            try
+            {
+                db.SaveChanges();
+            }
+            catch (DbUpdateException ex) when (LaLoiTrungKhoaUnique(ex))
+            {
+                ViewBag.Loi = "Số điện thoại hoặc CCCD vừa được tài khoản khác sử dụng.";
+                return View("Profile", user);
+            }
             Session["TaiKhoan"] = user;
             Session["HoTen"] = user.HoTen;
             ViewBag.ThanhCong = "Cập nhật thông tin thành công!";
+            ViewBag.FormHoTen = null;
+            ViewBag.FormSoDienThoai = null;
+            ViewBag.FormCCCD = null;
+            ViewBag.FormDiaChi = null;
 
             return View("Profile", user);
         }
@@ -380,7 +440,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             }
 
             string ma = (maDon ?? "").Trim();
-            var hd = db.tblHoaDons.FirstOrDefault(h => h.MaDonHang == ma);
+            DonHangService.XuLyDonHetHan(db);
+            var hd = db.tblHoaDons.Include(h => h.tblGiaoDichThanhToans).FirstOrDefault(h => h.MaDonHang == ma);
             if (hd == null || !DonHangService.LaChuDon(db, hd, current))
             {
                 TempData["Loi"] = "Không tìm thấy đơn hàng hoặc bạn không có quyền huỷ đơn này.";
@@ -390,13 +451,20 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             VnpayClient client = VnpayClient.TuCauHinh();
             if (client != null && hd.MaTinhTrang == TinhTrangDon.ChoThanhToan)
             {
-                new ThanhToanService(db, client, "127.0.0.1").KiemLaiDon(hd, false);
+                new ThanhToanService(db, client, LayIpKhach()).KiemLaiDon(hd, false);
                 db.Entry(hd).Reload();
             }
 
             if (hd.MaTinhTrang == TinhTrangDon.DaThanhToan)
             {
                 TempData["Loi"] = "Đơn đã thanh toán không huỷ trực tiếp được. Dùng nút Yêu cầu hoàn tiền ở hoá đơn.";
+                return RedirectToAction("LichSuDatVe");
+            }
+
+            bool coGiaoDichDangXuLy = db.tblGiaoDichThanhToans.Any(g => g.MaHD == hd.MaHD && g.LoaiGD == "PAY" && g.TrangThai == "KHOI_TAO");
+            if (hd.MaTinhTrang == TinhTrangDon.ChoThanhToan && coGiaoDichDangXuLy)
+            {
+                TempData["Loi"] = "Đơn đang có giao dịch VNPAY chưa xác nhận xong kết quả. Vui lòng đợi đối soát trước khi huỷ.";
                 return RedirectToAction("LichSuDatVe");
             }
 

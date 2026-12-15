@@ -84,7 +84,15 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 query = query.OrderBy(c => c.GioKhoiHanh);
             }
 
-            VnValidation.TryNormalizeFutureDate(date, out string ngayHopLe);
+            bool ngayHopLeFlag = VnValidation.TryNormalizeFutureDate(date, out string ngayHopLe);
+            if (!string.IsNullOrWhiteSpace(date) && !ngayHopLeFlag)
+            {
+                ViewBag.CanhBaoNgay = "Ngày khởi hành không hợp lệ hoặc ngoài phạm vi (hôm nay đến 2 năm tới). Đã đặt lại về hôm nay.";
+            }
+            if (!string.IsNullOrEmpty(from) && !string.IsNullOrEmpty(to) && string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
+            {
+                ViewBag.CanhBaoTuyen = "Điểm đi và điểm đến không thể trùng nhau. Vui lòng chọn hai địa điểm khác nhau.";
+            }
             ViewBag.From = from;
             ViewBag.To = to;
             ViewBag.Date = ngayHopLe;

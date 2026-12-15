@@ -1,4 +1,4 @@
-﻿@model LTWeb_Nhom_2_QLBanVePTDL.tblNguoiDung
+@model LTWeb_Nhom_2_QLBanVePTDL.tblNguoiDung
 @{
     ViewBag.Title = "Hồ Sơ Thành Viên - Viet Travel Hub";
 }
@@ -75,19 +75,19 @@
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label-vth">Họ và tên <span class="text-danger">*</span></label>
-                            <input type="text" name="HoTen" value="@Model.HoTen" class="form-control form-control-vth" maxlength="100" required minlength="2" />
+                            <input type="text" name="HoTen" value="@(ViewBag.FormHoTen ?? Model.HoTen)" class="form-control form-control-vth" maxlength="100" required minlength="2" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label-vth">Số điện thoại <span class="text-danger">*</span></label>
-                            <input type="tel" name="SoDienThoai" value="@Model.SoDienThoai" class="form-control form-control-vth" maxlength="15" required pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlPhonePattern" title="Số điện thoại hợp lệ tại Việt Nam (đầu số di động 10 số hoặc cố định 02x)" />
+                            <input type="tel" name="SoDienThoai" value="@(ViewBag.FormSoDienThoai ?? Model.SoDienThoai)" class="form-control form-control-vth" maxlength="15" required pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlPhonePattern" title="Số điện thoại hợp lệ tại Việt Nam (đầu số di động 10 số hoặc cố định 02x)" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label-vth">Số CCCD / Hộ chiếu <span class="text-danger">*</span></label>
-                            <input type="text" name="CCCD" value="@Model.CCCD" class="form-control form-control-vth" maxlength="12" required pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlCccdPattern" title="CCCD 12 số đúng mã tỉnh thành (001-096) & năm sinh hoặc CMND 9 số" />
+                            <label class="form-label-vth">Số CCCD / CMND <span class="text-danger">*</span></label>
+                            <input type="text" name="CCCD" value="@(ViewBag.FormCCCD ?? Model.CCCD)" class="form-control form-control-vth" maxlength="12" required pattern="@LTWeb_Nhom_2_QLBanVePTDL.Models.VnValidation.HtmlCccdPattern" title="CCCD 12 số đúng mã tỉnh thành (001-096) & năm sinh hoặc CMND 9 số" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label-vth">Địa chỉ thường trú</label>
-                            <input type="text" name="DiaChi" value="@Model.DiaChi" class="form-control form-control-vth" maxlength="255" />
+                            <input type="text" name="DiaChi" value="@(ViewBag.FormDiaChi ?? Model.DiaChi)" class="form-control form-control-vth" maxlength="255" />
                         </div>
                     </div>
 
@@ -100,11 +100,11 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label-vth">Mật khẩu mới</label>
-                                <input type="password" name="MatKhauMoi" id="profNewPass" class="form-control form-control-vth" placeholder="Tối thiểu 6 ký tự" maxlength="100" />
+                                <input type="password" name="MatKhauMoi" id="profNewPass" class="form-control form-control-vth" placeholder="Tối thiểu 6 ký tự" minlength="6" maxlength="100" />
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label-vth">Xác nhận mật khẩu mới</label>
-                                <input type="password" name="XacNhanMatKhauMoi" id="profConfirmPass" class="form-control form-control-vth" placeholder="Nhập lại mật khẩu mới" maxlength="100" />
+                                <input type="password" name="XacNhanMatKhauMoi" id="profConfirmPass" class="form-control form-control-vth" placeholder="Nhập lại mật khẩu mới" minlength="6" maxlength="100" />
                             </div>
                         </div>
                     </div>

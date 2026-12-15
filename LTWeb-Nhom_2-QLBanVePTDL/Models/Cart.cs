@@ -101,7 +101,12 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
             {
                 return;
             }
-            CartItem found = Items.FirstOrDefault(x => x.MaChuyenDi == item.MaChuyenDi && x.ThongTinChoNgoi == item.ThongTinChoNgoi);
+            string maChoMoi = SoDoCho.LayMaCho(item.ThongTinChoNgoi);
+            CartItem found = Items.FirstOrDefault(x =>
+                x.MaChuyenDi == item.MaChuyenDi &&
+                (!string.IsNullOrEmpty(maChoMoi)
+                    ? string.Equals(SoDoCho.LayMaCho(x.ThongTinChoNgoi), maChoMoi, StringComparison.OrdinalIgnoreCase)
+                    : string.Equals(x.ThongTinChoNgoi, item.ThongTinChoNgoi, StringComparison.OrdinalIgnoreCase)));
             if (found == null)
             {
                 Items.Add(item);

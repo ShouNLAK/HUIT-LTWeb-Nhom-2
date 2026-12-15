@@ -66,13 +66,16 @@
                                     @(lh.DaXuLy ? "Đánh dấu chưa xử lý" : "Đánh dấu đã xử lý")
                                 </button>
                             </form>
-                            <form action="@Url.Action("LienHe_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa tin nhắn này?');" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@lh.MaLienHe" />
-                                <button type="submit" class="btn btn-outline-danger btn-sm">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
+                            @if (ViewBag.LaQuanTri != null && (bool)ViewBag.LaQuanTri)
+                            {
+                                <form action="@Url.Action("LienHe_Delete", "Admin")" method="post" data-vth-confirm="Xóa tin nhắn này?" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@lh.MaLienHe" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            }
                         </div>
                     </div>
                     <div class="p-3 rounded-3 text-light small" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);">

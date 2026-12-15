@@ -710,3 +710,44 @@ h1, h2, h3, h4, h5, .fw-display {
     color: var(--accent-bright);
     transform: translateX(4px);
 }
+
+@media (max-width: 575.98px) {
+    .navbar-vth .container-xxl {
+        padding-left: 0.65rem;
+        padding-right: 0.65rem;
+        gap: 0.35rem !important;
+    }
+
+    .navbar-vth .navbar-brand {
+        gap: 0.45rem !important;
+        min-width: 0;
+    }
+
+    .navbar-vth .brand-crest-img {
+        width: 34px;
+        height: 34px;
+    }
+
+    .navbar-vth .vth-brand-title {
+        font-size: 0.82rem;
+        letter-spacing: 0.02em;
+    }
+
+    .navbar-vth .vth-brand-sub {
+        font-size: 0.54rem;
+        letter-spacing: 0.07em;
+    }
+
+    .navbar-vth .container-xxl > div:last-child {
+        gap: 0.32rem !important;
+    }
+
+    .navbar-vth .btn-glass {
+        padding: 0.45rem 0.58rem;
+        font-size: 0.85rem;
+    }
+
+    .navbar-vth .btn-glass.dropdown-toggle::after {
+        margin-left: 0.25rem;
+    }
+}

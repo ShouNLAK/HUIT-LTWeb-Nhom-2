@@ -46,6 +46,15 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             return View("~/Views/Shared/Error.cshtml");
         }
 
+        private void LuuTamLienHe(string hoTen, string email, string sdt, string tieuDe, string noiDung)
+        {
+            TempData["LienHe_HoTen"] = hoTen;
+            TempData["LienHe_Email"] = email;
+            TempData["LienHe_SDT"] = sdt;
+            TempData["LienHe_TieuDe"] = tieuDe;
+            TempData["LienHe_NoiDung"] = noiDung;
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult GuiLienHe(string HoTen, string Email, string SoDienThoai, string TieuDe, string NoiDung)
@@ -58,26 +67,31 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
             if (string.IsNullOrEmpty(ten) || ten.Length < 2 || ten.Length > 100)
             {
+                LuuTamLienHe(ten, email, sdt, tieuDe, noiDung);
                 TempData["LoiLienHe"] = "Họ và tên cần dài từ 2 đến 100 ký tự.";
                 return RedirectToAction("Contact");
             }
             if (!VnValidation.IsValidEmail(email))
             {
+                LuuTamLienHe(ten, email, sdt, tieuDe, noiDung);
                 TempData["LoiLienHe"] = "Địa chỉ email không đúng định dạng.";
                 return RedirectToAction("Contact");
             }
             if (!string.IsNullOrEmpty(sdt) && (!VnValidation.IsValidPhone(sdt) || sdt.Length > 20))
             {
+                LuuTamLienHe(ten, email, sdt, tieuDe, noiDung);
                 TempData["LoiLienHe"] = "Số điện thoại phải là đầu số di động/cố định hợp lệ tại Việt Nam (10-11 chữ số).";
                 return RedirectToAction("Contact");
             }
             if (tieuDe.Length > 200)
             {
+                LuuTamLienHe(ten, email, sdt, tieuDe, noiDung);
                 TempData["LoiLienHe"] = "Tiêu đề không được vượt quá 200 ký tự.";
                 return RedirectToAction("Contact");
             }
             if (string.IsNullOrEmpty(noiDung) || noiDung.Length < 5 || noiDung.Length > 4000)
             {
+                LuuTamLienHe(ten, email, sdt, tieuDe, noiDung);
                 TempData["LoiLienHe"] = "Nội dung cần hỗ trợ phải từ 5 đến 4000 ký tự.";
                 return RedirectToAction("Contact");
             }

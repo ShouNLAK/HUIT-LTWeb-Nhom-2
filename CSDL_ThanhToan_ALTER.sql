@@ -1,4 +1,4 @@
-﻿USE QLBanVePTDL
+USE QLBanVePTDL
 GO
 -- Bảng và cột cho thanh toán VNPAY, hoàn tiền, soát vé. Chạy MỘT lần, ngay sau CSDL_QLBanVePTDL.sql.
 INSERT INTO tblTinhTrang (MaTinhTrang, TenTinhTrang) VALUES (5, N'Chờ duyệt hoàn tiền')
@@ -25,7 +25,7 @@ CREATE TABLE tblGiaoDichThanhToan (
     LoaiGD VARCHAR(10) NOT NULL CHECK (LoaiGD IN ('PAY','REFUND')),
     MaThamChieu VARCHAR(50) NOT NULL UNIQUE,   -- vnp_TxnRef, mới cho mỗi lần thử
     SoTien DECIMAL(18,0) NOT NULL CHECK (SoTien >= 0),
-    TrangThai VARCHAR(20) NOT NULL,            -- KHOI_TAO, THANH_CONG, THAT_BAI, HET_HAN
+    TrangThai VARCHAR(20) NOT NULL CONSTRAINT CK_tblGiaoDich_TrangThai CHECK (TrangThai IN ('KHOI_TAO', 'THANH_CONG', 'THAT_BAI', 'HET_HAN')),
     MaGDCong VARCHAR(50) NULL,                 -- vnp_TransactionNo
     MaNganHang VARCHAR(20) NULL,
     MaPhanHoi VARCHAR(10) NULL,                -- vnp_ResponseCode / vnp_TransactionStatus
@@ -49,7 +49,7 @@ CREATE TABLE tblYeuCauHoanTien (
     SoTienHoan DECIMAL(18,0) NOT NULL CHECK (SoTienHoan >= 0),
     ChiTietTinh NVARCHAR(MAX) NOT NULL,        -- ảnh chụp cách tính từng vé lúc gửi (JSON)
     LyDo NVARCHAR(255) NOT NULL,
-    TrangThai VARCHAR(20) NOT NULL,            -- CHO_DUYET, DA_HOAN, TU_CHOI, LOI_CONG
+    TrangThai VARCHAR(20) NOT NULL CONSTRAINT CK_tblYeuCauHoan_TrangThai CHECK (TrangThai IN ('CHO_DUYET', 'DA_HOAN', 'TU_CHOI', 'LOI_CONG')),
     LyDoTuChoi NVARCHAR(255) NULL,
     MaNDXuLy INT NULL CONSTRAINT FK_YeuCauHoan_NguoiXuLy FOREIGN KEY REFERENCES tblNguoiDung(MaND),
     ThoiDiemGui DATETIME NOT NULL DEFAULT GETDATE(),

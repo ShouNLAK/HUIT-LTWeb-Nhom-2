@@ -95,7 +95,7 @@
                                             onclick="moModalSuaKM(this)">
                                         Sửa
                                     </button>
-                                    <form action="@Url.Action("KhuyenMai_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa mã khuyến mãi @km.CodeKM?');" class="d-inline">
+                                    <form action="@Url.Action("KhuyenMai_Delete", "Admin")" method="post" data-vth-confirm="Xóa mã khuyến mãi @km.CodeKM?" class="d-inline">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@km.MaKM" />
                                         <button type="submit" class="btn btn-outline-danger btn-sm">
@@ -124,26 +124,26 @@
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label class="form-label-vth">Mã Code Ưu Đãi <span class="text-danger">*</span></label>
-                        <input type="text" name="CodeKM" class="form-control form-control-vth text-uppercase" placeholder="Ví dụ: TET2027" required />
+                        <input type="text" name="CodeKM" class="form-control form-control-vth text-uppercase" maxlength="50" placeholder="Ví dụ: TET2027" required />
                     </div>
                     <div class="mb-3">
                         <label class="form-label-vth">Tên Chương Trình <span class="text-danger">*</span></label>
-                        <input type="text" name="TenKM" class="form-control form-control-vth" placeholder="Ưu đãi du lịch đầu xuân" required />
+                        <input type="text" name="TenKM" class="form-control form-control-vth" maxlength="100" placeholder="Ưu đãi du lịch đầu xuân" required />
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label class="form-label-vth">Tỷ lệ giảm (%) <span class="text-danger">*</span></label>
-                            <input type="number" name="TyLeGiam" class="form-control form-control-vth" value="10" min="0" max="100" step="0.5" required />
-                            <div class="form-text text-secondary" style="font-size: 0.72rem;">Nhập 10 cho 10%, hoặc 0 nếu giảm tiền cố định</div>
+                            <input type="number" name="TyLeGiam" class="form-control form-control-vth" value="10" min="0" max="99" step="1" required />
+                            <div class="form-text text-secondary" style="font-size: 0.72rem;">Nhập số nguyên 1-99 (ví dụ 10 cho 10%), hoặc 0 nếu giảm tiền cố định</div>
                         </div>
                         <div class="col-6">
                             <label class="form-label-vth">Giảm tối đa / Cố định (đ) <span class="text-danger">*</span></label>
-                            <input type="number" name="SoTienGiamToiDa" class="form-control form-control-vth" value="100000" min="0" required />
+                            <input type="number" name="SoTienGiamToiDa" class="form-control form-control-vth" value="100000" min="0" max="100000000" required />
                         </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label-vth">Đơn hàng tối thiểu (VNĐ) <span class="text-danger">*</span></label>
-                        <input type="number" name="DonHangToiThieu" class="form-control form-control-vth" value="500000" min="0" required />
+                        <input type="number" name="DonHangToiThieu" class="form-control form-control-vth" value="500000" min="0" max="100000000" required />
                     </div>
                     <div class="row g-2">
                         <div class="col-6">
@@ -187,16 +187,16 @@
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label class="form-label-vth">Tỷ lệ giảm (%) <span class="text-danger">*</span></label>
-                            <input type="number" name="TyLeGiam" id="editKmTyLe" class="form-control form-control-vth" min="0" max="100" step="0.5" required />
+                            <input type="number" name="TyLeGiam" id="editKmTyLe" class="form-control form-control-vth" min="0" max="99" step="1" required />
                         </div>
                         <div class="col-6">
                             <label class="form-label-vth">Giảm tối đa / Cố định (đ) <span class="text-danger">*</span></label>
-                            <input type="number" name="SoTienGiamToiDa" id="editKmToiDa" class="form-control form-control-vth" min="0" required />
+                            <input type="number" name="SoTienGiamToiDa" id="editKmToiDa" class="form-control form-control-vth" min="0" max="100000000" required />
                         </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label-vth">Đơn hàng tối thiểu (VNĐ) <span class="text-danger">*</span></label>
-                        <input type="number" name="DonHangToiThieu" id="editKmToiThieu" class="form-control form-control-vth" min="0" required />
+                        <input type="number" name="DonHangToiThieu" id="editKmToiThieu" class="form-control form-control-vth" min="0" max="100000000" required />
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">

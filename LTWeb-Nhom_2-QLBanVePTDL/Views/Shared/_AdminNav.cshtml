@@ -2,6 +2,7 @@
     string currentController = ViewContext.RouteData.Values["controller"] != null ? ViewContext.RouteData.Values["controller"].ToString() : "Admin";
     string currentAction = currentController == "Admin" && ViewContext.RouteData.Values["action"] != null ? ViewContext.RouteData.Values["action"].ToString() : "";
     var user = Session["TaiKhoan"] as LTWeb_Nhom_2_QLBanVePTDL.tblNguoiDung;
+    bool laQuanTriNav = user != null && user.MaVaiTro == 1;
 }
 
 <div class="vth-admin-shell py-3 mb-4">
@@ -37,18 +38,21 @@
             <a href="@Url.Action("Index", "Admin")" class="segmented-pill-item @(currentAction == "Index" ? "active" : "")">
                 Tổng Quan
             </a>
-            <a href="@Url.Action("DoanhThu", "Admin")" class="segmented-pill-item @(currentAction == "DoanhThu" ? "active" : "")">
-                Doanh Thu
-            </a>
-            <a href="@Url.Action("LoaiPT_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("LoaiPT") ? "active" : "")">
-                Loại Phương Tiện
-            </a>
-            <a href="@Url.Action("TuyenDuong_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("TuyenDuong") ? "active" : "")">
-                Tuyến Đường
-            </a>
-            <a href="@Url.Action("ChuyenDi_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("ChuyenDi") ? "active" : "")">
-                Chuyến Đi
-            </a>
+            @if (laQuanTriNav)
+            {
+                <a href="@Url.Action("DoanhThu", "Admin")" class="segmented-pill-item @(currentAction == "DoanhThu" ? "active" : "")">
+                    Doanh Thu
+                </a>
+                <a href="@Url.Action("LoaiPT_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("LoaiPT") ? "active" : "")">
+                    Loại Phương Tiện
+                </a>
+                <a href="@Url.Action("TuyenDuong_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("TuyenDuong") ? "active" : "")">
+                    Tuyến Đường
+                </a>
+                <a href="@Url.Action("ChuyenDi_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("ChuyenDi") ? "active" : "")">
+                    Chuyến Đi
+                </a>
+            }
             <a href="@Url.Action("HoaDon_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("HoaDon") ? "active" : "")">
                 Hóa Đơn &amp; Vé
             </a>
@@ -58,9 +62,12 @@
             <a href="@Url.Action("Index", "SoatVe")" class="segmented-pill-item @(currentController == "SoatVe" ? "active" : "")">
                 Soát Vé
             </a>
-            <a href="@Url.Action("KhuyenMai_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("KhuyenMai") ? "active" : "")">
-                Khuyến Mãi
-            </a>
+            @if (laQuanTriNav)
+            {
+                <a href="@Url.Action("KhuyenMai_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("KhuyenMai") ? "active" : "")">
+                    Khuyến Mãi
+                </a>
+            }
             <a href="@Url.Action("NguoiDung_Index", "Admin")" class="segmented-pill-item @(currentAction.StartsWith("NguoiDung") ? "active" : "")">
                 Người Dùng
             </a>

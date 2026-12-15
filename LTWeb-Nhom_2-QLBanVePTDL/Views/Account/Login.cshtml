@@ -60,7 +60,7 @@
 
                             <div class="mb-3">
                                 <label class="form-label-vth">Tên đăng nhập hoặc Email <span class="text-danger">*</span></label>
-                                <input type="text" name="username" id="loginUsername" class="form-control form-control-vth" placeholder="nguyenvanan hoặc email..." maxlength="100" required autofocus />
+                                <input type="text" name="username" id="loginUsername" value="@ViewBag.Username" class="form-control form-control-vth" placeholder="nguyenvanan hoặc email..." maxlength="100" required autofocus />
                             </div>
 
                             <div class="mb-4">
@@ -78,22 +78,25 @@
                             </button>
                         </form>
 
-                        <div class="p-3 rounded-3 mb-4" style="background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(245, 158, 11, 0.32);">
-                            <div class="small text-warning fw-bold mb-2">
-                                Tài khoản kiểm thử có sẵn trong CSDL (nhấn để điền nhanh):
+                        @if (Request.IsLocal)
+                        {
+                            <div class="p-3 rounded-3 mb-4" style="background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(245, 158, 11, 0.32);">
+                                <div class="small text-warning fw-bold mb-2">
+                                    Tài khoản kiểm thử có sẵn trong CSDL (chỉ hiển thị trên localhost):
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('nguyenvanan', 'user123')">
+                                        Khách hàng: nguyenvanan / user123
+                                    </button>
+                                    <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('tranminhtuan', 'staff123')">
+                                        Nhân viên: tranminhtuan / staff123
+                                    </button>
+                                    <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('admin', 'admin123')">
+                                        Quản trị: admin / admin123
+                                    </button>
+                                </div>
                             </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('nguyenvanan', 'user123')">
-                                    Khách hàng: nguyenvanan / user123
-                                </button>
-                                <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('tranminhtuan', 'staff123')">
-                                    Nhân viên: tranminhtuan / staff123
-                                </button>
-                                <button type="button" class="btn btn-glass btn-sm" onclick="dienTaiKhoanMau('admin', 'admin123')">
-                                    Quản trị: admin / admin123
-                                </button>
-                            </div>
-                        </div>
+                        }
 
                         <div class="text-center">
                             <span class="text-secondary small">Chưa có tài khoản thành viên?</span>

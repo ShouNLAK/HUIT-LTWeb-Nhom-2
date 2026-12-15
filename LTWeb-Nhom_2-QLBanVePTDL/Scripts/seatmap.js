@@ -182,7 +182,8 @@ document.addEventListener("DOMContentLoaded", function () {
             rm.setAttribute("aria-label", "Bỏ chọn " + id);
             rm.addEventListener("click", function () {
                 state.selected.delete(id);
-                var btn = ui.stage.querySelector('.sm-seat[data-id="' + id + '"]');
+                var safeId = (window.CSS && CSS.escape) ? CSS.escape(id) : id.replace(/["\\]/g, "\\$&");
+                var btn = ui.stage.querySelector('.sm-seat[data-id="' + safeId + '"]');
                 if (btn) {
                     btn.classList.remove("selected");
                 }
@@ -354,7 +355,7 @@ document.addEventListener("DOMContentLoaded", function () {
             else if (data.maLoaiPT === 3) { state.loai = "bus"; }
 
             state.meta = data;
-            state.bookedSet = new Set(data.daDat || []);
+            state.bookedSet = new Set((data.daDat || []).map(function (c) { return String(c || "").trim().toUpperCase(); }));
             setHeaderVisual(state.loai, data.logoHang);
             ui.title.textContent = (data.tenHang || state.ten) + (data.soHieu ? " · " + data.soHieu : "");
             resetInspector();
@@ -363,7 +364,13 @@ document.addEventListener("DOMContentLoaded", function () {
             ui.stage.scrollLeft = 0;
         })
         .catch(function () {
-            renderCurrentStage();
+            ui.stage.innerHTML = "";
+            var errBox = document.createElement("div");
+            errBox.className = "alert alert-danger m-3 text-center";
+            errBox.textContent = "Không tải được sơ đồ chỗ ngồi mới nhất từ máy chủ. Vui lòng đóng hộp thoại và thử lại.";
+            ui.stage.appendChild(errBox);
+            ui.addBtn.disabled = true;
+            showToast("Không tải được trạng thái ghế từ máy chủ.", true);
         });
     });
 
@@ -434,7 +441,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         var lastCount = null;
         var lastError = "";
-        var added = 0;
+        var addedIds = [];
 
         var tokenInput = document.querySelector('#vthCsrfForm input[name="__RequestVerificationToken"], input[name="__RequestVerificationToken"]');
         var csrfToken = tokenInput ? tokenInput.value : "";
@@ -459,14 +466,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     body: body.toString()
                 })
                 .then(function (r) {
-                    if (!r.ok) {
-                        throw new Error("HTTP " + r.status);
-                    }
-                    return r.json();
+                    return r.text().then(function (txt) {
+                        var parsed = null;
+                        try { parsed = JSON.parse(txt); } catch (e) { }
+                        if (!r.ok) {
+                            return { success: false, message: (parsed && parsed.message) ? parsed.message : ("Lỗi máy chủ (HTTP " + r.status + ").") };
+                        }
+                        return parsed || { success: false, message: "Phản hồi máy chủ không hợp lệ." };
+                    });
                 })
                 .then(function (res) {
                     if (res && res.success) {
-                        added++;
+                        addedIds.push(soGhe);
                         lastCount = res.totalCount !== undefined ? res.totalCount : res.cartCount;
                     } else if (res && res.message && !lastError) {
                         lastError = res.message;
@@ -487,9 +498,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     badge.classList.add("bump");
                 }
             }
-            if (added > 0) {
+            if (addedIds.length > 0) {
                 modal.hide();
-                showToast("Đã thêm " + added + " chỗ (" + ids.join(", ") + ") vào giỏ vé!");
+                if (addedIds.length === ids.length) {
+                    showToast("Đã thêm " + addedIds.length + " chỗ (" + addedIds.join(", ") + ") vào giỏ vé!");
+                } else {
+                    showToast("Đã thêm " + addedIds.length + "/" + ids.length + " chỗ (" + addedIds.join(", ") + "). " + (lastError || "Một số chỗ không thêm được."), true);
+                }
                 if (window.location.pathname.toLowerCase().indexOf("/cart") >= 0) {
                     setTimeout(function () { window.location.reload(); }, 450);
                 }

@@ -36,7 +36,7 @@
         <form action="@Url.Action("HoaDon_Index", "Admin")" method="get" data-vth-partial-form="true" data-vth-sync-form="true" class="row g-3 align-items-end">
             <div class="col-md-5">
                 <label class="form-label-vth">Từ khóa tìm kiếm</label>
-                <input type="text" name="tuKhoa" value="@tuKhoa" class="form-control form-control-vth" placeholder="Mã đơn, họ tên hoặc SĐT..." />
+                <input type="text" name="tuKhoa" value="@tuKhoa" maxlength="100" class="form-control form-control-vth" placeholder="Mã đơn, họ tên hoặc SĐT..." />
             </div>
             <div class="col-md-4">
                 <label class="form-label-vth">Trạng thái đơn</label>
@@ -74,11 +74,16 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @{
+                        bool laQuanTriHD = ViewBag.LaQuanTri != null && (bool)ViewBag.LaQuanTri;
+                        var maHDCoRangBuoc = ViewBag.MaHDCoRangBuoc as HashSet<int> ?? new HashSet<int>();
+                    }
                     @foreach (var hd in Model)
                     {
                         string tt = hd.tblTinhTrang != null ? hd.tblTinhTrang.TenTinhTrang : "Đang xử lý";
                         string pt = hd.tblPhuongThucThanhToan != null ? hd.tblPhuongThucThanhToan.TenPTTT : "-";
-                        string bg = hd.MaTinhTrang == 1 ? "bg-success" : (hd.MaTinhTrang == 3 ? "bg-danger" : "bg-warning text-dark");
+                        string bg = hd.MaTinhTrang == 1 ? "bg-success" : (hd.MaTinhTrang == 2 ? "bg-warning text-dark" : (hd.MaTinhTrang == 3 ? "bg-danger" : (hd.MaTinhTrang == 4 ? "bg-secondary" : "bg-info text-dark")));
+                        bool duocXoa = laQuanTriHD && hd.MaTinhTrang == LTWeb_Nhom_2_QLBanVePTDL.Models.TinhTrangDon.DaHuy && !maHDCoRangBuoc.Contains(hd.MaHD);
                         <tr>
                             <td class="ps-4 fw-bold text-info">#@hd.MaDonHang</td>
                             <td class="text-white fw-semibold">@hd.HoTenNguoiDat</td>
@@ -95,13 +100,22 @@
                                     <a href="@Url.Action("HoaDon_Details", "Admin", new { id = hd.MaHD })" class="btn btn-glass btn-sm">
                                         Chi tiết
                                     </a>
-                                    <form action="@Url.Action("HoaDon_Delete", "Admin")" method="post" onsubmit="return confirm('Xóa đơn hàng @hd.MaDonHang? Chỗ ngồi sẽ được tự động mở lại nếu đơn chưa hủy.');" class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="id" value="@hd.MaHD" />
-                                        <button type="submit" class="btn btn-outline-danger btn-sm">
-                                            <i class="bi bi-trash"></i>
+                                    @if (duocXoa)
+                                    {
+                                        <form action="@Url.Action("HoaDon_Delete", "Admin")" method="post" data-vth-confirm="Xóa đơn hàng đã hủy #@hd.MaDonHang?" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@hd.MaHD" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Xóa đơn đã hủy">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (laQuanTriHD)
+                                    {
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" disabled title="Chỉ được xóa đơn đã hủy không có giao dịch/hoàn tiền">
+                                            <i class="bi bi-lock"></i>
                                         </button>
-                                    </form>
+                                    }
                                 </div>
                             </td>
                         </tr>

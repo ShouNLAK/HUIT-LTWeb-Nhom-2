@@ -36,6 +36,36 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             return liveUser.MaVaiTro == 1 || liveUser.MaVaiTro == 2;
         }
 
+        private bool KiemTraQuyenQuanTri()
+        {
+            if (!KiemTraQuyenAdmin())
+            {
+                return false;
+            }
+            var liveUser = Session["TaiKhoan"] as tblNguoiDung;
+            return liveUser != null && liveUser.MaVaiTro == 1;
+        }
+
+        private ActionResult YeuCauQuanTri(string returnUrl = null)
+        {
+            if (!KiemTraQuyenAdmin())
+            {
+                return RedirectToAction("Login", "Account", string.IsNullOrEmpty(returnUrl) ? null : new { returnUrl = returnUrl });
+            }
+            TempData["Loi"] = "Chức năng này chỉ dành cho Quản trị viên.";
+            return RedirectToAction("Index", "Admin");
+        }
+
+        private string LayIpKhach()
+        {
+            string ip = Request != null ? Request.UserHostAddress : null;
+            if (string.IsNullOrWhiteSpace(ip) || string.Equals(ip.Trim(), "::1", StringComparison.Ordinal))
+            {
+                return "127.0.0.1";
+            }
+            return ip.Trim();
+        }
+
         public ActionResult Index()
         {
             if (!KiemTraQuyenAdmin())
@@ -43,11 +73,16 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Index", "Admin") });
             }
 
-            ViewBag.TongDoanhThu = db.tblHoaDons.Where(h => h.MaTinhTrang == 1).Sum(h => (decimal?)h.TongTien) ?? 0;
+            var liveUser = Session["TaiKhoan"] as tblNguoiDung;
+            bool laQuanTri = liveUser != null && liveUser.MaVaiTro == 1;
+            ViewBag.LaQuanTri = laQuanTri;
+            ViewBag.TongDoanhThu = laQuanTri
+                ? (db.tblHoaDons.Where(h => h.MaTinhTrang == TinhTrangDon.DaThanhToan).Sum(h => (decimal?)h.TongTien) ?? 0)
+                : 0m;
             ViewBag.TongDonHang = db.tblHoaDons.Count();
-            ViewBag.TongVeMayBay = db.tblChiTietHoaDons.Count(c => c.LoaiPT == "flight");
-            ViewBag.TongVeTau = db.tblChiTietHoaDons.Count(c => c.LoaiPT == "train");
-            ViewBag.TongVeXe = db.tblChiTietHoaDons.Count(c => c.LoaiPT == "bus");
+            ViewBag.TongVeMayBay = db.tblChiTietHoaDons.Count(c => c.LoaiPT == "flight" && c.tblHoaDon.MaTinhTrang == TinhTrangDon.DaThanhToan);
+            ViewBag.TongVeTau = db.tblChiTietHoaDons.Count(c => c.LoaiPT == "train" && c.tblHoaDon.MaTinhTrang == TinhTrangDon.DaThanhToan);
+            ViewBag.TongVeXe = db.tblChiTietHoaDons.Count(c => c.LoaiPT == "bus" && c.tblHoaDon.MaTinhTrang == TinhTrangDon.DaThanhToan);
             ViewBag.TongNguoiDung = db.tblNguoiDungs.Count(u => u.MaVaiTro == 3);
             ViewBag.LienHeChuaXuLy = db.tblLienHes.Count(l => !l.DaXuLy);
 
@@ -208,9 +243,9 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         public ActionResult DoanhThu(DateTime? tuNgay, DateTime? denNgay, int? nam)
         {
-            if (!KiemTraQuyenAdmin())
+            if (!KiemTraQuyenQuanTri())
             {
-                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("DoanhThu", "Admin") });
+                return YeuCauQuanTri(Url.Action("DoanhThu", "Admin"));
             }
 
             if (tuNgay.HasValue && denNgay.HasValue && denNgay.Value.Date < tuNgay.Value.Date)
@@ -250,9 +285,10 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             var paidOrders = allOrders.Where(h => h.MaTinhTrang == 1).ToList();
 
             vm.SoDonThanhToan = paidOrders.Count;
-            vm.SoDonChoThanhToan = allOrders.Count(h => h.MaTinhTrang == 2);
-            vm.SoDonDaHuy = allOrders.Count(h => h.MaTinhTrang == 3);
-            vm.SoDonHoanTien = allOrders.Count(h => h.MaTinhTrang == 4);
+            vm.SoDonChoThanhToan = allOrders.Count(h => h.MaTinhTrang == TinhTrangDon.ChoThanhToan);
+            vm.SoDonDaHuy = allOrders.Count(h => h.MaTinhTrang == TinhTrangDon.DaHuy);
+            vm.SoDonHoanTien = allOrders.Count(h => h.MaTinhTrang == TinhTrangDon.DaHoanTien);
+            vm.SoDonChoDuyetHoan = allOrders.Count(h => h.MaTinhTrang == TinhTrangDon.ChoDuyetHoan);
 
             vm.TongDoanhThu = paidOrders.Sum(h => h.TongTien);
             vm.TongTamTinh = paidOrders.Sum(h => h.TamTinh);
@@ -366,7 +402,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         public ActionResult LoaiPT_Index()
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("LoaiPT_Index", "Admin") });
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri(Url.Action("LoaiPT_Index", "Admin"));
 
             var list = db.tblLoaiPhuongTiens.OrderBy(l => l.MaLoaiPT).ToList();
             ViewBag.SoChuyenDi = db.tblChuyenDis.GroupBy(c => c.MaLoaiPT).ToDictionary(g => g.Key, g => g.Count());
@@ -380,7 +416,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult LoaiPT_Create(tblLoaiPhuongTien loai)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             string ten = (loai.TenLoaiPT ?? "").Trim();
             string slug = (loai.MaDinhDanh ?? "").Trim().ToLowerInvariant();
             string icon = string.IsNullOrWhiteSpace(loai.BieuTuong) ? "bi-truck-front-fill" : loai.BieuTuong.Trim();
@@ -413,16 +449,21 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
             try
             {
-                int nextId = (db.tblLoaiPhuongTiens.Any() ? db.tblLoaiPhuongTiens.Max(x => x.MaLoaiPT) : 0) + 1;
-                var entity = new tblLoaiPhuongTien
+                int nextId;
+                using (var trans = db.Database.BeginTransaction(IsolationLevel.Serializable))
                 {
-                    MaLoaiPT = nextId,
-                    TenLoaiPT = ten,
-                    MaDinhDanh = slug,
-                    BieuTuong = icon
-                };
-                db.tblLoaiPhuongTiens.Add(entity);
-                db.SaveChanges();
+                    nextId = (db.tblLoaiPhuongTiens.Any() ? db.tblLoaiPhuongTiens.Max(x => x.MaLoaiPT) : 0) + 1;
+                    var entity = new tblLoaiPhuongTien
+                    {
+                        MaLoaiPT = nextId,
+                        TenLoaiPT = ten,
+                        MaDinhDanh = slug,
+                        BieuTuong = icon
+                    };
+                    db.tblLoaiPhuongTiens.Add(entity);
+                    db.SaveChanges();
+                    trans.Commit();
+                }
                 TempData["ThongBao"] = $"Đã thêm loại phương tiện '{ten}' (Mã #{nextId}).";
             }
             catch (Exception)
@@ -436,7 +477,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult LoaiPT_Edit(tblLoaiPhuongTien loai)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             var found = db.tblLoaiPhuongTiens.FirstOrDefault(l => l.MaLoaiPT == loai.MaLoaiPT);
             if (found == null)
             {
@@ -498,7 +539,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult LoaiPT_Delete(int id)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             if (id <= 3)
             {
                 TempData["Loi"] = "Không thể xóa 3 loại phương tiện cốt lõi của hệ thống (Máy bay, Tàu hỏa, Xe khách).";
@@ -535,7 +576,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         public ActionResult TuyenDuong_Index()
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri(Url.Action("TuyenDuong_Index", "Admin"));
             var list = db.tblTuyenDuongs.OrderBy(t => t.MaLoaiPT).ThenBy(t => t.MaTuyenCode).ToList();
             ViewBag.DiaDiems = db.tblDiaDiems.OrderBy(d => d.TenDiaDiem).ToList();
             ViewBag.LoaiPTs = db.tblLoaiPhuongTiens.ToList();
@@ -546,7 +587,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult TuyenDuong_Create(tblTuyenDuong tuyen)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             string code = (tuyen.MaTuyenCode ?? "").Trim().ToUpper();
             string tg = (tuyen.ThoiGianChay ?? "").Trim();
             string khoang = (tuyen.KhoangThoiGian ?? "").Trim();
@@ -601,7 +642,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult TuyenDuong_Edit(tblTuyenDuong tuyen)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             var found = db.tblTuyenDuongs.FirstOrDefault(t => t.MaTuyen == tuyen.MaTuyen);
             if (found != null)
             {
@@ -653,7 +694,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult TuyenDuong_Delete(int id)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             var found = db.tblTuyenDuongs.FirstOrDefault(t => t.MaTuyen == id);
             if (found != null)
             {
@@ -680,7 +721,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         public ActionResult ChuyenDi_Index(int? loaiPT)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri(Url.Action("ChuyenDi_Index", "Admin", new { loaiPT = loaiPT }));
             var query = db.tblChuyenDis.AsQueryable();
             if (loaiPT.HasValue && loaiPT.Value > 0)
             {
@@ -701,7 +742,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult ChuyenDi_Create(tblChuyenDi chuyen, HttpPostedFileBase HinhAnhFile, string[] TienNghiChon, string TienNghiThem)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             string soHieu = (chuyen.SoHieuChuyen ?? "").Trim().ToUpper();
             string ten = (chuyen.TenChuyenDi ?? "").Trim();
             string pt = (chuyen.PhuongTien ?? "").Trim();
@@ -737,9 +778,9 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 TempData["Loi"] = "Hãng vận chuyển không phù hợp với loại phương tiện đã chọn.";
                 return RedirectToAction("ChuyenDi_Index", new { loaiPT = chuyen.MaLoaiPT });
             }
-            if (chuyen.GiaCoBan < 10000 || chuyen.GiaCoBan > 100000000m || chuyen.SoChoTrong < 1 || chuyen.SoChoTrong > 1000)
+            if (chuyen.GiaCoBan < 10000 || chuyen.GiaCoBan > 100000000m)
             {
-                TempData["Loi"] = "Giá cơ bản phải trong khoảng 10.000 đ - 100.000.000 đ và số chỗ trống từ 1 - 1.000.";
+                TempData["Loi"] = "Giá cơ bản phải trong khoảng 10.000 đ - 100.000.000 đ.";
                 return RedirectToAction("ChuyenDi_Index", new { loaiPT = chuyen.MaLoaiPT });
             }
 
@@ -801,7 +842,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult ChuyenDi_Edit(tblChuyenDi chuyen, HttpPostedFileBase HinhAnhFile, string[] TienNghiChon, string TienNghiThem)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             var found = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == chuyen.MaChuyenDi);
             if (found != null)
             {
@@ -822,7 +863,6 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                     !Regex.IsMatch(gioDen, @"^([01]\d|2[0-3]):[0-5]\d$") || string.IsNullOrEmpty(tgChuyen) || tgChuyen.Length > 50 ||
                     loai.Length > 100 || tienNghi.Length > 255 ||
                     chuyen.MaDiemDi == chuyen.MaDiemDen || chuyen.GiaCoBan < 10000 || chuyen.GiaCoBan > 100000000m ||
-                    chuyen.SoChoTrong < 0 || chuyen.SoChoTrong > 1000 ||
                     !db.tblDiaDiems.Any(d => d.MaDiaDiem == chuyen.MaDiemDi) ||
                     !db.tblDiaDiems.Any(d => d.MaDiaDiem == chuyen.MaDiemDen))
                 {
@@ -892,6 +932,15 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                     found.GiaCoBan = chuyen.GiaCoBan;
                     found.TienNghi = tienNghi;
                     found.HinhAnh = resolvedImg;
+                    if (Request.Form["SoDiemDung"] != null)
+                    {
+                        found.SoDiemDung = Math.Max(0, Math.Min(20, chuyen.SoDiemDung));
+                    }
+                    string rawColor = (chuyen.MauSac ?? "").Trim();
+                    if (Request.Form["MauSac"] != null && Regex.IsMatch(rawColor, @"^#[0-9a-fA-F]{6}$"))
+                    {
+                        found.MauSac = rawColor;
+                    }
                     if (Request.Form["TrangThai"] != null)
                     {
                         found.TrangThai = chuyen.TrangThai;
@@ -912,7 +961,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult ChuyenDi_Delete(int id)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             var found = db.tblChuyenDis.FirstOrDefault(c => c.MaChuyenDi == id);
             if (found != null)
             {
@@ -946,7 +995,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         public ActionResult HoaDon_Index(int? tinhTrang, string tuKhoa)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("HoaDon_Index", "Admin") });
             DonHangService.XuLyDonHetHan(db);
             var query = db.tblHoaDons.AsQueryable();
 
@@ -964,12 +1013,18 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             ViewBag.TinhTrang = tinhTrang;
             ViewBag.TuKhoa = tuKhoa;
             ViewBag.TinhTrangs = db.tblTinhTrangs.ToList();
+            var liveUser = Session["TaiKhoan"] as tblNguoiDung;
+            ViewBag.LaQuanTri = liveUser != null && liveUser.MaVaiTro == 1;
+            ViewBag.MaHDCoRangBuoc = new HashSet<int>(
+                db.tblGiaoDichThanhToans.Select(g => g.MaHD)
+                    .Union(db.tblYeuCauHoanTiens.Select(y => y.MaHD))
+                    .ToList());
             return View(list);
         }
 
         public ActionResult HoaDon_Details(int? id)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("HoaDon_Details", "Admin", new { id = id }) });
             if (!id.HasValue) return RedirectToAction("HoaDon_Index");
             var hd = db.tblHoaDons
                 .Include(h => h.tblGiaoDichThanhToans)
@@ -1000,7 +1055,14 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 VnpayClient client = VnpayClient.TuCauHinh();
                 if (client != null)
                 {
-                    new ThanhToanService(db, client, "127.0.0.1").KiemLaiDon(hd, false);
+                    new ThanhToanService(db, client, LayIpKhach()).KiemLaiDon(hd, false);
+                    db.Entry(hd).Reload();
+                }
+                bool coGiaoDichDangXuLy = db.tblGiaoDichThanhToans.Any(g => g.MaHD == hd.MaHD && g.LoaiGD == "PAY" && g.TrangThai == "KHOI_TAO");
+                if (coGiaoDichDangXuLy)
+                {
+                    TempData["Loi"] = $"Đơn {hd.MaDonHang} đang có giao dịch VNPAY chưa xác nhận xong kết quả nên chưa thể huỷ hộ.";
+                    return RedirectToAction("HoaDon_Details", new { id = id });
                 }
             }
 
@@ -1019,13 +1081,18 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult HoaDon_Delete(int id)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             using (var trans = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
                 try
                 {
                     var hd = db.tblHoaDons.FirstOrDefault(h => h.MaHD == id);
-                    if (hd != null && (hd.tblGiaoDichThanhToans.Any() || hd.tblYeuCauHoanTiens.Any()))
+                    if (hd != null && hd.MaTinhTrang != TinhTrangDon.DaHuy)
+                    {
+                        trans.Rollback();
+                        TempData["Loi"] = $"Chỉ được xoá đơn đã huỷ. Đơn {hd.MaDonHang} đang ở trạng thái khác nên không thể xoá.";
+                    }
+                    else if (hd != null && (hd.tblGiaoDichThanhToans.Any() || hd.tblYeuCauHoanTiens.Any()))
                     {
                         trans.Rollback();
                         TempData["Loi"] = $"Không xoá được đơn {hd.MaDonHang} vì đã có giao dịch thanh toán hoặc yêu cầu hoàn tiền.";
@@ -1077,7 +1144,9 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         public ActionResult NguoiDung_Index(int? vaiTro)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("NguoiDung_Index", "Admin") });
+            var liveUser = Session["TaiKhoan"] as tblNguoiDung;
+            ViewBag.LaQuanTri = liveUser != null && liveUser.MaVaiTro == 1;
             var query = db.tblNguoiDungs.AsQueryable();
             if (vaiTro.HasValue && vaiTro.Value > 0)
             {
@@ -1122,7 +1191,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         public ActionResult KhuyenMai_Index()
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri(Url.Action("KhuyenMai_Index", "Admin"));
             var list = db.tblKhuyenMais.OrderByDescending(k => k.NgayBatDau).ToList();
             return View(list);
         }
@@ -1131,7 +1200,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult KhuyenMai_Create(tblKhuyenMai km)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             string code = (km.CodeKM ?? "").Trim().ToUpper();
             string ten = (km.TenKM ?? "").Trim();
 
@@ -1145,21 +1214,20 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 TempData["Loi"] = $"Mã khuyến mãi {code} đã tồn tại.";
                 return RedirectToAction("KhuyenMai_Index");
             }
-            if (km.TyLeGiam > 1m)
+            if (!ModelState.IsValidField("TyLeGiam") || km.TyLeGiam < 0m || km.TyLeGiam > 99m || km.TyLeGiam != Math.Floor(km.TyLeGiam) ||
+                !ModelState.IsValidField("SoTienGiamToiDa") || !ModelState.IsValidField("DonHangToiThieu") ||
+                km.SoTienGiamToiDa < 0m || km.SoTienGiamToiDa > 100000000m || km.DonHangToiThieu < 0m || km.DonHangToiThieu > 100000000m)
             {
-                km.TyLeGiam = km.TyLeGiam / 100m;
-            }
-            if (km.TyLeGiam < 0m || km.TyLeGiam > 1m || km.SoTienGiamToiDa < 0m || km.DonHangToiThieu < 0m)
-            {
-                TempData["Loi"] = "Giá trị tỷ lệ giảm hoặc mức tiền giảm không hợp lệ.";
+                TempData["Loi"] = "Tỷ lệ giảm phải là số nguyên từ 0 đến 99 (%) và mức tiền giảm/đơn tối thiểu từ 0 đến 100.000.000 đ.";
                 return RedirectToAction("KhuyenMai_Index");
             }
+            km.TyLeGiam = km.TyLeGiam / 100m;
             if (km.TyLeGiam == 0m && km.SoTienGiamToiDa == 0m)
             {
                 TempData["Loi"] = "Cần nhập tỷ lệ giảm (%) hoặc số tiền giảm tối đa (> 0).";
                 return RedirectToAction("KhuyenMai_Index");
             }
-            if (km.NgayBatDau.Year < 2000 || km.NgayKetThuc.Year > 2100 || km.NgayKetThuc < km.NgayBatDau)
+            if (km.NgayBatDau.Year < 2000 || km.NgayKetThuc.Year > 2100 || km.NgayKetThuc.Date < km.NgayBatDau.Date)
             {
                 TempData["Loi"] = "Khoảng thời gian khuyến mãi không hợp lệ (năm 2000 - 2100 và ngày kết thúc >= ngày bắt đầu).";
                 return RedirectToAction("KhuyenMai_Index");
@@ -1169,6 +1237,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
             {
                 km.CodeKM = code;
                 km.TenKM = ten;
+                km.NgayBatDau = km.NgayBatDau.Date;
+                km.NgayKetThuc = km.NgayKetThuc.Date.AddDays(1).AddSeconds(-1);
                 km.TrangThai = true;
                 db.tblKhuyenMais.Add(km);
                 db.SaveChanges();
@@ -1185,7 +1255,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult KhuyenMai_Edit(tblKhuyenMai km)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             var found = db.tblKhuyenMais.FirstOrDefault(k => k.MaKM == km.MaKM);
             if (found == null)
             {
@@ -1206,21 +1276,20 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 TempData["Loi"] = $"Mã khuyến mãi {code} đã được sử dụng ở chương trình khác.";
                 return RedirectToAction("KhuyenMai_Index");
             }
-            if (km.TyLeGiam > 1m)
+            if (!ModelState.IsValidField("TyLeGiam") || km.TyLeGiam < 0m || km.TyLeGiam > 99m || km.TyLeGiam != Math.Floor(km.TyLeGiam) ||
+                !ModelState.IsValidField("SoTienGiamToiDa") || !ModelState.IsValidField("DonHangToiThieu") ||
+                km.SoTienGiamToiDa < 0m || km.SoTienGiamToiDa > 100000000m || km.DonHangToiThieu < 0m || km.DonHangToiThieu > 100000000m)
             {
-                km.TyLeGiam = km.TyLeGiam / 100m;
-            }
-            if (km.TyLeGiam < 0m || km.TyLeGiam > 1m || km.SoTienGiamToiDa < 0m || km.DonHangToiThieu < 0m)
-            {
-                TempData["Loi"] = "Giá trị tỷ lệ giảm hoặc mức tiền giảm không hợp lệ.";
+                TempData["Loi"] = "Tỷ lệ giảm phải là số nguyên từ 0 đến 99 (%) và mức tiền giảm/đơn tối thiểu từ 0 đến 100.000.000 đ.";
                 return RedirectToAction("KhuyenMai_Index");
             }
+            km.TyLeGiam = km.TyLeGiam / 100m;
             if (km.TyLeGiam == 0m && km.SoTienGiamToiDa == 0m)
             {
                 TempData["Loi"] = "Cần nhập tỷ lệ giảm (%) hoặc số tiền giảm tối đa (> 0).";
                 return RedirectToAction("KhuyenMai_Index");
             }
-            if (km.NgayBatDau.Year < 2000 || km.NgayKetThuc.Year > 2100 || km.NgayKetThuc < km.NgayBatDau)
+            if (km.NgayBatDau.Year < 2000 || km.NgayKetThuc.Year > 2100 || km.NgayKetThuc.Date < km.NgayBatDau.Date)
             {
                 TempData["Loi"] = "Khoảng thời gian khuyến mãi không hợp lệ (năm 2000 - 2100 và ngày kết thúc >= ngày bắt đầu).";
                 return RedirectToAction("KhuyenMai_Index");
@@ -1233,8 +1302,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
                 found.TyLeGiam = km.TyLeGiam;
                 found.SoTienGiamToiDa = km.SoTienGiamToiDa;
                 found.DonHangToiThieu = km.DonHangToiThieu;
-                found.NgayBatDau = km.NgayBatDau;
-                found.NgayKetThuc = km.NgayKetThuc;
+                found.NgayBatDau = km.NgayBatDau.Date;
+                found.NgayKetThuc = km.NgayKetThuc.Date.AddDays(1).AddSeconds(-1);
                 if (Request.Form["TrangThai"] != null)
                 {
                     found.TrangThai = km.TrangThai;
@@ -1253,7 +1322,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult KhuyenMai_Delete(int id)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             var km = db.tblKhuyenMais.FirstOrDefault(k => k.MaKM == id);
             if (km != null)
             {
@@ -1273,7 +1342,9 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
 
         public ActionResult LienHe_Index()
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("LienHe_Index", "Admin") });
+            var liveUser = Session["TaiKhoan"] as tblNguoiDung;
+            ViewBag.LaQuanTri = liveUser != null && liveUser.MaVaiTro == 1;
             var list = db.tblLienHes.OrderBy(l => l.DaXuLy).ThenByDescending(l => l.NgayGui).ToList();
             return View(list);
         }
@@ -1297,7 +1368,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult LienHe_Delete(int id)
         {
-            if (!KiemTraQuyenAdmin()) return RedirectToAction("Login", "Account");
+            if (!KiemTraQuyenQuanTri()) return YeuCauQuanTri();
             var lh = db.tblLienHes.FirstOrDefault(l => l.MaLienHe == id);
             if (lh != null)
             {
