@@ -6,10 +6,8 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
 {
     public static class PasswordHasher
     {
-        private const int SaltSize = 16;
-        private const int HashSize = 32;
-        private const int Iterations = 100000;
-        private const string Prefix = "PBKDF2";
+        public const int WorkFactor = 11;
+        private const string LegacyPbkdf2Prefix = "PBKDF2";
 
         public static string HashPassword(string password)
         {
@@ -18,19 +16,19 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
                 throw new ArgumentException("Mật khẩu không được để trống.", nameof(password));
             }
 
-            byte[] salt = new byte[SaltSize];
-            using (var rng = new RNGCryptoServiceProvider())
+            return BCrypt.Net.BCrypt.HashPassword(password, WorkFactor);
+        }
+
+        public static bool IsBcryptHash(string storedHash)
+        {
+            if (string.IsNullOrEmpty(storedHash) || storedHash.Length != 60)
             {
-                rng.GetBytes(salt);
+                return false;
             }
 
-            byte[] hash;
-            using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, Iterations, HashAlgorithmName.SHA256))
-            {
-                hash = pbkdf2.GetBytes(HashSize);
-            }
-
-            return $"{Prefix}${Iterations}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
+            return storedHash.StartsWith("$2a$", StringComparison.Ordinal)
+                || storedHash.StartsWith("$2b$", StringComparison.Ordinal)
+                || storedHash.StartsWith("$2y$", StringComparison.Ordinal);
         }
 
         public static bool VerifyPassword(string storedHash, string password, out bool needsRehash)
@@ -41,8 +39,34 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
                 return false;
             }
 
+            if (storedHash.StartsWith("$2a$", StringComparison.Ordinal)
+                || storedHash.StartsWith("$2b$", StringComparison.Ordinal)
+                || storedHash.StartsWith("$2y$", StringComparison.Ordinal))
+            {
+                string[] bcryptParts = storedHash.Split('$');
+                if (bcryptParts.Length < 4 || !int.TryParse(bcryptParts[2], out int cost) || cost < 4 || cost > 31)
+                {
+                    return false;
+                }
+
+                try
+                {
+                    bool match = BCrypt.Net.BCrypt.Verify(password, storedHash);
+                    needsRehash = match && cost < WorkFactor;
+                    return match;
+                }
+                catch (BCrypt.Net.SaltParseException)
+                {
+                    return false;
+                }
+                catch (ArgumentException)
+                {
+                    return false;
+                }
+            }
+
             string[] parts = storedHash.Split('$');
-            if (parts.Length == 4 && string.Equals(parts[0], Prefix, StringComparison.Ordinal))
+            if (parts.Length == 4 && string.Equals(parts[0], LegacyPbkdf2Prefix, StringComparison.Ordinal))
             {
                 if (!int.TryParse(parts[1], out int iterations) || iterations < 1000)
                 {
@@ -68,7 +92,7 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Models
                 }
 
                 bool match = SlowEquals(actualHash, expectedHash);
-                needsRehash = match && iterations < Iterations;
+                needsRehash = match;
                 return match;
             }
 

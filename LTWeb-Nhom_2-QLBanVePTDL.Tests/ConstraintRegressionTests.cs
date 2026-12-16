@@ -69,14 +69,75 @@ namespace LTWeb_Nhom_2_QLBanVePTDL.Tests
             string h1 = PasswordHasher.HashPassword("Secret@123");
             string h2 = PasswordHasher.HashPassword("Secret@123");
             Assert.AreNotEqual(h1, h2);
+            Assert.IsTrue(PasswordHasher.IsBcryptHash(h1), "Hash moi phai la BCrypt 60 ky tu.");
+            Assert.IsTrue(h1.StartsWith("$2a$11$", StringComparison.Ordinal));
+            Assert.AreEqual(60, h1.Length);
+
             bool needsRehash;
             Assert.IsTrue(PasswordHasher.VerifyPassword(h1, "Secret@123", out needsRehash));
             Assert.IsFalse(needsRehash);
             Assert.IsFalse(PasswordHasher.VerifyPassword(h1, "WrongPass", out needsRehash));
 
+            // BCrypt cost thap hon -> tu dong nang cap
+            string lowCost = BCrypt.Net.BCrypt.HashPassword("Secret@123", 6);
+            Assert.IsTrue(PasswordHasher.VerifyPassword(lowCost, "Secret@123", out needsRehash));
+            Assert.IsTrue(needsRehash);
+
+            // Legacy PBKDF2 -> van dang nhap duoc va danh dau nang cap len BCrypt
+            byte[] salt = new byte[16];
+            byte[] pbkdf2Hash;
+            using (var pbkdf2 = new System.Security.Cryptography.Rfc2898DeriveBytes("OldPass@1", salt, 100000, System.Security.Cryptography.HashAlgorithmName.SHA256))
+            {
+                pbkdf2Hash = pbkdf2.GetBytes(32);
+            }
+            string legacyPbkdf2 = "PBKDF2$100000$" + Convert.ToBase64String(salt) + "$" + Convert.ToBase64String(pbkdf2Hash);
+            Assert.IsTrue(PasswordHasher.VerifyPassword(legacyPbkdf2, "OldPass@1", out needsRehash));
+            Assert.IsTrue(needsRehash);
+            Assert.IsFalse(PasswordHasher.VerifyPassword(legacyPbkdf2, "WrongOld", out needsRehash));
+
+            // Legacy plaintext -> van dang nhap duoc va danh dau nang cap len BCrypt
             Assert.IsTrue(PasswordHasher.VerifyPassword("admin123", "admin123", out needsRehash));
             Assert.IsTrue(needsRehash);
+
+            // Hash hong / gia mao -> tu choi an toan
+            Assert.IsFalse(PasswordHasher.VerifyPassword("$2a$11$invalid", "x", out needsRehash));
+            Assert.IsFalse(PasswordHasher.VerifyPassword("$2a$99$bad", "x", out needsRehash));
             Assert.IsFalse(PasswordHasher.VerifyPassword("PBKDF2$999$bad$bad", "x", out needsRehash));
+        }
+
+        [TestMethod]
+        public void CsdlNguoiDung_ToanBoMatKhauMauLaBCryptVaDangNhapDung()
+        {
+            using (var db = TaoDb())
+            {
+                var tatCa = db.tblNguoiDungs.AsNoTracking().Where(u => u.MaND <= 50).ToList();
+                Assert.AreEqual(50, tatCa.Count, "Du lieu mau phai co du 50 nguoi dung (MaND 1..50).");
+                foreach (var u in tatCa)
+                {
+                    Assert.IsTrue(PasswordHasher.IsBcryptHash(u.MatKhau),
+                        "Tai khoan '" + u.TenDangNhap + "' chua dung hash BCrypt: " + u.MatKhau);
+                }
+
+                var taiKhoanMau = new[]
+                {
+                    new { User = "admin", Pass = "admin123" },
+                    new { User = "nguyenvanan", Pass = "user123" },
+                    new { User = "tranminhtuan", Pass = "staff123" },
+                    new { User = "lephuongthao", Pass = "staff123" },
+                    new { User = "nguyenhoangnam", Pass = "staff123" },
+                    new { User = "nguyenvanan1", Pass = "123456" },
+                    new { User = "maibt", Pass = "123456" }
+                };
+                foreach (var tk in taiKhoanMau)
+                {
+                    var u = tatCa.Single(x => x.TenDangNhap == tk.User);
+                    bool needsRehash;
+                    Assert.IsTrue(PasswordHasher.VerifyPassword(u.MatKhau, tk.Pass, out needsRehash),
+                        "Xac thuc BCrypt that bai cho " + tk.User);
+                    Assert.IsFalse(needsRehash, "Hash BCrypt cost 11 khong duoc yeu cau rehash lai.");
+                    Assert.IsFalse(PasswordHasher.VerifyPassword(u.MatKhau, tk.Pass + "sai", out needsRehash));
+                }
+            }
         }
 
         [TestMethod]
